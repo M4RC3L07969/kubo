@@ -27,7 +27,10 @@ npm install
 npm run dev
 ```
 
-Depois abra o endereço que aparecer (normalmente http://localhost:5173).
+Depois abra http://localhost:5173. A porta é fixa de propósito: o navegador
+guarda os tempos por endereço, então mudar de porta faria os tempos "sumirem"
+(eles continuariam salvos, só que no endereço antigo). Se a 5173 estiver
+ocupada, o Vite avisa em vez de trocar de porta sozinho.
 
 Outros comandos:
 
