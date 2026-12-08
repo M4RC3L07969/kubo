@@ -1,0 +1,235 @@
+import { Pencil, Plus, Settings } from 'lucide-react'
+import { useCallback, useMemo, useState } from 'react'
+
+import { LastSolveActions } from '@/components/last-solve-actions'
+import { ScrambleBar } from '@/components/scramble-bar'
+import { SessionDialog } from '@/components/session-dialog'
+import { SettingsDialog } from '@/components/settings-dialog'
+import { SolveDialog } from '@/components/solve-dialog'
+import { SolveList } from '@/components/solve-list'
+import { StatsPanel } from '@/components/stats-panel'
+import { TimerDisplay } from '@/components/timer-display'
+import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Separator } from '@/components/ui/separator'
+import { Switch } from '@/components/ui/switch'
+import { useKuboData } from '@/hooks/use-kubo-data'
+import { useScrambles } from '@/hooks/use-scrambles'
+import { useTheme } from '@/hooks/use-theme'
+import { useTimer } from '@/hooks/use-timer'
+import { playInspectionAlert } from '@/lib/alerts'
+import { EVENTS, eventName, PENALTY } from '@/lib/constants'
+import { inspectionPenalty } from '@/lib/inspection'
+import { computeSessionStats } from '@/lib/stats'
+import { formatMs } from '@/lib/time'
+import { PHASE } from '@/lib/timer-machine'
+import { cn } from '@/lib/utils'
+
+export default function App() {
+  const { data, session, settings, saveFailed, actions } = useKuboData()
+  const scrambles = useScrambles(session.event)
+  const [selectedSolveId, setSelectedSolveId] = useState(null)
+  const [sessionDialog, setSessionDialog] = useState(null)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+
+  useTheme(settings.theme)
+
+  const stats = useMemo(() => computeSessionStats(session.solves), [session.solves])
+
+  const handleSolve = useCallback(
+    (result) => {
+      actions.addSolve(session.id, {
+        ms: Math.round(result.ms),
+        penalty: result.forcedDnf ? PENALTY.dnf : inspectionPenalty(result.inspectionMs),
+        scramble: scrambles.scramble ?? '',
+        event: session.event,
+        inspectionMs: result.inspectionMs === null ? null : Math.round(result.inspectionMs),
+      })
+      scrambles.next()
+    },
+    [actions, session.id, session.event, scrambles],
+  )
+
+  const handleWarning = useCallback(
+    (warning) => playInspectionAlert(warning, settings.inspectionAlert),
+    [settings.inspectionAlert],
+  )
+
+  const timer = useTimer({
+    useInspection: session.inspection,
+    onSolve: handleSolve,
+    onInspectionWarning: handleWarning,
+  })
+
+  const idle = timer.state.phase === PHASE.idle
+  const focusMode = timer.state.phase === PHASE.running
+  const lastSolve = session.solves.at(-1) ?? null
+  const selectedIndex = session.solves.findIndex((solve) => solve.id === selectedSolveId)
+  const selectedSolve = selectedIndex >= 0 ? session.solves[selectedIndex] : null
+
+  const selectSolve = useCallback((id) => setSelectedSolveId(id), [])
+  const setPenalty = useCallback(
+    (solveId, penalty) => actions.setPenalty(session.id, solveId, penalty),
+    [actions, session.id],
+  )
+  const deleteSolve = useCallback(
+    (solveId) => {
+      actions.deleteSolve(session.id, solveId)
+      setSelectedSolveId(null)
+    },
+    [actions, session.id],
+  )
+
+  const hideWhileSolving = cn('transition-opacity duration-200', focusMode && 'pointer-events-none opacity-0')
+
+  return (
+    <div className="flex min-h-full flex-col lg:h-full">
+      <header className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-3 py-2 sm:px-4', hideWhileSolving)}>
+        <div className="flex items-center gap-2">
+          <img src="/favicon.svg" alt="" className="size-6" />
+          <span className="text-lg font-semibold tracking-tight">kubo</span>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <Select value={session.id} onValueChange={actions.selectSession} disabled={!idle}>
+            <SelectTrigger className="w-44" aria-label="Sessão">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {data.sessions.map((item) => (
+                <SelectItem key={item.id} value={item.id}>
+                  {item.name}
+                  <span className="text-muted-foreground">
+                    {eventName(item.event)} · {item.solves.length}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button variant="ghost" size="icon" disabled={!idle} onClick={() => setSessionDialog('edit')} aria-label="Editar sessão" title="Editar sessão">
+            <Pencil />
+          </Button>
+          <Button variant="ghost" size="icon" disabled={!idle} onClick={() => setSessionDialog('create')} aria-label="Nova sessão" title="Nova sessão">
+            <Plus />
+          </Button>
+        </div>
+
+        <Select
+          value={session.event}
+          onValueChange={(event) => actions.updateSessionInfo(session.id, { event })}
+          disabled={!idle}
+        >
+          <SelectTrigger className="w-24" aria-label="Cubo">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {EVENTS.map((item) => (
+              <SelectItem key={item.id} value={item.id}>
+                {item.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <div className="flex items-center gap-2" title="Desligue para treinar às cegas (BLD)">
+          <Switch
+            id="inspection"
+            checked={session.inspection}
+            disabled={!idle}
+            onCheckedChange={(inspection) => actions.updateSessionInfo(session.id, { inspection })}
+          />
+          <Label htmlFor="inspection">Inspeção</Label>
+        </div>
+
+        <div className="ml-auto flex items-center gap-2">
+          {saveFailed && (
+            <span className="text-xs text-destructive">Não foi possível salvar no navegador. Exporte seus dados.</span>
+          )}
+          <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(true)} aria-label="Opções" title="Opções">
+            <Settings />
+          </Button>
+        </div>
+      </header>
+
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <main className="order-1 flex min-h-[70vh] flex-1 flex-col lg:order-2 lg:min-h-0">
+          <div className={hideWhileSolving}>
+            <ScrambleBar
+              scramble={scrambles.scramble}
+              eventId={session.event}
+              loading={scrambles.loading}
+              error={scrambles.error}
+              hasPrevious={scrambles.hasPrevious}
+              disabled={!idle}
+              onPrevious={scrambles.previous}
+              onNext={scrambles.next}
+              onRetry={scrambles.retry}
+            />
+          </div>
+
+          <div
+            className="flex flex-1 touch-none flex-col items-center justify-center gap-6 px-4 py-10"
+            {...timer.touchHandlers}
+          >
+            <TimerDisplay state={timer.state} now={timer.now} settings={settings} lastSolve={lastSolve} />
+
+            <div className={cn('flex min-h-20 flex-col items-center gap-3', idle && lastSolve ? '' : 'invisible')}>
+              {lastSolve && <LastSolveActions solve={lastSolve} onPenalty={setPenalty} onDelete={deleteSolve} />}
+              <p className="flex gap-6 font-timer text-xl text-muted-foreground tabular-nums sm:text-2xl">
+                <span>ao5: {formatMs(stats.current.ao5)}</span>
+                <span>ao12: {formatMs(stats.current.ao12)}</span>
+              </p>
+            </div>
+
+            <p className={cn('text-center text-xs text-muted-foreground', hideWhileSolving, !idle && 'invisible')}>
+              {session.inspection
+                ? 'Espaço inicia a inspeção · segure 0,3 s e solte para começar · Esc cancela'
+                : 'Segure espaço 0,3 s e solte para começar · Esc cancela'}
+            </p>
+          </div>
+        </main>
+
+        <aside
+          className={cn(
+            'order-2 flex flex-col border-t lg:order-1 lg:w-96 lg:min-h-0 lg:border-t-0 lg:border-r',
+            hideWhileSolving,
+          )}
+        >
+          <StatsPanel stats={stats} />
+          <Separator className="mt-3" />
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <SolveList key={session.id} solves={session.solves} stats={stats} onSelect={selectSolve} />
+          </div>
+        </aside>
+      </div>
+
+      <SolveDialog
+        solve={selectedSolve}
+        number={selectedIndex + 1}
+        onClose={() => setSelectedSolveId(null)}
+        onPenalty={setPenalty}
+        onDelete={deleteSolve}
+      />
+
+      <SessionDialog
+        mode={sessionDialog}
+        session={session}
+        suggestedName={`Sessão ${data.sessions.length + 1}`}
+        canDelete
+        onClose={() => setSessionDialog(null)}
+        onCreate={({ name, event, inspection }) => actions.createSession(name, event, inspection)}
+        onUpdate={actions.updateSessionInfo}
+        onDelete={actions.deleteSession}
+      />
+
+      <SettingsDialog
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
+        data={data}
+        onChange={actions.updateSettings}
+        onImport={actions.replaceAll}
+      />
+    </div>
+  )
+}
