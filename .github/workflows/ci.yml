@@ -54,9 +54,26 @@ jobs:
         with:
           path: dist/
 
+  seguranca-banco:
+    name: Teste de invasão do banco (Supabase local)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.5.0
+
+      - name: Subir o banco local com as migrações
+        run: supabase db start
+
+      - name: Rodar o teste de invasão (Ana × Beto × visitante)
+        run: psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/seguranca.sql
+
   deploy:
     name: Publicar no GitHub Pages
-    needs: test
+    needs: [test, seguranca-banco]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

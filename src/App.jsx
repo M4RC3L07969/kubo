@@ -1,6 +1,7 @@
 import { Pencil, Plus, Settings } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 
+import { AccountButton } from '@/components/account-button'
 import { LastSolveActions } from '@/components/last-solve-actions'
 import { ScrambleBar } from '@/components/scramble-bar'
 import { SessionDialog } from '@/components/session-dialog'
@@ -16,6 +17,7 @@ import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { useKuboData } from '@/hooks/use-kubo-data'
 import { useScrambles } from '@/hooks/use-scrambles'
+import { useSync } from '@/hooks/use-sync'
 import { useTheme } from '@/hooks/use-theme'
 import { useTimer } from '@/hooks/use-timer'
 import { playInspectionAlert } from '@/lib/alerts'
@@ -34,6 +36,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
 
   useTheme(settings.theme)
+  const sync = useSync({ data, applySync: actions.applySync })
 
   const stats = useMemo(() => computeSessionStats(session.solves), [session.solves])
 
@@ -146,6 +149,7 @@ export default function App() {
           {saveFailed && (
             <span className="text-xs text-destructive">Não foi possível salvar no navegador. Exporte seus dados.</span>
           )}
+          <AccountButton sync={sync} />
           <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(true)} aria-label="Opções" title="Opções">
             <Settings />
           </Button>

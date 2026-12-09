@@ -29,22 +29,41 @@ const SETTING_OPTIONS = {
 const EVENT_IDS = new Set(EVENTS.map((event) => event.id))
 const PENALTIES = new Set(Object.values(PENALTY))
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+
+/** Gera um UUID v4 (o formato de ID exigido pelo banco da sincronização). */
 export function createId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID()
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+  const bytes = new Uint8Array(16)
+  globalThis.crypto.getRandomValues(bytes)
+  bytes[6] = (bytes[6] & 0x0f) | 0x40
+  bytes[8] = (bytes[8] & 0x3f) | 0x80
+  const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
 }
 
-export function createSession(name, event = DEFAULT_EVENT, inspection = true) {
-  return { id: createId(), name, event, inspection, solves: [] }
+export function isUuid(value) {
+  return typeof value === 'string' && UUID_PATTERN.test(value)
+}
+
+/**
+ * Cria uma sessão. `rev: 1` marca que ela tem alteração para enviar à nuvem;
+ * a sessão automática "Sessão 1" nasce sem `rev` e só é enviada quando
+ * ganha o primeiro tempo (para não aparecer vazia em todos os aparelhos).
+ */
+export function createSession(name, event = DEFAULT_EVENT, inspection = true, { track = true } = {}) {
+  return { id: createId(), name, event, inspection, solves: [], ...(track ? { rev: 1 } : {}) }
 }
 
 export function createDefaultData() {
-  const session = createSession('Sessão 1')
+  const session = createSession('Sessão 1', DEFAULT_EVENT, true, { track: false })
   return {
     version: DATA_VERSION,
     settings: { ...DEFAULT_SETTINGS },
     currentSessionId: session.id,
     sessions: [session],
+    tombstones: { sessions: [], solves: [] },
+    sync: null,
   }
 }
 
@@ -57,32 +76,46 @@ function normalizeSettings(raw) {
   return settings
 }
 
-function normalizeSolve(raw) {
+function isCounter(value) {
+  return Number.isInteger(value) && value >= 0
+}
+
+function normalizeRevision(raw, keepSync) {
+  if (!keepSync) return {}
+  return {
+    ...(isCounter(raw.rev) ? { rev: raw.rev } : {}),
+    ...(isCounter(raw.syncedRev) ? { syncedRev: raw.syncedRev } : {}),
+  }
+}
+
+function normalizeSolve(raw, keepSync) {
   if (!raw || typeof raw !== 'object') return null
   if (!Number.isFinite(raw.ms) || raw.ms < 0) return null
   const date = typeof raw.date === 'string' && !Number.isNaN(Date.parse(raw.date)) ? raw.date : null
   return {
-    id: typeof raw.id === 'string' && raw.id ? raw.id : createId(),
+    id: isUuid(raw.id) ? raw.id : createId(),
     ms: Math.round(raw.ms),
     penalty: PENALTIES.has(raw.penalty) ? raw.penalty : PENALTY.none,
     scramble: typeof raw.scramble === 'string' ? raw.scramble : '',
     event: EVENT_IDS.has(raw.event) ? raw.event : null,
     date: date ?? new Date(0).toISOString(),
     inspectionMs: Number.isFinite(raw.inspectionMs) ? Math.round(raw.inspectionMs) : null,
+    ...normalizeRevision(raw, keepSync),
   }
 }
 
-function normalizeSession(raw, index) {
+function normalizeSession(raw, index, keepSync) {
   if (!raw || typeof raw !== 'object') return null
   const event = EVENT_IDS.has(raw.event) ? raw.event : DEFAULT_EVENT
-  const solves = Array.isArray(raw.solves) ? raw.solves.map(normalizeSolve).filter(Boolean) : []
+  const solves = Array.isArray(raw.solves) ? raw.solves.map((solve) => normalizeSolve(solve, keepSync)).filter(Boolean) : []
   return {
-    id: typeof raw.id === 'string' && raw.id ? raw.id : createId(),
-    name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : `Sessão ${index + 1}`,
+    id: isUuid(raw.id) ? raw.id : createId(),
+    name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim().slice(0, 60) : `Sessão ${index + 1}`,
     event,
     inspection: typeof raw.inspection === 'boolean' ? raw.inspection : true,
     solves: solves.map((solve) => ({ ...solve, event: solve.event ?? event })),
     ...normalizeSource(raw.source),
+    ...normalizeRevision(raw, keepSync),
   }
 }
 
@@ -92,24 +125,50 @@ function normalizeSource(raw) {
   return { source: { app: raw.app, fingerprint: raw.fingerprint } }
 }
 
+function normalizeTombstones(raw) {
+  const sessions = Array.isArray(raw?.sessions) ? raw.sessions.filter((item) => isUuid(item?.id)) : []
+  const solves = Array.isArray(raw?.solves) ? raw.solves.filter((item) => isUuid(item?.id)) : []
+  return {
+    sessions: sessions.map(({ id }) => ({ id })),
+    solves: solves.map(({ id }) => ({ id })),
+  }
+}
+
+function normalizeSync(raw) {
+  if (!raw || typeof raw !== 'object' || !isUuid(raw.userId)) return null
+  const cursor = typeof raw.cursor === 'string' && !Number.isNaN(Date.parse(raw.cursor)) ? raw.cursor : null
+  return { userId: raw.userId, cursor }
+}
+
 /**
  * Valida e completa um objeto de dados vindo de fora.
  *
+ * Com `keepSync` (dados do próprio navegador), mantém o controle de
+ * sincronização: revisões, exclusões pendentes e de qual conta são os dados.
+ * Sem ele (backup importado), tudo isso é descartado e os dados entram como
+ * novos, para serem enviados à conta logada.
+ *
  * @param {unknown} raw
+ * @param {{ keepSync?: boolean }} [options]
  * @returns {ReturnType<typeof createDefaultData>}
  * @throws {Error} se não parecer um backup do kubo
  */
-export function normalizeData(raw) {
+export function normalizeData(raw, { keepSync = false } = {}) {
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw.sessions)) {
     throw new Error('O arquivo não é um backup do kubo (falta a lista de sessões).')
   }
-  const sessions = raw.sessions.map(normalizeSession).filter(Boolean)
-  if (sessions.length === 0) sessions.push(createSession('Sessão 1'))
+  const sessions = raw.sessions.map((session, index) => normalizeSession(session, index, keepSync)).filter(Boolean)
+  if (sessions.length === 0) sessions.push(createSession('Sessão 1', DEFAULT_EVENT, true, { track: false }))
 
-  const seenIds = new Set()
+  const seenSessionIds = new Set()
+  const seenSolveIds = new Set()
   for (const session of sessions) {
-    if (seenIds.has(session.id)) session.id = createId()
-    seenIds.add(session.id)
+    if (seenSessionIds.has(session.id)) session.id = createId()
+    seenSessionIds.add(session.id)
+    for (const solve of session.solves) {
+      if (seenSolveIds.has(solve.id)) solve.id = createId()
+      seenSolveIds.add(solve.id)
+    }
   }
 
   const currentSessionId = sessions.some((session) => session.id === raw.currentSessionId)
@@ -121,6 +180,8 @@ export function normalizeData(raw) {
     settings: normalizeSettings(raw.settings),
     currentSessionId,
     sessions,
+    tombstones: keepSync ? normalizeTombstones(raw.tombstones) : { sessions: [], solves: [] },
+    sync: keepSync ? normalizeSync(raw.sync) : null,
   }
 }
 
@@ -137,7 +198,7 @@ export function loadData(storage = globalThis.localStorage) {
   }
   if (!text) return createDefaultData()
   try {
-    return normalizeData(JSON.parse(text))
+    return normalizeData(JSON.parse(text), { keepSync: true })
   } catch {
     keepCorruptedCopy(storage, text)
     return createDefaultData()
@@ -167,13 +228,41 @@ export function saveData(data, storage = globalThis.localStorage) {
   }
 }
 
-/** Gera o texto do arquivo de backup. */
+/** Gera o texto do arquivo de backup (sem o controle de sincronização). */
 export function serializeData(data) {
-  return JSON.stringify({ app: 'kubo', exportedAt: new Date().toISOString(), ...data }, null, 2)
+  const withoutRevision = ({ rev: _rev, syncedRev: _syncedRev, ...rest }) => rest
+  const sessions = data.sessions.map((session) => ({
+    ...withoutRevision(session),
+    solves: session.solves.map(withoutRevision),
+  }))
+  return JSON.stringify(
+    {
+      app: 'kubo',
+      exportedAt: new Date().toISOString(),
+      version: data.version,
+      settings: data.settings,
+      currentSessionId: data.currentSessionId,
+      sessions,
+    },
+    null,
+    2,
+  )
+}
+
+function withFreshIds(data) {
+  const sessionIds = new Map()
+  const sessions = data.sessions.map((session) => {
+    const id = createId()
+    sessionIds.set(session.id, id)
+    return { ...session, id, solves: session.solves.map((solve) => ({ ...solve, id: createId() })) }
+  })
+  return { ...data, sessions, currentSessionId: sessionIds.get(data.currentSessionId) ?? sessions[0].id }
 }
 
 /**
- * Lê o texto de um arquivo de backup.
+ * Lê o texto de um arquivo de backup. Cada sessão e tempo ganha um ID novo:
+ * assim o mesmo backup pode ser importado em mais de uma conta sem conflito
+ * na sincronização.
  *
  * @throws {Error} com mensagem em português se o arquivo for inválido
  */
@@ -184,7 +273,7 @@ export function parseBackup(text) {
   } catch {
     throw new Error('O arquivo não é um JSON válido.')
   }
-  return normalizeData(raw)
+  return withFreshIds(normalizeData(raw))
 }
 
 /** Baixa os dados como `kubo-backup-AAAA-MM-DD.json`. */

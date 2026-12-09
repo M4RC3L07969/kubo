@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
-import { STORAGE_KEY, createDefaultData, loadData, normalizeData, parseBackup, saveData, serializeData } from './storage'
+import {
+  STORAGE_KEY,
+  createDefaultData,
+  createId,
+  isUuid,
+  loadData,
+  normalizeData,
+  parseBackup,
+  saveData,
+  serializeData,
+} from './storage'
 
 function memoryStorage() {
   const map = new Map()
@@ -16,7 +26,7 @@ describe('storage', () => {
     const storage = memoryStorage()
     const data = createDefaultData()
     data.sessions[0].solves.push({
-      id: 'a',
+      id: createId(),
       ms: 12345,
       penalty: '+2',
       scramble: "R U R'",
@@ -47,9 +57,50 @@ describe('storage', () => {
     expect(data.settings.inspectionDirection).toBe('up')
   })
 
-  it('importa o que exporta', () => {
+  it('gera IDs no formato UUID e troca IDs antigos que não são UUID', () => {
+    expect(isUuid(createId())).toBe(true)
+    const data = normalizeData({ sessions: [{ id: 'abc', solves: [{ id: 'x', ms: 1000 }] }] })
+    expect(isUuid(data.sessions[0].id)).toBe(true)
+    expect(isUuid(data.sessions[0].solves[0].id)).toBe(true)
+  })
+
+  it('o backup não leva o controle de sincronização', () => {
     const data = createDefaultData()
-    expect(parseBackup(serializeData(data))).toEqual(data)
+    data.sessions[0].rev = 3
+    data.sessions[0].syncedRev = 3
+    data.sync = { userId: createId(), cursor: null }
+    data.tombstones.solves.push({ id: createId() })
+    const text = serializeData(data)
+    expect(text).not.toContain('syncedRev')
+    expect(text).not.toContain('tombstones')
+    const imported = parseBackup(text)
+    expect(imported.sync).toBeNull()
+    expect(imported.sessions[0].syncedRev).toBeUndefined()
+  })
+
+  it('os dados do navegador mantêm o controle de sincronização', () => {
+    const storage = memoryStorage()
+    const data = createDefaultData()
+    data.sessions[0].rev = 2
+    data.sessions[0].syncedRev = 1
+    data.sync = { userId: createId(), cursor: '2026-12-09T13:00:00.000Z' }
+    data.tombstones.solves.push({ id: createId() })
+    saveData(data, storage)
+    expect(loadData(storage)).toEqual(data)
+  })
+
+  it('importa o que exporta, com IDs novos', () => {
+    const data = createDefaultData()
+    data.sessions[0].solves.push({ id: createId(), ms: 9000, penalty: '+2', scramble: 'R', event: '333', date: '2026-12-09T12:00:00.000Z', inspectionMs: 15100 })
+    const imported = parseBackup(serializeData(data))
+    const withoutIds = (d) => ({
+      ...d,
+      currentSessionId: undefined,
+      sessions: d.sessions.map(({ id: _id, ...s }) => ({ ...s, solves: s.solves.map(({ id: _sid, ...rest }) => rest) })),
+    })
+    expect(withoutIds(imported)).toEqual(withoutIds(data))
+    expect(imported.sessions[0].id).not.toBe(data.sessions[0].id)
+    expect(imported.currentSessionId).toBe(imported.sessions[0].id)
   })
 
   it('recusa arquivo que não é backup', () => {

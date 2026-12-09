@@ -2,9 +2,26 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { createId, createSession, loadData, normalizeData, saveData, STORAGE_KEY } from '@/lib/storage'
 
+function bump(row) {
+  return { ...row, rev: (row.rev ?? 0) + 1 }
+}
+
+function withTombstones(data, { sessions = [], solves = [] }) {
+  return {
+    ...data,
+    tombstones: {
+      sessions: [...data.tombstones.sessions, ...sessions.map((id) => ({ id }))],
+      solves: [...data.tombstones.solves, ...solves.map((id) => ({ id }))],
+    },
+  }
+}
+
 /**
  * Estado global do app (sessões, resoluções e opções), salvo automaticamente
  * no navegador a cada mudança. Também acompanha mudanças feitas em outra aba.
+ *
+ * Toda alteração em sessão ou tempo aumenta a revisão (`rev`) da linha, e
+ * apagar deixa uma lápide: é assim que a sincronização sabe o que enviar.
  */
 export function useKuboData() {
   const [data, setData] = useState(() => loadData())
@@ -18,7 +35,7 @@ export function useKuboData() {
     function onStorage(event) {
       if (event.key !== STORAGE_KEY || !event.newValue) return
       try {
-        setData(normalizeData(JSON.parse(event.newValue)))
+        setData(normalizeData(JSON.parse(event.newValue), { keepSync: true }))
       } catch {
         setSaveFailed(true)
       }
@@ -44,20 +61,29 @@ export function useKuboData() {
       addSolve(sessionId, solve) {
         updateSession(sessionId, (item) => ({
           ...item,
-          solves: [...item.solves, { id: createId(), date: new Date().toISOString(), ...solve }],
+          solves: [...item.solves, { id: createId(), date: new Date().toISOString(), ...solve, rev: 1 }],
         }))
       },
       setPenalty(sessionId, solveId, penalty) {
         updateSession(sessionId, (item) => ({
           ...item,
-          solves: item.solves.map((solve) => (solve.id === solveId ? { ...solve, penalty } : solve)),
+          solves: item.solves.map((solve) =>
+            solve.id === solveId && solve.penalty !== penalty ? bump({ ...solve, penalty }) : solve,
+          ),
         }))
       },
       deleteSolve(sessionId, solveId) {
-        updateSession(sessionId, (item) => ({
-          ...item,
-          solves: item.solves.filter((solve) => solve.id !== solveId),
-        }))
+        setData((current) =>
+          withTombstones(
+            {
+              ...current,
+              sessions: current.sessions.map((item) =>
+                item.id === sessionId ? { ...item, solves: item.solves.filter((solve) => solve.id !== solveId) } : item,
+              ),
+            },
+            { solves: [solveId] },
+          ),
+        )
       },
       selectSession(sessionId) {
         setData((current) => ({ ...current, currentSessionId: sessionId }))
@@ -71,16 +97,16 @@ export function useKuboData() {
         }))
       },
       updateSessionInfo(sessionId, changes) {
-        updateSession(sessionId, (item) => ({ ...item, ...changes }))
+        updateSession(sessionId, (item) => bump({ ...item, ...changes }))
       },
       deleteSession(sessionId) {
         setData((current) => {
           const remaining = current.sessions.filter((item) => item.id !== sessionId)
-          const sessions = remaining.length > 0 ? remaining : [createSession('Sessão 1')]
+          const sessions = remaining.length > 0 ? remaining : [createSession('Sessão 1', '333', true, { track: false })]
           const currentSessionId = sessions.some((item) => item.id === current.currentSessionId)
             ? current.currentSessionId
             : sessions[0].id
-          return { ...current, sessions, currentSessionId }
+          return withTombstones({ ...current, sessions, currentSessionId }, { sessions: [sessionId] })
         })
       },
       updateSettings(changes) {
@@ -88,14 +114,25 @@ export function useKuboData() {
       },
       importSessions(sessions) {
         if (sessions.length === 0) return
+        const tracked = sessions.map((item) => ({ ...item, rev: 1, solves: item.solves.map((solve) => ({ ...solve, rev: 1 })) }))
         setData((current) => ({
           ...current,
-          currentSessionId: sessions[0].id,
-          sessions: [...current.sessions, ...sessions],
+          currentSessionId: tracked[0].id,
+          sessions: [...current.sessions, ...tracked],
         }))
       },
       replaceAll(nextData) {
-        setData(nextData)
+        setData((current) => {
+          const keptIds = new Set(nextData.sessions.map((item) => item.id))
+          const removed = current.sessions.filter((item) => !keptIds.has(item.id)).map((item) => item.id)
+          return withTombstones(
+            { ...nextData, tombstones: current.tombstones, sync: current.sync },
+            { sessions: removed },
+          )
+        })
+      },
+      applySync(update) {
+        setData((current) => update(current))
       },
     }),
     [updateSession],

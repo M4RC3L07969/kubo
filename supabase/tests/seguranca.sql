@@ -1,0 +1,163 @@
+-- Teste de invasão das regras de segurança (RLS) do kubo.
+--
+-- Cria duas contas de mentira, Ana e Beto, e confere que um não consegue ler,
+-- criar, alterar nem apagar os dados do outro, e que visitantes sem login não
+-- acessam nada. Tudo roda dentro de uma transação desfeita no final (rollback):
+-- nada fica gravado no banco.
+--
+-- Uso: psql "<url do banco>" -v ON_ERROR_STOP=1 -f supabase/tests/seguranca.sql
+-- Qualquer falha interrompe com "FALHOU: ...".
+
+begin;
+
+create function pg_temp.expect_error(statement text, expected_state text, description text)
+returns void
+language plpgsql
+as $$
+begin
+  execute statement;
+  raise exception 'FALHOU: % (o comando deveria ter sido bloqueado)', description
+    using errcode = 'XX001';
+exception
+  when sqlstate 'XX001' then raise;
+  when others then
+    if not sqlstate = any (string_to_array(expected_state, ',')) then
+      raise exception 'FALHOU: % (erro inesperado %: %)', description, sqlstate, sqlerrm
+        using errcode = 'XX001';
+    end if;
+end;
+$$;
+
+create function pg_temp.expect_rows(statement text, expected bigint, description text)
+returns void
+language plpgsql
+as $$
+declare
+  affected bigint;
+begin
+  execute statement;
+  get diagnostics affected = row_count;
+  if affected <> expected then
+    raise exception 'FALHOU: % (esperava % linha(s), vieram %)', description, expected, affected;
+  end if;
+end;
+$$;
+
+create function pg_temp.expect_count(query text, expected bigint, description text)
+returns void
+language plpgsql
+as $$
+declare
+  found bigint;
+begin
+  execute format('select count(*) from (%s) q', query) into found;
+  if found <> expected then
+    raise exception 'FALHOU: % (esperava %, veio %)', description, expected, found;
+  end if;
+end;
+$$;
+
+grant execute on function pg_temp.expect_error(text, text, text), pg_temp.expect_rows(text, bigint, text),
+  pg_temp.expect_count(text, bigint, text) to anon, authenticated;
+
+insert into auth.users (id, email) values
+  ('00000000-0000-4000-a000-00000000a0a0', 'ana@teste.kubo'),
+  ('00000000-0000-4000-a000-00000000b0b0', 'beto@teste.kubo');
+
+-- Ana cria uma sessão e um tempo.
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-00000000a0a0","role":"authenticated"}', true);
+
+insert into public.sessions (id, name, event) values
+  ('11111111-1111-4111-a111-111111111111', 'Sessão da Ana', '333');
+insert into public.solves (id, session_id, ms, penalty, scramble, event, solved_at) values
+  ('22222222-2222-4222-a222-222222222222', '11111111-1111-4111-a111-111111111111', 12345, 'none', 'R U', '333', now());
+
+select pg_temp.expect_count('select 1 from public.solves', 1, 'Ana vê o próprio tempo');
+select pg_temp.expect_count(
+  $q$select 1 from public.solves where user_id = '00000000-0000-4000-a000-00000000a0a0'$q$,
+  1, 'o dono foi preenchido pelo banco');
+
+select pg_temp.expect_rows(
+  $q$update public.solves set penalty = '+2' where id = '22222222-2222-4222-a222-222222222222'$q$,
+  1, 'Ana altera o próprio tempo');
+
+select pg_temp.expect_error(
+  $q$update public.solves set user_id = '00000000-0000-4000-a000-00000000b0b0'$q$,
+  '42501,P0001', 'Ana não passa o tempo para o Beto');
+
+select pg_temp.expect_error(
+  $q$delete from public.solves where id = '22222222-2222-4222-a222-222222222222'$q$,
+  '42501', 'ninguém apaga de verdade (só marca deleted)');
+
+select pg_temp.expect_error(
+  $q$insert into public.solves (id, session_id, ms, penalty, event, solved_at)
+     values (gen_random_uuid(), '11111111-1111-4111-a111-111111111111', 1000, 'xx', '333', now())$q$,
+  '23514', 'penalidade inválida é recusada');
+
+select pg_temp.expect_error(
+  $q$insert into public.solves (id, session_id, ms, penalty, event, solved_at)
+     values (gen_random_uuid(), '11111111-1111-4111-a111-111111111111', -5, 'none', '333', now())$q$,
+  '23514', 'tempo negativo é recusado');
+
+select pg_temp.expect_error(
+  $q$insert into public.solves (id, session_id, ms, penalty, scramble, event, solved_at)
+     values (gen_random_uuid(), '11111111-1111-4111-a111-111111111111', 1000, 'none', repeat('R ', 600), '333', now())$q$,
+  '23514', 'embaralhamento gigante é recusado');
+
+select pg_temp.expect_count(
+  $q$select 1 from public.solves where updated_at > now() - interval '1 minute'$q$,
+  1, 'updated_at vem do relógio do servidor');
+
+select pg_temp.expect_error(
+  $q$insert into public.sessions (id, name, event)
+     select gen_random_uuid(), 'S' || g, '333' from generate_series(1, 200) g$q$,
+  'P0001', 'limite de 200 sessões por pessoa');
+
+-- Beto tenta mexer nos dados da Ana.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-00000000b0b0","role":"authenticated"}', true);
+
+select pg_temp.expect_count('select 1 from public.sessions', 0, 'Beto não vê as sessões da Ana');
+select pg_temp.expect_count('select 1 from public.solves', 0, 'Beto não vê os tempos da Ana');
+
+select pg_temp.expect_rows(
+  $q$update public.solves set ms = 1 where id = '22222222-2222-4222-a222-222222222222'$q$,
+  0, 'Beto não altera o tempo da Ana');
+
+select pg_temp.expect_rows(
+  $q$update public.sessions set deleted = true where id = '11111111-1111-4111-a111-111111111111'$q$,
+  0, 'Beto não apaga a sessão da Ana');
+
+select pg_temp.expect_error(
+  $q$insert into public.solves (id, user_id, session_id, ms, penalty, event, solved_at)
+     values (gen_random_uuid(), '00000000-0000-4000-a000-00000000a0a0', '11111111-1111-4111-a111-111111111111', 1000, 'none', '333', now())$q$,
+  '42501', 'Beto não cria tempo em nome da Ana');
+
+select pg_temp.expect_error(
+  $q$insert into public.solves (id, session_id, ms, penalty, event, solved_at)
+     values (gen_random_uuid(), '11111111-1111-4111-a111-111111111111', 1000, 'none', '333', now())$q$,
+  '23503', 'Beto não coloca tempo na sessão da Ana');
+
+select pg_temp.expect_error(
+  $q$insert into public.solves (id, session_id, ms, penalty, event, solved_at)
+     values ('22222222-2222-4222-a222-222222222222', '11111111-1111-4111-a111-111111111111', 1, 'none', '333', now())
+     on conflict (id) do update set ms = 1$q$,
+  '42501', 'Beto não sobrescreve o tempo da Ana por upsert');
+
+-- Visitante sem login.
+reset role;
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+
+select pg_temp.expect_error('select 1 from public.sessions', '42501', 'visitante não lê sessões');
+select pg_temp.expect_error('select 1 from public.solves', '42501', 'visitante não lê tempos');
+select pg_temp.expect_error(
+  $q$insert into public.sessions (id, name, event) values (gen_random_uuid(), 'x', '333')$q$,
+  '42501', 'visitante não cria sessões');
+select pg_temp.expect_count('select 1 where public.kubo_ping()', 1, 'visitante só consegue chamar o ping');
+
+reset role;
+
+select 'OK: todas as regras de segurança passaram' as resultado;
+
+rollback;

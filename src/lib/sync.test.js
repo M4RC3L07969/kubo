@@ -1,0 +1,239 @@
+import { describe, expect, it } from 'vitest'
+
+import { createDefaultData, createId, createSession } from './storage'
+import {
+  adoptAccount,
+  collectPush,
+  forgetAccount,
+  hasPendingChanges,
+  isEmptyPush,
+  markPushed,
+  mergeRemote,
+} from './sync'
+
+const USER = createId()
+
+function solve(overrides = {}) {
+  return {
+    id: createId(),
+    ms: 10000,
+    penalty: 'none',
+    scramble: 'R U',
+    event: '333',
+    date: '2026-12-09T12:00:00.000Z',
+    inspectionMs: null,
+    ...overrides,
+  }
+}
+
+function dataWith(sessions, extra = {}) {
+  return {
+    ...createDefaultData(),
+    sessions,
+    currentSessionId: sessions[0]?.id,
+    sync: { userId: USER, cursor: null },
+    ...extra,
+  }
+}
+
+const remoteSession = (overrides = {}) => ({
+  id: createId(),
+  name: 'Remota',
+  event: '333',
+  inspection: true,
+  source_fingerprint: null,
+  deleted: false,
+  updated_at: '2026-12-09T13:00:00.000Z',
+  ...overrides,
+})
+
+const remoteSolve = (sessionId, overrides = {}) => ({
+  id: createId(),
+  session_id: sessionId,
+  ms: 9000,
+  penalty: 'none',
+  scramble: 'F',
+  event: '333',
+  solved_at: '2026-12-09T12:30:00+00:00',
+  inspection_ms: 8000,
+  deleted: false,
+  updated_at: '2026-12-09T13:00:00.000Z',
+  ...overrides,
+})
+
+describe('o que enviar', () => {
+  it('a sessão automática vazia não é enviada', () => {
+    const data = createDefaultData()
+    expect(hasPendingChanges(data)).toBe(false)
+    expect(isEmptyPush(collectPush(data))).toBe(true)
+  })
+
+  it('a sessão automática é enviada quando ganha um tempo', () => {
+    const data = createDefaultData()
+    data.sessions[0].solves.push(solve({ rev: 1 }))
+    const batch = collectPush(data)
+    expect(batch.sessions.map((item) => item.id)).toEqual([data.sessions[0].id])
+    expect(batch.solves).toHaveLength(1)
+    expect(batch.solves[0].row).toMatchObject({ session_id: data.sessions[0].id, solved_at: '2026-12-09T12:00:00.000Z' })
+    expect(batch.solves[0].row).not.toHaveProperty('user_id')
+  })
+
+  it('sessão criada pela pessoa é enviada mesmo vazia', () => {
+    const data = dataWith([createSession('Treino')])
+    expect(collectPush(data).sessions).toHaveLength(1)
+  })
+
+  it('dados antigos, de antes da sincronização, são todos enviados', () => {
+    const session = { ...createSession('Velha', '333', true, { track: false }), solves: [solve(), solve()] }
+    const batch = collectPush(dataWith([session]))
+    expect(batch.sessions).toHaveLength(1)
+    expect(batch.solves).toHaveLength(2)
+  })
+
+  it('lápides viram exclusões', () => {
+    const id = createId()
+    const data = dataWith([createSession('A')], { tombstones: { sessions: [], solves: [{ id }] } })
+    expect(collectPush(data).deletedSolves).toEqual([id])
+  })
+})
+
+describe('dar baixa no que foi enviado', () => {
+  it('limpa o pendente e as lápides enviadas', () => {
+    const session = { ...createSession('A'), solves: [solve({ rev: 1 })] }
+    const gone = createId()
+    const data = dataWith([session], { tombstones: { sessions: [], solves: [{ id: gone }] } })
+    const done = markPushed(data, collectPush(data))
+    expect(hasPendingChanges(done)).toBe(false)
+    expect(done.tombstones.solves).toEqual([])
+  })
+
+  it('alteração feita durante o envio continua pendente', () => {
+    const session = { ...createSession('A'), solves: [solve({ rev: 1 })] }
+    const data = dataWith([session])
+    const batch = collectPush(data)
+    const edited = structuredClone(data)
+    edited.sessions[0].solves[0] = { ...edited.sessions[0].solves[0], penalty: '+2', rev: 2 }
+    const done = markPushed(edited, batch)
+    expect(done.sessions[0].solves[0].syncedRev).toBe(1)
+    expect(hasPendingChanges(done)).toBe(true)
+  })
+})
+
+describe('juntar o que veio da nuvem', () => {
+  it('traz sessões e tempos novos, em ordem de data', () => {
+    const data = createDefaultData()
+    data.sync = { userId: USER, cursor: null }
+    const remote = remoteSession({ name: 'Do celular' })
+    const later = remoteSolve(remote.id, { solved_at: '2026-12-09T12:40:00Z' })
+    const earlier = remoteSolve(remote.id, { solved_at: '2026-12-09T12:10:00Z' })
+    const merged = mergeRemote(data, { sessions: [remote], solves: [later, earlier], cursor: '2026-12-09T13:00:00.000Z' })
+
+    const session = merged.sessions.find((item) => item.id === remote.id)
+    expect(session.name).toBe('Do celular')
+    expect(session.solves.map((item) => item.id)).toEqual([earlier.id, later.id])
+    expect(session.solves[0]).toMatchObject({ ms: 9000, inspectionMs: 8000, date: '2026-12-09T12:10:00.000Z' })
+    expect(merged.sync.cursor).toBe('2026-12-09T13:00:00.000Z')
+    expect(hasPendingChanges(merged)).toBe(false)
+  })
+
+  it('apagado na nuvem some daqui', () => {
+    const local = { ...createSession('A'), rev: 1, syncedRev: 1 }
+    const kept = solve({ rev: 1, syncedRev: 1 })
+    const removed = solve({ rev: 1, syncedRev: 1 })
+    local.solves = [kept, removed]
+    const data = dataWith([local])
+    const merged = mergeRemote(data, {
+      sessions: [],
+      solves: [remoteSolve(local.id, { id: removed.id, deleted: true })],
+      cursor: null,
+    })
+    expect(merged.sessions[0].solves.map((item) => item.id)).toEqual([kept.id])
+  })
+
+  it('apagar uma sessão na nuvem apaga a sessão inteira daqui', () => {
+    const a = { ...createSession('A'), rev: 1, syncedRev: 1 }
+    const b = { ...createSession('B'), rev: 1, syncedRev: 1 }
+    const data = dataWith([a, b])
+    const merged = mergeRemote(data, { sessions: [remoteSession({ id: a.id, deleted: true })], solves: [], cursor: null })
+    expect(merged.sessions.map((item) => item.id)).toEqual([b.id])
+    expect(merged.currentSessionId).toBe(b.id)
+  })
+
+  it('alteração pendente aqui não é sobrescrita', () => {
+    const local = { ...createSession('A'), rev: 1, syncedRev: 1 }
+    const mine = solve({ penalty: 'dnf', rev: 2, syncedRev: 1 })
+    local.solves = [mine]
+    const merged = mergeRemote(dataWith([local]), {
+      sessions: [],
+      solves: [remoteSolve(local.id, { id: mine.id, penalty: 'none' })],
+      cursor: null,
+    })
+    expect(merged.sessions[0].solves[0].penalty).toBe('dnf')
+  })
+
+  it('o que foi apagado aqui e ainda não enviado não volta', () => {
+    const local = { ...createSession('A'), rev: 1, syncedRev: 1 }
+    const goneId = createId()
+    const data = dataWith([local], { tombstones: { sessions: [], solves: [{ id: goneId }] } })
+    const merged = mergeRemote(data, { sessions: [], solves: [remoteSolve(local.id, { id: goneId })], cursor: null })
+    expect(merged.sessions[0].solves).toHaveLength(0)
+  })
+
+  it('tempo de sessão desconhecida é ignorado', () => {
+    const local = { ...createSession('A'), rev: 1, syncedRev: 1 }
+    const merged = mergeRemote(dataWith([local]), { sessions: [], solves: [remoteSolve(createId())], cursor: null })
+    expect(merged.sessions[0].solves).toHaveLength(0)
+  })
+
+  it('juntar a mesma coisa duas vezes não duplica', () => {
+    const remote = remoteSession()
+    const rows = { sessions: [remote], solves: [remoteSolve(remote.id)], cursor: null }
+    const once = mergeRemote(dataWith([createSession('A')]), rows)
+    const twice = mergeRemote(once, rows)
+    expect(twice.sessions).toHaveLength(2)
+    expect(twice.sessions.find((item) => item.id === remote.id).solves).toHaveLength(1)
+  })
+})
+
+describe('entrar e sair da conta', () => {
+  it('sair tira daqui o que já está na nuvem e mantém o que é só daqui', () => {
+    const synced = { ...createSession('Na nuvem'), rev: 1, syncedRev: 1, solves: [solve({ rev: 1, syncedRev: 1 })] }
+    const pending = { ...createSession('Só aqui'), solves: [solve({ rev: 1 })] }
+    const data = dataWith([synced, pending], { tombstones: { sessions: [], solves: [{ id: createId() }] } })
+    const out = forgetAccount(data)
+    expect(out.sessions.map((item) => item.name)).toEqual(['Só aqui'])
+    expect(out.sync).toBeNull()
+    expect(out.tombstones.solves).toEqual([])
+    expect(hasPendingChanges(out)).toBe(true)
+  })
+
+  it('sair com tudo enviado deixa só uma sessão vazia', () => {
+    const synced = { ...createSession('Na nuvem'), rev: 1, syncedRev: 1 }
+    const out = forgetAccount(dataWith([synced]))
+    expect(out.sessions).toHaveLength(1)
+    expect(out.sessions[0].solves).toHaveLength(0)
+    expect(hasPendingChanges(out)).toBe(false)
+  })
+
+  it('outra conta entrando não recebe os dados já enviados da conta anterior', () => {
+    const synced = { ...createSession('Da Ana'), rev: 1, syncedRev: 1, solves: [solve({ rev: 1, syncedRev: 1 })] }
+    const data = dataWith([synced])
+    const other = createId()
+    const adopted = adoptAccount(data, other)
+    expect(adopted.sync).toEqual({ userId: other, cursor: null })
+    expect(adopted.sessions.some((item) => item.name === 'Da Ana')).toBe(false)
+  })
+
+  it('a mesma conta entrando de novo não perde nada', () => {
+    const data = dataWith([{ ...createSession('A'), rev: 1, syncedRev: 1 }])
+    expect(adoptAccount(data, USER)).toBe(data)
+  })
+
+  it('primeira vez entrando: os dados locais ficam para serem enviados', () => {
+    const data = createDefaultData()
+    data.sessions[0].solves.push(solve())
+    const adopted = adoptAccount(data, USER)
+    expect(adopted.sessions[0].solves).toHaveLength(1)
+    expect(hasPendingChanges(adopted)).toBe(true)
+  })
+})
