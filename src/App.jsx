@@ -87,7 +87,7 @@ export default function App() {
     <div className="flex min-h-full flex-col lg:h-full">
       <header className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-3 py-2 sm:px-4', hideWhileSolving)}>
         <div className="flex items-center gap-2">
-          <img src="/favicon.svg" alt="" className="size-6" />
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-6" />
           <span className="text-lg font-semibold tracking-tight">kubo</span>
         </div>
 

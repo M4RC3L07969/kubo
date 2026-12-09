@@ -36,3 +36,9 @@ kubo-backup-*.json
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Playwright (testes E2E)
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/

@@ -1,5 +1,9 @@
 # kubo
 
+[![CI](https://github.com/M4RC3L07969/kubo/actions/workflows/ci.yml/badge.svg)](https://github.com/M4RC3L07969/kubo/actions/workflows/ci.yml)
+
+**Use online: https://m4rc3l07969.github.io/kubo/**
+
 Timer de cubo mágico no estilo do [csTimer](https://cstimer.net/), feito em React.
 Gera embaralhamentos do mesmo tipo usado em competições oficiais, cronometra a
 inspeção com as regras da WCA e calcula as médias que todo cubista acompanha.
@@ -16,6 +20,7 @@ Cubos: **2x2, 3x3 e 4x4**.
 - **Penalidades:** marcar +2 ou DNF e apagar tempos.
 - **Sessões:** cada sessão tem o próprio cubo, a inspeção ligada ou desligada, e os próprios tempos e recordes.
 - **Backup:** os dados ficam salvos no navegador, com exportação e importação em `.json`.
+- **Importar do csTimer:** traz suas sessões de 2x2, 3x3 e 4x4 com tempos, penalidades, embaralhamentos e datas.
 - **Aparência:** tema claro, escuro ou igual ao sistema. Funciona no celular: tocar no cronômetro faz o papel da barra de espaço.
 
 ## Como rodar
@@ -32,14 +37,21 @@ guarda os tempos por endereço, então mudar de porta faria os tempos "sumirem"
 (eles continuariam salvos, só que no endereço antigo). Se a 5173 estiver
 ocupada, o Vite avisa em vez de trocar de porta sozinho.
 
+Pelo mesmo motivo, os tempos do `localhost` e os do site online ficam
+separados. Para levar de um para o outro, use **Exportar/Importar JSON**.
+
 Outros comandos:
 
-| Comando           | Para quê                                           |
-| ----------------- | -------------------------------------------------- |
-| `npm test`        | roda os testes das regras (médias, inspeção, dados) |
-| `npm run build`   | gera a versão final em `dist/`                      |
-| `npm run preview` | abre a versão final para conferir                   |
-| `npm run lint`    | procura problemas no código                         |
+| Comando            | Para quê                                                    |
+| ------------------ | ----------------------------------------------------------- |
+| `npm test`         | testes das regras (médias, inspeção, dados, csTimer)        |
+| `npm run test:e2e` | testes E2E: um navegador de verdade usa o kubo como você     |
+| `npm run build`    | gera a versão final em `dist/`                               |
+| `npm run preview`  | abre a versão final em http://localhost:4173/kubo/           |
+| `npm run lint`     | procura problemas no código                                  |
+
+Na primeira vez que rodar os testes E2E, instale o navegador do Playwright:
+`npx playwright install chromium`.
 
 ## Como usar
 
@@ -135,6 +147,27 @@ Formato do arquivo (resumido):
 
 `ms` é o tempo bruto, sem penalidade. `penalty` pode ser `none`, `+2` ou `dnf`.
 
+### Importar do csTimer
+
+No csTimer: **Exportar → Exportar para arquivo**. No kubo: **Opções → Importar do csTimer**.
+
+- Cada sessão de 2x2, 3x3 ou 4x4 vira uma sessão nova (o nome ganha "(csTimer)"); nada do que já existe é apagado.
+- Sessões de outros cubos e de treinos (Square-1, "2-gen" etc.) ficam de fora, e o kubo mostra quais foram.
+- Sessões de BLD (3x3 e 4x4 às cegas) entram com a inspeção desligada.
+- Importar o mesmo arquivo de novo não duplica nada: sessões já importadas são reconhecidas e puladas.
+- O csTimer não guarda quanto durou a inspeção, então esse dado fica vazio nos tempos importados.
+
+## Testes e publicação
+
+A cada envio para o GitHub, o workflow [`ci.yml`](.github/workflows/ci.yml) roda:
+
+1. lint;
+2. testes das regras (Vitest);
+3. build;
+4. testes E2E (Playwright) na versão final. O relógio da página é controlado pelo teste, então dá para conferir exatamente: soltar a barra antes de 0,3 s não inicia, inspeção de 15,5 s vira +2, de 17,2 s vira DNF, avisos aos 8 s e 12 s, recordes em vermelho, importação do csTimer e backup.
+
+Se tudo passar na branch `main`, o site é publicado sozinho no GitHub Pages.
+
 ## Estrutura do projeto
 
 ```
@@ -150,7 +183,10 @@ src/
     time.js               formatação de tempos e penalidades
     scramble.js           embaralhamentos (cubing.js)
     storage.js            salvar, carregar, exportar e importar
+    cstimer-import.js     leitura do arquivo exportado pelo csTimer
     alerts.js             voz e bipe dos 8 s e 12 s
+e2e/                      testes E2E (Playwright) e arquivos de exemplo
+.github/                  workflow de testes/publicação e Dependabot
 ```
 
 As regras ficam em `src/lib/`, separadas da tela, e têm testes (`*.test.js`).
@@ -160,7 +196,7 @@ As regras ficam em `src/lib/`, separadas da tela, e têm testes (`*.test.js`).
 - [React](https://react.dev/) 19 com [Vite](https://vite.dev/), em JavaScript
 - [Tailwind CSS](https://tailwindcss.com/) 4 e [shadcn/ui](https://ui.shadcn.com/) (componentes em `src/components/ui`; para adicionar outros, use `npx shadcn@latest add <nome>`)
 - [cubing.js](https://js.cubing.net/cubing/) para os embaralhamentos
-- [Vitest](https://vitest.dev/) para os testes
+- [Vitest](https://vitest.dev/) para os testes das regras e [Playwright](https://playwright.dev/) para os testes E2E
 
 ## Licença
 

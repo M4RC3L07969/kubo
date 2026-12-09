@@ -1,0 +1,233 @@
+import path from 'node:path'
+
+import { expect, test } from '@playwright/test'
+
+const FIXTURES = path.join(import.meta.dirname, 'fixtures')
+
+/**
+ * O relógio da página é controlado pelo teste (`page.clock`) e fica parado:
+ * o tempo só anda quando o teste manda, então "segurar 0,3 s" ou
+ * "inspeção de 15,5 s" são exatos.
+ */
+async function openKubo(page, { inspection = true } = {}) {
+  await page.clock.install({ time: new Date('2026-12-09T12:00:00-03:00') })
+  await page.clock.pauseAt(new Date('2026-12-09T12:00:01-03:00'))
+  await page.goto('./')
+  await waitForScramble(page)
+  if (!inspection) await page.getByRole('switch', { name: 'Inspeção' }).click()
+  await page.locator('main').click({ position: { x: 5, y: 300 } })
+}
+
+async function waitForScramble(page) {
+  const scramble = page.getByTestId('scramble')
+  for (let i = 0; i < 200 && !(await scramble.isVisible()); i++) {
+    await page.clock.runFor(50)
+    await page.waitForTimeout(25)
+  }
+  await expect(scramble).toBeVisible()
+  return scramble.innerText()
+}
+
+const display = (page) => page.getByTestId('timer-display')
+
+async function hold(page, ms) {
+  await page.keyboard.down('Space')
+  await page.clock.runFor(ms)
+}
+
+async function release(page) {
+  await page.keyboard.up('Space')
+}
+
+async function tap(page) {
+  await page.keyboard.down('Space')
+  await page.keyboard.up('Space')
+}
+
+/** Faz uma resolução sem inspeção que dura exatamente `ms`. */
+async function solve(page, ms) {
+  await hold(page, 300)
+  await release(page)
+  await page.clock.runFor(ms)
+  await tap(page)
+}
+
+test.describe('segurar para começar', () => {
+  test('soltar antes de 0,3 s não inicia', async ({ page }) => {
+    await openKubo(page, { inspection: false })
+    await hold(page, 200)
+    await expect(display(page)).toHaveClass(/text-timer-hold/)
+    await release(page)
+    await page.clock.runFor(1000)
+    await expect(display(page)).toHaveText('0.00')
+    await expect(page.getByTestId('solve-row')).toHaveCount(0)
+  })
+
+  test('segurar 0,3 s fica verde, soltar começa e apertar para', async ({ page }) => {
+    await openKubo(page, { inspection: false })
+    await hold(page, 300)
+    await expect(display(page)).toHaveClass(/text-timer-ready/)
+    await release(page)
+    await page.clock.runFor(12_345)
+    await tap(page)
+    await expect(display(page)).toHaveText('12.34')
+    await expect(page.getByTestId('solve-row')).toHaveCount(1)
+  })
+
+  test('Esc durante a resolução registra DNF', async ({ page }) => {
+    await openKubo(page, { inspection: false })
+    await hold(page, 300)
+    await release(page)
+    await page.clock.runFor(4000)
+    await page.keyboard.press('Escape')
+    await expect(display(page)).toHaveText('DNF')
+  })
+})
+
+test.describe('inspeção da WCA', () => {
+  async function startInspection(page) {
+    await tap(page)
+  }
+
+  async function startSolveAfter(page, inspectionMs) {
+    await startInspection(page)
+    await page.clock.runFor(inspectionMs - 300)
+    await hold(page, 300)
+    await release(page)
+  }
+
+  test('conta 0 → 15 e avisa aos 8 s e aos 12 s', async ({ page }) => {
+    await openKubo(page)
+    await startInspection(page)
+    await page.clock.runFor(3100)
+    await expect(display(page)).toHaveText('3')
+    await page.clock.runFor(5000)
+    await expect(page.getByText('8 s!')).toBeVisible()
+    await page.clock.runFor(4000)
+    await expect(page.getByText('12 s!')).toBeVisible()
+  })
+
+  test('segurar durante a inspeção fica amarelo e depois verde', async ({ page }) => {
+    await openKubo(page)
+    await startInspection(page)
+    await page.clock.runFor(2000)
+    await hold(page, 100)
+    await expect(display(page)).toHaveClass(/text-timer-inspect-hold/)
+    await page.clock.runFor(200)
+    await expect(display(page)).toHaveClass(/text-timer-ready/)
+  })
+
+  test('começar antes de 15 s não tem penalidade', async ({ page }) => {
+    await openKubo(page)
+    await startSolveAfter(page, 14_000)
+    await page.clock.runFor(5000)
+    await tap(page)
+    await expect(display(page)).toHaveText('5.00')
+  })
+
+  test('começar entre 15 s e 17 s soma +2', async ({ page }) => {
+    await openKubo(page)
+    await startSolveAfter(page, 15_500)
+    await page.clock.runFor(5000)
+    await tap(page)
+    await expect(display(page)).toHaveText('7.00+')
+  })
+
+  test('começar depois de 17 s é DNF', async ({ page }) => {
+    await openKubo(page)
+    await startSolveAfter(page, 17_200)
+    await page.clock.runFor(5000)
+    await tap(page)
+    await expect(display(page)).toHaveText('DNF')
+  })
+})
+
+test('anterior / próximo embaralhamento', async ({ page }) => {
+  await openKubo(page, { inspection: false })
+  const first = await page.getByTestId('scramble').innerText()
+  await solve(page, 1000)
+  await expect(page.getByTestId('scramble')).not.toHaveText(first)
+  const second = await page.getByTestId('scramble').innerText()
+
+  await page.getByRole('button', { name: 'Embaralhamento anterior' }).click()
+  await expect(page.getByTestId('scramble')).toHaveText(first)
+  await page.getByRole('button', { name: 'Próximo embaralhamento' }).click()
+  await expect(page.getByTestId('scramble')).toHaveText(second)
+})
+
+test('recordes aparecem em vermelho na lista', async ({ page }) => {
+  await openKubo(page, { inspection: false })
+  for (const ms of [10_000, 9000, 11_000]) await solve(page, ms)
+
+  const rows = page.getByTestId('solve-row')
+  await expect(rows).toHaveCount(3)
+  const singleCell = (row) => rows.nth(row).locator('td').nth(1).locator('span')
+  await expect(singleCell(0)).toHaveText('11.00')
+  await expect(singleCell(0)).not.toHaveAttribute('data-record')
+  await expect(singleCell(1)).toHaveAttribute('data-record', 'true')
+  await expect(singleCell(2)).toHaveAttribute('data-record', 'true')
+})
+
+test('mudar a penalidade do último tempo', async ({ page }) => {
+  await openKubo(page, { inspection: false })
+  await solve(page, 8000)
+  await page.getByRole('button', { name: '+2' }).click()
+  await expect(display(page)).toHaveText('10.00+')
+  await page.getByRole('button', { name: 'DNF' }).click()
+  await expect(display(page)).toHaveText('DNF')
+})
+
+test('importar do csTimer', async ({ page }) => {
+  await openKubo(page)
+  await page.getByRole('button', { name: 'Opções' }).click()
+  await page.getByTestId('cstimer-file').setInputFiles(path.join(FIXTURES, 'cstimer-exemplo.txt'))
+
+  const preview = page.getByTestId('cstimer-preview')
+  await expect(preview).toContainText('Treino (csTimer)')
+  await expect(preview).toContainText('5 tempo(s)')
+  await expect(preview).toContainText('Ficaram de fora')
+  await page.getByRole('button', { name: 'Importar 1 sessão(ões)' }).click()
+  await expect(page.getByText('Importadas 1 sessão(ões) com 5 tempo(s).')).toBeVisible()
+
+  await page.getByTestId('cstimer-file').setInputFiles(path.join(FIXTURES, 'cstimer-exemplo.txt'))
+  await expect(preview).toContainText('já importada')
+  await expect(page.getByRole('button', { name: 'Importar 0 sessão(ões)' })).toBeDisabled()
+
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('combobox', { name: 'Sessão' })).toContainText('Treino (csTimer)')
+  await expect(page.getByTestId('solve-row')).toHaveCount(5)
+  await expect(page.getByText('ao5: 12.67')).toBeVisible()
+})
+
+test('exportar e importar backup JSON', async ({ page }, testInfo) => {
+  await openKubo(page, { inspection: false })
+  await solve(page, 6789)
+
+  await page.getByRole('button', { name: 'Opções' }).click()
+  const downloadPromise = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Exportar JSON' }).click()
+  const download = await downloadPromise
+  expect(download.suggestedFilename()).toMatch(/^kubo-backup-\d{4}-\d{2}-\d{2}\.json$/)
+  const backupPath = testInfo.outputPath('backup.json')
+  await download.saveAs(backupPath)
+
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await waitForScramble(page)
+  await expect(page.getByTestId('solve-row')).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Opções' }).click()
+  await page.getByTestId('backup-file').setInputFiles(backupPath)
+  await page.getByRole('button', { name: 'Substituir' }).click()
+  await expect(page.getByTestId('solve-row')).toHaveCount(1)
+  await expect(display(page)).toHaveText('6.78')
+})
+
+test('os tempos continuam depois de recarregar a página', async ({ page }) => {
+  await openKubo(page, { inspection: false })
+  await solve(page, 4321)
+  await page.reload()
+  await waitForScramble(page)
+  await expect(page.getByTestId('solve-row')).toHaveCount(1)
+  await expect(display(page)).toHaveText('4.32')
+})

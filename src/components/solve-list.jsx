@@ -16,7 +16,11 @@ const AVERAGE_COLUMNS = [
 
 function Value({ record, children }) {
   return (
-    <span className={cn(record && 'font-semibold text-record')} title={record ? 'Recorde quando aconteceu' : undefined}>
+    <span
+      className={cn(record && 'font-semibold text-record')}
+      title={record ? 'Recorde quando aconteceu' : undefined}
+      data-record={record ? 'true' : undefined}
+    >
       {children}
     </span>
   )
@@ -62,6 +66,7 @@ export const SolveList = memo(function SolveList({ solves, stats, onSelect }) {
             return (
               <TableRow
                 key={solve.id}
+                data-testid="solve-row"
                 className="cursor-pointer"
                 onClick={() => onSelect(solve.id)}
                 tabIndex={0}

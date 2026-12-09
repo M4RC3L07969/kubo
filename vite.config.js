@@ -3,7 +3,8 @@ import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-export default defineConfig({
+export default defineConfig(({ command, isPreview }) => ({
+  base: command === 'build' || isPreview ? '/kubo/' : '/',
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
@@ -35,4 +36,4 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.test.js'],
   },
-})
+}))

@@ -44,6 +44,7 @@ export function ScrambleBar({ scramble, eventId, loading, error, hasPrevious, di
           </div>
         ) : scramble ? (
           <p
+            data-testid="scramble"
             className={cn(
               'font-mono leading-relaxed tracking-wide break-words',
               eventId === '444' ? 'text-base sm:text-lg' : 'text-lg sm:text-2xl',
