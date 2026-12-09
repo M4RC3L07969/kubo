@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>kubo · Política de privacidade</title>
+    <style>
+      :root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.6; }
+      body { max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+      h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+      h2 { font-size: 1.15rem; margin-top: 2rem; }
+      .muted { opacity: 0.7; font-size: 0.9rem; }
+      a { color: inherit; }
+    </style>
+  </head>
+  <body>
+    <p><a href="./">← voltar para o kubo</a></p>
+    <h1>Política de privacidade do kubo</h1>
+    <p class="muted">Atualizada em 9 de dezembro de 2026.</p>
+
+    <p>
+      O kubo é um timer de cubo mágico gratuito e de código aberto, feito por Marcelo de Moura Maia Júnior
+      (<a href="https://github.com/M4RC3L07969/kubo">github.com/M4RC3L07969/kubo</a>).
+    </p>
+
+    <h2>Sem login</h2>
+    <p>
+      Seus tempos, sessões e opções ficam só no seu navegador (no <code>localStorage</code>). Nada é enviado
+      para nenhum servidor.
+    </p>
+
+    <h2>Com login (Entrar com Google)</h2>
+    <p>O login é opcional e serve só para sincronizar seus tempos entre aparelhos. Ao entrar, o kubo recebe do Google:</p>
+    <ul>
+      <li>seu nome, e-mail e foto de perfil, usados só para identificar a sua conta e mostrar quem está logado.</li>
+    </ul>
+    <p>
+      O kubo não pede acesso ao seu Gmail, Drive, contatos ou qualquer outro dado do Google.
+    </p>
+    <p>Ficam guardados no banco de dados do kubo (<a href="https://supabase.com/">Supabase</a>, servidor em São Paulo):</p>
+    <ul>
+      <li>as suas sessões (nome, cubo, inspeção ligada ou não);</li>
+      <li>os seus tempos (duração, penalidade, embaralhamento, data e tempo de inspeção);</li>
+      <li>os dados da conta acima (nome, e-mail, foto), mantidos pelo sistema de login do Supabase.</li>
+    </ul>
+    <p>
+      Cada conta só consegue ler e alterar os próprios dados; isso é garantido pelas regras de segurança do
+      próprio banco. Os dados não são vendidos, compartilhados com terceiros nem usados para anúncios.
+    </p>
+
+    <h2>Apagar seus dados</h2>
+    <p>
+      Você pode apagar tempos e sessões dentro do próprio kubo. Para apagar a conta inteira e todos os dados
+      dela, mande um e-mail para <a href="mailto:jrmaia.marcelo@gmail.com">jrmaia.marcelo@gmail.com</a>
+      a partir do e-mail da conta; a exclusão é feita em até 30 dias.
+    </p>
+
+    <h2>Contato</h2>
+    <p>Dúvidas sobre privacidade: <a href="mailto:jrmaia.marcelo@gmail.com">jrmaia.marcelo@gmail.com</a>.</p>
+  </body>
+</html>

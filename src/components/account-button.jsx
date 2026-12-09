@@ -102,7 +102,11 @@ export function AccountButton({ sync }) {
           </DialogFooter>
           <p className="text-xs text-muted-foreground">
             Ao sair, os tempos que já estão na nuvem saem deste aparelho (continuam na sua conta). O que ainda não
-            foi enviado fica aqui.
+            foi enviado fica aqui.{' '}
+            <a className="underline" href={`${import.meta.env.BASE_URL}privacidade.html`}>
+              Política de privacidade
+            </a>
+            .
           </p>
         </DialogContent>
       </Dialog>
