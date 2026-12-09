@@ -20,6 +20,7 @@ Cubos: **2x2, 3x3 e 4x4**.
 - **Penalidades:** marcar +2 ou DNF e apagar tempos.
 - **Sessões:** cada sessão tem o próprio cubo, a inspeção ligada ou desligada, e os próprios tempos e recordes.
 - **Backup:** os dados ficam salvos no navegador, com exportação e importação em `.json`.
+- **Login com Google (opcional):** sincroniza seus tempos entre PC e celular. Sem login, tudo continua funcionando só no navegador.
 - **Importar do csTimer:** traz suas sessões de 2x2, 3x3 e 4x4 com tempos, penalidades, embaralhamentos e datas.
 - **Aparência:** tema claro, escuro ou igual ao sistema. Funciona no celular: tocar no cronômetro faz o papel da barra de espaço.
 
@@ -120,7 +121,7 @@ do 4x4 pode levar alguns segundos.
 Tudo fica no `localStorage` do navegador, que guarda os dados em formato JSON
 (chave `kubo:data:v1`).
 
-- Os dados ficam **neste navegador, neste computador**. Se você limpar os dados do site, eles somem, então exporte de vez em quando em **Opções → Exportar JSON**.
+- Sem login, os dados ficam **só neste navegador, neste computador**. Se você limpar os dados do site, eles somem, então exporte de vez em quando em **Opções → Exportar JSON** (ou entre com o Google).
 - **Importar JSON** substitui tudo o que está salvo (o app pede confirmação antes).
 - Se o conteúdo salvo estiver corrompido, o app começa do zero e guarda uma cópia do conteúdo estragado numa chave de reserva.
 
@@ -157,14 +158,60 @@ No csTimer: **Exportar → Exportar para arquivo**. No kubo: **Opções → Impo
 - Importar o mesmo arquivo de novo não duplica nada: sessões já importadas são reconhecidas e puladas.
 - O csTimer não guarda quanto durou a inspeção, então esse dado fica vazio nos tempos importados.
 
+## Login e sincronização (Supabase)
+
+Com **Entrar com Google**, os tempos também vão para um banco PostgreSQL no
+[Supabase](https://supabase.com/) e aparecem iguais em todo aparelho em que
+você entrar.
+
+**Como funciona**
+
+- O kubo continua salvando tudo no navegador primeiro. A nuvem recebe as alterações logo depois (e a cada minuto, ao voltar para a aba e quando a internet volta). Sem internet, nada se perde: vai quando a conexão voltar.
+- Na primeira vez que você entra, os tempos que já estavam no navegador sobem para a sua conta.
+- Se o mesmo tempo for alterado em dois aparelhos ao mesmo tempo, a alteração que chegar por último à nuvem vale. Apagar sempre vence.
+- Ao **sair**, os tempos que já estão na nuvem saem do aparelho (continuam na conta). O que ainda não foi enviado fica.
+
+**Segurança**
+
+- O site só tem a chave **pública** do Supabase (em `.env.production`). Ela foi feita para ser pública: sozinha, não dá acesso a nada. A chave **secreta** não é usada em lugar nenhum.
+- Quem protege os dados são as regras do próprio banco (RLS, segurança por linha), em [`supabase/migrations`](supabase/migrations):
+  - cada linha tem dono, preenchido pelo banco a partir do login (o navegador não escolhe);
+  - cada pessoa só lê, cria e altera as próprias sessões e tempos;
+  - ninguém apaga de verdade pelo app (apagar marca `deleted`), e ninguém troca o dono de uma linha;
+  - visitante sem login não acessa nada (só a função `kubo_ping`, que não lê nem grava dados);
+  - o banco recusa valores inválidos (penalidade, tempo negativo, embaralhamento gigante) e limita cada conta a 200 sessões e 100.000 tempos.
+- [`supabase/tests/seguranca.sql`](supabase/tests/seguranca.sql) é um **teste de invasão**: duas contas de mentira, Ana e Beto, tentam ler, criar, alterar e apagar os dados uma da outra, e um visitante tenta acessar sem login. Ele roda no CI contra um Supabase local, e o site só é publicado se passar.
+- O login aceita só Google e só volta para `localhost:5173` e para o site publicado.
+
+**Plano grátis do Supabase**
+
+O Supabase pausa projetos grátis depois de 7 dias com pouco uso. A tarefa
+[`manter-banco-acordado.yml`](.github/workflows/manter-banco-acordado.yml)
+chama o banco a cada 3 dias para isso não acontecer. Se pausar mesmo assim,
+basta abrir o projeto no painel do Supabase e clicar em **Resume project**;
+os dados não se perdem. (O GitHub desliga tarefas agendadas de repositórios
+sem nenhum commit por 60 dias, mas avisa por e-mail antes.)
+
+**Mudanças no banco**
+
+Toda mudança vira um arquivo novo em `supabase/migrations/` e precisa passar
+pelo teste de invasão. Para rodar o teste localmente, com o
+[Supabase CLI](https://supabase.com/docs/guides/local-development) e o Docker:
+
+```powershell
+npx supabase db start
+psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/seguranca.sql
+```
+
 ## Testes e publicação
 
 A cada envio para o GitHub, o workflow [`ci.yml`](.github/workflows/ci.yml) roda:
 
 1. lint;
-2. testes das regras (Vitest);
+2. testes das regras (Vitest), incluindo a sincronização;
 3. build;
-4. testes E2E (Playwright) na versão final. O relógio da página é controlado pelo teste, então dá para conferir exatamente: soltar a barra antes de 0,3 s não inicia, inspeção de 15,5 s vira +2, de 17,2 s vira DNF, avisos aos 8 s e 12 s, recordes em vermelho, importação do csTimer e backup.
+4. teste de invasão do banco (Supabase local);
+5. testes E2E (Playwright) na versão final. O relógio da página é controlado pelo teste, então dá para conferir exatamente: soltar a barra antes de 0,3 s não inicia, inspeção de 15,5 s vira +2, de 17,2 s vira DNF, avisos aos 8 s e 12 s, recordes em vermelho, importação do csTimer e backup.
 
 Se tudo passar na branch `main`, o site é publicado sozinho no GitHub Pages.
 
@@ -185,8 +232,14 @@ src/
     storage.js            salvar, carregar, exportar e importar
     cstimer-import.js     leitura do arquivo exportado pelo csTimer
     alerts.js             voz e bipe dos 8 s e 12 s
+    supabase.js           conexão com o Supabase e login com Google
+    sync.js               regras da sincronização (o que enviar, como juntar)
+    sync-remote.js        envio e busca no Supabase
+supabase/
+  migrations/             estrutura do banco e regras de segurança (SQL)
+  tests/seguranca.sql     teste de invasão (Ana × Beto × visitante)
 e2e/                      testes E2E (Playwright) e arquivos de exemplo
-.github/                  workflow de testes/publicação e Dependabot
+.github/                  workflows (testes/publicação, banco acordado) e Dependabot
 ```
 
 As regras ficam em `src/lib/`, separadas da tela, e têm testes (`*.test.js`).
@@ -196,6 +249,7 @@ As regras ficam em `src/lib/`, separadas da tela, e têm testes (`*.test.js`).
 - [React](https://react.dev/) 19 com [Vite](https://vite.dev/), em JavaScript
 - [Tailwind CSS](https://tailwindcss.com/) 4 e [shadcn/ui](https://ui.shadcn.com/) (componentes em `src/components/ui`; para adicionar outros, use `npx shadcn@latest add <nome>`)
 - [cubing.js](https://js.cubing.net/cubing/) para os embaralhamentos
+- [Supabase](https://supabase.com/) (PostgreSQL + login com Google) para a sincronização
 - [Vitest](https://vitest.dev/) para os testes das regras e [Playwright](https://playwright.dev/) para os testes E2E
 
 ## Licença
