@@ -22,8 +22,18 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: /celular\.spec\.js/,
       use: {
         ...devices['Desktop Chrome'],
+        ...(chromePath ? { launchOptions: { executablePath: chromePath } } : {}),
+      },
+    },
+    {
+      name: 'celular',
+      testMatch: /celular\.spec\.js/,
+      use: {
+        ...devices['iPhone 13'],
+        browserName: 'chromium',
         ...(chromePath ? { launchOptions: { executablePath: chromePath } } : {}),
       },
     },

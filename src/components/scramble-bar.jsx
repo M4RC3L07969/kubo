@@ -22,7 +22,7 @@ export function ScrambleBar({ scramble, eventId, loading, error, hasPrevious, di
   }
 
   return (
-    <section className="flex items-center gap-2 border-b px-3 py-3 sm:px-4" aria-label="Embaralhamento">
+    <section className="flex items-center gap-1 border-b px-2 py-3 sm:gap-2 sm:px-4" aria-label="Embaralhamento">
       <Button
         variant="ghost"
         size="icon"
@@ -60,7 +60,7 @@ export function ScrambleBar({ scramble, eventId, loading, error, hasPrevious, di
         )}
       </div>
 
-      <div className="flex flex-col items-center gap-1 sm:flex-row">
+      <div className="flex items-center gap-0.5 sm:gap-1">
         <Button
           variant="ghost"
           size="icon"

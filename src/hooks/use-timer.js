@@ -14,6 +14,12 @@ function isTypingTarget(target) {
   )
 }
 
+const CONTROLS = 'button, a, input, select, textarea, label, [role="switch"], [role="combobox"], [role="button"], [data-no-timer]'
+
+function startsOnControl(event) {
+  return event.target instanceof Element && Boolean(event.target.closest(CONTROLS))
+}
+
 function overlayIsOpen() {
   return Boolean(
     document.querySelector('[role="dialog"], [data-radix-popper-content-wrapper]'),
@@ -26,7 +32,9 @@ function overlayIsOpen() {
  * - Barra de espaço: segurar 0,3 s e soltar para começar; apertar para parar.
  * - Com inspeção: o primeiro toque começa a inspeção; depois, segurar e soltar.
  * - Esc cancela antes de começar; durante a resolução, registra DNF.
- * - Na tela de toque, o painel do cronômetro funciona como a barra de espaço.
+ * - Na tela de toque, a área do cronômetro funciona como a barra de espaço
+ *   (tocar em botões não conta); com o tempo correndo, tocar em qualquer
+ *   lugar da tela para.
  * - Teclas são ignoradas enquanto uma janela ou lista de opções estiver aberta.
  *
  * @param {{
@@ -139,19 +147,46 @@ export function useTimer({ useInspection, onSolve, onInspectionWarning }) {
     }
   }, [dispatch, press, release])
 
+  const touchActive = useRef(false)
+
+  useEffect(() => {
+    if (state.phase !== PHASE.running) return undefined
+    function onTouchAnywhere(event) {
+      if (event.pointerType !== 'touch' || overlayIsOpen()) return
+      event.preventDefault()
+      touchActive.current = true
+      press()
+    }
+    window.addEventListener('pointerdown', onTouchAnywhere, true)
+    return () => window.removeEventListener('pointerdown', onTouchAnywhere, true)
+  }, [state.phase, press])
+
+  useEffect(() => {
+    function onTouchEnd(event) {
+      if (event.pointerType !== 'touch' || !touchActive.current) return
+      touchActive.current = false
+      release()
+    }
+    function onTouchCancel(event) {
+      if (event.pointerType !== 'touch' || !touchActive.current) return
+      touchActive.current = false
+      dispatch({ type: 'abortHold' })
+    }
+    window.addEventListener('pointerup', onTouchEnd)
+    window.addEventListener('pointercancel', onTouchCancel)
+    return () => {
+      window.removeEventListener('pointerup', onTouchEnd)
+      window.removeEventListener('pointercancel', onTouchCancel)
+    }
+  }, [dispatch, release])
+
   const touchHandlers = {
     onPointerDown(event) {
-      if (event.pointerType !== 'touch') return
+      if (event.pointerType !== 'touch' || startsOnControl(event) || overlayIsOpen()) return
+      if (stateRef.current.phase === PHASE.running) return
       event.preventDefault()
+      touchActive.current = true
       press()
-    },
-    onPointerUp(event) {
-      if (event.pointerType !== 'touch') return
-      event.preventDefault()
-      release()
-    },
-    onPointerCancel(event) {
-      if (event.pointerType === 'touch') dispatch({ type: 'abortHold' })
     },
   }
 

@@ -37,7 +37,7 @@ export const SolveList = memo(function SolveList({ solves, stats, onSelect }) {
   if (solves.length === 0) {
     return (
       <p className="px-5 py-8 text-center text-sm text-muted-foreground">
-        Nenhum tempo ainda. Segure a barra de espaço para começar.
+        Nenhum tempo ainda.
       </p>
     )
   }

@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
+import { useCoarsePointer } from '@/hooks/use-coarse-pointer'
 import { useKuboData } from '@/hooks/use-kubo-data'
 import { useScrambles } from '@/hooks/use-scrambles'
 import { useSync } from '@/hooks/use-sync'
@@ -28,6 +29,17 @@ import { formatMs } from '@/lib/time'
 import { PHASE } from '@/lib/timer-machine'
 import { cn } from '@/lib/utils'
 
+function hintText(inspection, touchDevice) {
+  if (touchDevice) {
+    return inspection
+      ? 'Toque para começar a inspeção · depois toque e segure até ficar verde e solte'
+      : 'Toque e segure até ficar verde e solte para começar · toque para parar'
+  }
+  return inspection
+    ? 'Espaço inicia a inspeção · segure 0,3 s e solte para começar · Esc cancela'
+    : 'Segure espaço 0,3 s e solte para começar · Esc cancela'
+}
+
 export default function App() {
   const { data, session, settings, saveFailed, actions } = useKuboData()
   const scrambles = useScrambles(session.event)
@@ -36,6 +48,7 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false)
 
   useTheme(settings.theme)
+  const touchDevice = useCoarsePointer()
   const sync = useSync({ data, applySync: actions.applySync })
 
   const stats = useMemo(() => computeSessionStats(session.solves), [session.solves])
@@ -88,15 +101,15 @@ export default function App() {
 
   return (
     <div className="flex min-h-full flex-col lg:h-full">
-      <header className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-3 py-2 sm:px-4', hideWhileSolving)}>
+      <header className={cn('flex flex-wrap items-center gap-2 border-b px-3 py-2 sm:gap-x-4 sm:px-4', hideWhileSolving)}>
         <div className="flex items-center gap-2">
           <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-6" />
           <span className="text-lg font-semibold tracking-tight">kubo</span>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex min-w-0 flex-1 items-center gap-1 sm:flex-none">
           <Select value={session.id} onValueChange={actions.selectSession} disabled={!idle}>
-            <SelectTrigger className="w-44" aria-label="Sessão">
+            <SelectTrigger className="w-full min-w-0 sm:w-48" aria-label="Sessão">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -118,41 +131,45 @@ export default function App() {
           </Button>
         </div>
 
-        <Select
-          value={session.event}
-          onValueChange={(event) => actions.updateSessionInfo(session.id, { event })}
-          disabled={!idle}
-        >
-          <SelectTrigger className="w-24" aria-label="Cubo">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {EVENTS.map((item) => (
-              <SelectItem key={item.id} value={item.id}>
-                {item.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-
-        <div className="flex items-center gap-2" title="Desligue para treinar às cegas (BLD)">
-          <Switch
-            id="inspection"
-            checked={session.inspection}
+        <div className="flex w-full items-center gap-3 sm:w-auto sm:flex-1 sm:gap-4">
+          <Select
+            value={session.event}
+            onValueChange={(event) => actions.updateSessionInfo(session.id, { event })}
             disabled={!idle}
-            onCheckedChange={(inspection) => actions.updateSessionInfo(session.id, { inspection })}
-          />
-          <Label htmlFor="inspection">Inspeção</Label>
-        </div>
+          >
+            <SelectTrigger className="w-24" aria-label="Cubo">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {EVENTS.map((item) => (
+                <SelectItem key={item.id} value={item.id}>
+                  {item.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
 
-        <div className="ml-auto flex items-center gap-2">
-          {saveFailed && (
-            <span className="text-xs text-destructive">Não foi possível salvar no navegador. Exporte seus dados.</span>
-          )}
-          <AccountButton sync={sync} />
-          <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(true)} aria-label="Opções" title="Opções">
-            <Settings />
-          </Button>
+          <div className="flex items-center gap-2" title="Desligue para treinar às cegas (BLD)">
+            <Switch
+              id="inspection"
+              checked={session.inspection}
+              disabled={!idle}
+              onCheckedChange={(inspection) => actions.updateSessionInfo(session.id, { inspection })}
+            />
+            <Label htmlFor="inspection">Inspeção</Label>
+          </div>
+
+          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            {saveFailed && (
+              <span className="text-xs text-destructive" title="Exporte seus dados em Opções.">
+                Não foi possível salvar no navegador.
+              </span>
+            )}
+            <AccountButton sync={sync} />
+            <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(true)} aria-label="Opções" title="Opções">
+              <Settings />
+            </Button>
+          </div>
         </div>
       </header>
 
@@ -173,13 +190,18 @@ export default function App() {
           </div>
 
           <div
-            className="flex flex-1 touch-none flex-col items-center justify-center gap-6 px-4 py-10"
+            className="flex flex-1 touch-none flex-col items-center justify-center gap-6 px-4 py-10 select-none [-webkit-touch-callout:none]"
+            data-testid="timer-area"
             {...timer.touchHandlers}
           >
             <TimerDisplay state={timer.state} now={timer.now} settings={settings} lastSolve={lastSolve} />
 
             <div className={cn('flex min-h-20 flex-col items-center gap-3', idle && lastSolve ? '' : 'invisible')}>
-              {lastSolve && <LastSolveActions solve={lastSolve} onPenalty={setPenalty} onDelete={deleteSolve} />}
+              {lastSolve && (
+                <div data-no-timer>
+                  <LastSolveActions solve={lastSolve} onPenalty={setPenalty} onDelete={deleteSolve} />
+                </div>
+              )}
               <p className="flex gap-6 font-timer text-xl text-muted-foreground tabular-nums sm:text-2xl">
                 <span>ao5: {formatMs(stats.current.ao5)}</span>
                 <span>ao12: {formatMs(stats.current.ao12)}</span>
@@ -187,9 +209,7 @@ export default function App() {
             </div>
 
             <p className={cn('text-center text-xs text-muted-foreground', hideWhileSolving, !idle && 'invisible')}>
-              {session.inspection
-                ? 'Espaço inicia a inspeção · segure 0,3 s e solte para começar · Esc cancela'
-                : 'Segure espaço 0,3 s e solte para começar · Esc cancela'}
+              {hintText(session.inspection, touchDevice)}
             </p>
           </div>
         </main>

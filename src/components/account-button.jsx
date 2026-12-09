@@ -41,7 +41,7 @@ export function AccountButton({ sync }) {
   if (!sync.user) {
     return (
       <Button variant="outline" size="sm" onClick={sync.signIn} title="Sincronize seus tempos entre aparelhos">
-        <LogIn /> Entrar com Google
+        <LogIn /> Entrar<span className="hidden sm:inline"> com Google</span>
       </Button>
     )
   }
