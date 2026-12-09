@@ -1,6 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { createId, createSession, loadData, normalizeData, saveData, STORAGE_KEY } from '@/lib/storage'
+import {
+  createId,
+  createSession,
+  loadData,
+  normalizeData,
+  saveData,
+  STORAGE_KEY,
+  uniqueSessionName,
+} from '@/lib/storage'
 
 function bump(row) {
   return { ...row, rev: (row.rev ?? 0) + 1 }
@@ -89,20 +97,30 @@ export function useKuboData() {
         setData((current) => ({ ...current, currentSessionId: sessionId }))
       },
       createSession(name, event, inspection) {
-        const created = createSession(name, event, inspection)
-        setData((current) => ({
-          ...current,
-          currentSessionId: created.id,
-          sessions: [...current.sessions, created],
-        }))
+        setData((current) => {
+          const created = createSession(uniqueSessionName(name, current.sessions), event, inspection)
+          return { ...current, currentSessionId: created.id, sessions: [...current.sessions, created] }
+        })
       },
       updateSessionInfo(sessionId, changes) {
-        updateSession(sessionId, (item) => bump({ ...item, ...changes }))
+        setData((current) => {
+          const others = current.sessions.filter((item) => item.id !== sessionId)
+          const named = changes.name === undefined ? {} : { name: uniqueSessionName(changes.name, others) }
+          return {
+            ...current,
+            sessions: current.sessions.map((item) => {
+              if (item.id !== sessionId) return item
+              const { auto, ...rest } = item
+              const keepAuto = auto && (named.name === undefined || named.name === item.name)
+              return bump({ ...rest, ...changes, ...named, ...(keepAuto ? { auto: true } : {}) })
+            }),
+          }
+        })
       },
       deleteSession(sessionId) {
         setData((current) => {
           const remaining = current.sessions.filter((item) => item.id !== sessionId)
-          const sessions = remaining.length > 0 ? remaining : [createSession('Sessão 1', '333', true, { track: false })]
+          const sessions = remaining.length > 0 ? remaining : [createSession('Sessão 1', '333', true, { auto: true })]
           const currentSessionId = sessions.some((item) => item.id === current.currentSessionId)
             ? current.currentSessionId
             : sessions[0].id
@@ -114,12 +132,18 @@ export function useKuboData() {
       },
       importSessions(sessions) {
         if (sessions.length === 0) return
-        const tracked = sessions.map((item) => ({ ...item, rev: 1, solves: item.solves.map((solve) => ({ ...solve, rev: 1 })) }))
-        setData((current) => ({
-          ...current,
-          currentSessionId: tracked[0].id,
-          sessions: [...current.sessions, ...tracked],
-        }))
+        setData((current) => {
+          const all = [...current.sessions]
+          for (const item of sessions) {
+            all.push({
+              ...item,
+              name: uniqueSessionName(item.name, all),
+              rev: 1,
+              solves: item.solves.map((solve) => ({ ...solve, rev: 1 })),
+            })
+          }
+          return { ...current, currentSessionId: sessions[0].id, sessions: all }
+        })
       },
       replaceAll(nextData) {
         setData((current) => {

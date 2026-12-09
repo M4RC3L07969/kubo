@@ -78,13 +78,20 @@ describe('o que enviar', () => {
     expect(batch.solves[0].row).not.toHaveProperty('user_id')
   })
 
+  it('mexer na sessão automática vazia (inspeção, cubo) não faz ela subir', () => {
+    const data = createDefaultData()
+    data.sessions[0] = { ...data.sessions[0], inspection: false, rev: 3 }
+    expect(collectPush(data).sessions).toHaveLength(0)
+  })
+
   it('sessão criada pela pessoa é enviada mesmo vazia', () => {
     const data = dataWith([createSession('Treino')])
     expect(collectPush(data).sessions).toHaveLength(1)
   })
 
   it('dados antigos, de antes da sincronização, são todos enviados', () => {
-    const session = { ...createSession('Velha', '333', true, { track: false }), solves: [solve(), solve()] }
+    const { rev: _rev, ...legacy } = createSession('Velha')
+    const session = { ...legacy, solves: [solve(), solve()] }
     const batch = collectPush(dataWith([session]))
     expect(batch.sessions).toHaveLength(1)
     expect(batch.solves).toHaveLength(2)
@@ -183,6 +190,24 @@ describe('juntar o que veio da nuvem', () => {
     const local = { ...createSession('A'), rev: 1, syncedRev: 1 }
     const merged = mergeRemote(dataWith([local]), { sessions: [], solves: [remoteSolve(createId())], cursor: null })
     expect(merged.sessions[0].solves).toHaveLength(0)
+  })
+
+  it('a "Sessão 1" automática e vazia some quando a conta já tem sessões', () => {
+    const data = { ...createDefaultData(), sync: { userId: USER, cursor: null } }
+    const remote = remoteSession({ name: 'Sessão 1' })
+    const merged = mergeRemote(data, { sessions: [remote], solves: [remoteSolve(remote.id)], cursor: null })
+    expect(merged.sessions.map((item) => item.id)).toEqual([remote.id])
+    expect(merged.currentSessionId).toBe(remote.id)
+  })
+
+  it('a sessão automática fica se a conta estiver vazia ou se ela tiver tempos', () => {
+    const empty = { ...createDefaultData(), sync: { userId: USER, cursor: null } }
+    expect(mergeRemote(empty, { sessions: [], solves: [], cursor: null }).sessions).toHaveLength(1)
+
+    const withSolve = { ...createDefaultData(), sync: { userId: USER, cursor: null } }
+    withSolve.sessions[0].solves.push(solve({ rev: 1 }))
+    const merged = mergeRemote(withSolve, { sessions: [remoteSession()], solves: [], cursor: null })
+    expect(merged.sessions).toHaveLength(2)
   })
 
   it('juntar a mesma coisa duas vezes não duplica', () => {

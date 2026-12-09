@@ -19,9 +19,18 @@ export function isDirty(row) {
   return row.syncedRev === undefined || (row.rev ?? 0) > row.syncedRev
 }
 
-/** Sessão automática vazia e nunca editada não é enviada (evita "Sessão 1" vazia em todo aparelho). */
+/**
+ * Sessão automática (ou antiga, sem revisão) só é enviada quando tem tempos:
+ * evita uma "Sessão 1" vazia na conta para cada aparelho.
+ */
 export function sessionNeedsPush(session) {
-  return isDirty(session) && (session.rev !== undefined || session.solves.length > 0)
+  if (!isDirty(session)) return false
+  if (session.solves.length > 0) return true
+  return session.rev !== undefined && !session.auto
+}
+
+function isDisposableDefault(session) {
+  return session.auto === true && session.solves.length === 0 && session.syncedRev === undefined
 }
 
 export function hasPendingChanges(data) {
@@ -216,7 +225,12 @@ export function mergeRemote(data, remote) {
 
   for (const id of touched) sessions.get(id).solves.sort(byDate)
 
-  return withValidCurrentSession({ ...data, sessions: [...sessions.values()], sync })
+  let merged = [...sessions.values()]
+  if (merged.some((session) => !isDisposableDefault(session))) {
+    merged = merged.filter((session) => !isDisposableDefault(session))
+  }
+
+  return withValidCurrentSession({ ...data, sessions: merged, sync })
 }
 
 function withValidCurrentSession(data) {
@@ -241,7 +255,7 @@ export function forgetAccount(data) {
       .map(({ rev: _rev, syncedRev: _syncedRev, ...solve }) => solve)
     if (isDirty(session) || pendingSolves.length > 0) {
       const { rev: _rev, syncedRev: _syncedRev, ...rest } = session
-      sessions.push({ ...rest, ...(session.rev !== undefined ? { rev: 1 } : {}), solves: pendingSolves })
+      sessions.push({ ...rest, ...(session.rev !== undefined && !session.auto ? { rev: 1 } : {}), solves: pendingSolves })
     }
   }
   return withValidCurrentSession({

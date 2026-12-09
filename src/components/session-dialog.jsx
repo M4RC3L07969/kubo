@@ -14,25 +14,40 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { EVENTS } from '@/lib/constants'
+import { isSessionNameTaken } from '@/lib/storage'
 
-function SessionForm({ mode, session, suggestedName, canDelete, onSave, onDelete, onCancel }) {
+function SessionForm({ mode, session, sessions, suggestedName, canDelete, onSave, onDelete, onCancel }) {
   const [name, setName] = useState(session?.name ?? suggestedName)
   const [event, setEvent] = useState(session?.event ?? '333')
   const [inspection, setInspection] = useState(session?.inspection ?? true)
   const [confirming, setConfirming] = useState(false)
   const trimmed = name.trim()
+  const duplicate = trimmed !== '' && isSessionNameTaken(trimmed, sessions, session?.id ?? null)
 
   return (
     <form
       className="grid gap-4"
       onSubmit={(formEvent) => {
         formEvent.preventDefault()
-        if (trimmed) onSave({ name: trimmed, event, inspection })
+        if (trimmed && !duplicate) onSave({ name: trimmed, event, inspection })
       }}
     >
       <div className="grid gap-2">
         <Label htmlFor="session-name">Nome</Label>
-        <Input id="session-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} autoFocus />
+        <Input
+          id="session-name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={40}
+          autoFocus
+          aria-invalid={duplicate}
+          aria-describedby={duplicate ? 'session-name-error' : undefined}
+        />
+        {duplicate && (
+          <p id="session-name-error" className="text-sm text-destructive">
+            Já existe uma sessão com esse nome.
+          </p>
+        )}
       </div>
 
       <div className="grid gap-2">
@@ -77,7 +92,7 @@ function SessionForm({ mode, session, suggestedName, canDelete, onSave, onDelete
           <Button type="button" variant="ghost" onClick={onCancel}>
             Cancelar
           </Button>
-          <Button type="submit" disabled={!trimmed}>
+          <Button type="submit" disabled={!trimmed || duplicate}>
             {mode === 'create' ? 'Criar' : 'Salvar'}
           </Button>
         </div>
@@ -91,7 +106,7 @@ function SessionForm({ mode, session, suggestedName, canDelete, onSave, onDelete
  *
  * @param {{ mode: null|'create'|'edit' }} props `null` = fechada
  */
-export function SessionDialog({ mode, session, suggestedName, canDelete, onClose, onCreate, onUpdate, onDelete }) {
+export function SessionDialog({ mode, session, sessions, suggestedName, canDelete, onClose, onCreate, onUpdate, onDelete }) {
   return (
     <Dialog open={mode !== null} onOpenChange={(open) => !open && onClose()}>
       {mode !== null && (
@@ -106,6 +121,7 @@ export function SessionDialog({ mode, session, suggestedName, canDelete, onClose
             key={`${mode}-${session?.id}`}
             mode={mode}
             session={mode === 'edit' ? session : null}
+            sessions={sessions}
             suggestedName={suggestedName}
             canDelete={canDelete}
             onCancel={onClose}

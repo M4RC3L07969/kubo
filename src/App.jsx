@@ -25,6 +25,7 @@ import { playInspectionAlert } from '@/lib/alerts'
 import { EVENTS, eventName, PENALTY } from '@/lib/constants'
 import { inspectionPenalty } from '@/lib/inspection'
 import { computeSessionStats } from '@/lib/stats'
+import { nextSessionName } from '@/lib/storage'
 import { formatMs } from '@/lib/time'
 import { PHASE } from '@/lib/timer-machine'
 import { cn } from '@/lib/utils'
@@ -239,7 +240,8 @@ export default function App() {
       <SessionDialog
         mode={sessionDialog}
         session={session}
-        suggestedName={`Sessão ${data.sessions.length + 1}`}
+        sessions={data.sessions}
+        suggestedName={nextSessionName(data.sessions)}
         canDelete
         onClose={() => setSessionDialog(null)}
         onCreate={({ name, event, inspection }) => actions.createSession(name, event, inspection)}

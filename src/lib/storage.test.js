@@ -4,12 +4,15 @@ import {
   STORAGE_KEY,
   createDefaultData,
   createId,
+  isSessionNameTaken,
   isUuid,
   loadData,
+  nextSessionName,
   normalizeData,
   parseBackup,
   saveData,
   serializeData,
+  uniqueSessionName,
 } from './storage'
 
 function memoryStorage() {
@@ -20,6 +23,34 @@ function memoryStorage() {
     keys: () => [...map.keys()],
   }
 }
+
+describe('nomes de sessão', () => {
+  const sessions = [
+    { id: 'a', name: 'Sessão 1' },
+    { id: 'b', name: 'Treino OH' },
+  ]
+
+  it('detecta nome repetido sem ligar para maiúsculas e espaços', () => {
+    expect(isSessionNameTaken('  sessão 1 ', sessions)).toBe(true)
+    expect(isSessionNameTaken('TREINO oh', sessions)).toBe(true)
+    expect(isSessionNameTaken('Treino', sessions)).toBe(false)
+  })
+
+  it('a própria sessão não conta como repetida ao renomear', () => {
+    expect(isSessionNameTaken('Sessão 1', sessions, 'a')).toBe(false)
+  })
+
+  it('gera nome livre com sufixo', () => {
+    expect(uniqueSessionName('Treino OH', sessions)).toBe('Treino OH (2)')
+    expect(uniqueSessionName('Treino OH', [...sessions, { id: 'c', name: 'Treino OH (2)' }])).toBe('Treino OH (3)')
+    expect(uniqueSessionName('Novo', sessions)).toBe('Novo')
+  })
+
+  it('sugere o próximo "Sessão N" livre', () => {
+    expect(nextSessionName(sessions)).toBe('Sessão 3')
+    expect(nextSessionName([{ id: 'x', name: 'Sessão 2' }])).toBe('Sessão 3')
+  })
+})
 
 describe('storage', () => {
   it('salva e lê de volta', () => {
@@ -96,7 +127,7 @@ describe('storage', () => {
     const withoutIds = (d) => ({
       ...d,
       currentSessionId: undefined,
-      sessions: d.sessions.map(({ id: _id, ...s }) => ({ ...s, solves: s.solves.map(({ id: _sid, ...rest }) => rest) })),
+      sessions: d.sessions.map(({ id: _id, auto: _auto, ...s }) => ({ ...s, solves: s.solves.map(({ id: _sid, ...rest }) => rest) })),
     })
     expect(withoutIds(imported)).toEqual(withoutIds(data))
     expect(imported.sessions[0].id).not.toBe(data.sessions[0].id)

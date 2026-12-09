@@ -231,3 +231,21 @@ test('os tempos continuam depois de recarregar a página', async ({ page }) => {
   await expect(page.getByTestId('solve-row')).toHaveCount(1)
   await expect(display(page)).toHaveText('4.32')
 })
+
+test('não deixa criar nem renomear sessão com nome repetido', async ({ page }) => {
+  await openKubo(page)
+  await page.getByRole('button', { name: 'Nova sessão' }).click()
+  const nameInput = page.getByLabel('Nome')
+  await expect(nameInput).toHaveValue('Sessão 2')
+  await nameInput.fill('  sessão 1 ')
+  await expect(page.getByText('Já existe uma sessão com esse nome.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Criar' })).toBeDisabled()
+
+  await nameInput.fill('Treino OH')
+  await page.getByRole('button', { name: 'Criar' }).click()
+  await expect(page.getByRole('combobox', { name: 'Sessão' })).toContainText('Treino OH')
+
+  await page.getByRole('button', { name: 'Editar sessão' }).click()
+  await page.getByLabel('Nome').fill('Sessão 1')
+  await expect(page.getByRole('button', { name: 'Salvar' })).toBeDisabled()
+})

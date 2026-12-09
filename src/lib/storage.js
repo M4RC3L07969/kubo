@@ -47,16 +47,47 @@ export function isUuid(value) {
 }
 
 /**
- * Cria uma sessão. `rev: 1` marca que ela tem alteração para enviar à nuvem;
- * a sessão automática "Sessão 1" nasce sem `rev` e só é enviada quando
- * ganha o primeiro tempo (para não aparecer vazia em todos os aparelhos).
+ * Cria uma sessão. `rev: 1` marca que ela tem alteração para enviar à nuvem.
+ *
+ * A sessão automática (a "Sessão 1" que todo aparelho cria ao abrir o kubo)
+ * nasce com `auto: true`: ela só vai para a nuvem quando ganha o primeiro
+ * tempo, e some sozinha ao entrar numa conta que já tem sessões. Assim cada
+ * aparelho novo não cria mais uma "Sessão 1" vazia na conta.
  */
-export function createSession(name, event = DEFAULT_EVENT, inspection = true, { track = true } = {}) {
-  return { id: createId(), name, event, inspection, solves: [], ...(track ? { rev: 1 } : {}) }
+export function createSession(name, event = DEFAULT_EVENT, inspection = true, { auto = false } = {}) {
+  return { id: createId(), name, event, inspection, solves: [], ...(auto ? { auto: true } : { rev: 1 }) }
+}
+
+function nameKey(name) {
+  return name.normalize('NFC').trim().toLocaleLowerCase('pt-BR')
+}
+
+/** O nome já é usado por outra sessão? (ignora maiúsculas e espaços nas pontas) */
+export function isSessionNameTaken(name, sessions, exceptId = null) {
+  const key = nameKey(name)
+  return sessions.some((session) => session.id !== exceptId && nameKey(session.name) === key)
+}
+
+/** `base` se estiver livre; senão `base (2)`, `base (3)`… */
+export function uniqueSessionName(base, sessions) {
+  const trimmed = base.trim().slice(0, 55) || 'Sessão'
+  if (!isSessionNameTaken(trimmed, sessions)) return trimmed
+  for (let n = 2; ; n++) {
+    const candidate = `${trimmed} (${n})`
+    if (!isSessionNameTaken(candidate, sessions)) return candidate
+  }
+}
+
+/** Próximo nome livre do tipo "Sessão N". */
+export function nextSessionName(sessions) {
+  for (let n = sessions.length + 1; ; n++) {
+    const candidate = `Sessão ${n}`
+    if (!isSessionNameTaken(candidate, sessions)) return candidate
+  }
 }
 
 export function createDefaultData() {
-  const session = createSession('Sessão 1', DEFAULT_EVENT, true, { track: false })
+  const session = createSession('Sessão 1', DEFAULT_EVENT, true, { auto: true })
   return {
     version: DATA_VERSION,
     settings: { ...DEFAULT_SETTINGS },
@@ -116,6 +147,7 @@ function normalizeSession(raw, index, keepSync) {
     solves: solves.map((solve) => ({ ...solve, event: solve.event ?? event })),
     ...normalizeSource(raw.source),
     ...normalizeRevision(raw, keepSync),
+    ...(keepSync && raw.auto === true ? { auto: true } : {}),
   }
 }
 
@@ -158,7 +190,7 @@ export function normalizeData(raw, { keepSync = false } = {}) {
     throw new Error('O arquivo não é um backup do kubo (falta a lista de sessões).')
   }
   const sessions = raw.sessions.map((session, index) => normalizeSession(session, index, keepSync)).filter(Boolean)
-  if (sessions.length === 0) sessions.push(createSession('Sessão 1', DEFAULT_EVENT, true, { track: false }))
+  if (sessions.length === 0) sessions.push(createSession('Sessão 1', DEFAULT_EVENT, true, { auto: true }))
 
   const seenSessionIds = new Set()
   const seenSolveIds = new Set()
