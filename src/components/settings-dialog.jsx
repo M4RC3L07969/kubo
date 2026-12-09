@@ -1,6 +1,7 @@
 import { Download, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 
+import { CsTimerImport } from '@/components/cstimer-import'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -60,7 +61,7 @@ function countSolves(data) {
 /**
  * Opções do app e backup dos dados (exportar/importar JSON).
  */
-export function SettingsDialog({ open, onOpenChange, data, onChange, onImport }) {
+export function SettingsDialog({ open, onOpenChange, data, onChange, onImport, onImportCsTimer }) {
   const fileInput = useRef(null)
   const [pendingImport, setPendingImport] = useState(null)
   const [importError, setImportError] = useState(null)
@@ -86,7 +87,7 @@ export function SettingsDialog({ open, onOpenChange, data, onChange, onImport })
 
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Opções</DialogTitle>
           <DialogDescription>
@@ -135,6 +136,7 @@ export function SettingsDialog({ open, onOpenChange, data, onChange, onImport })
               ref={fileInput}
               type="file"
               accept="application/json,.json"
+              data-testid="backup-file"
               className="hidden"
               onChange={(event) => {
                 readFile(event.target.files?.[0])
@@ -166,6 +168,10 @@ export function SettingsDialog({ open, onOpenChange, data, onChange, onImport })
             </div>
           )}
         </div>
+
+        <Separator />
+
+        <CsTimerImport existingSessions={data.sessions} onImport={onImportCsTimer} />
       </DialogContent>
     </Dialog>
   )

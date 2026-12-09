@@ -86,6 +86,14 @@ export function useKuboData() {
       updateSettings(changes) {
         setData((current) => ({ ...current, settings: { ...current.settings, ...changes } }))
       },
+      importSessions(sessions) {
+        if (sessions.length === 0) return
+        setData((current) => ({
+          ...current,
+          currentSessionId: sessions[0].id,
+          sessions: [...current.sessions, ...sessions],
+        }))
+      },
       replaceAll(nextData) {
         setData(nextData)
       },

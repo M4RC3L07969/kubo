@@ -82,7 +82,14 @@ function normalizeSession(raw, index) {
     event,
     inspection: typeof raw.inspection === 'boolean' ? raw.inspection : true,
     solves: solves.map((solve) => ({ ...solve, event: solve.event ?? event })),
+    ...normalizeSource(raw.source),
   }
+}
+
+function normalizeSource(raw) {
+  if (!raw || typeof raw !== 'object') return {}
+  if (raw.app !== 'cstimer' || typeof raw.fingerprint !== 'string') return {}
+  return { source: { app: raw.app, fingerprint: raw.fingerprint } }
 }
 
 /**

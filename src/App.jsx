@@ -229,6 +229,7 @@ export default function App() {
         data={data}
         onChange={actions.updateSettings}
         onImport={actions.replaceAll}
+        onImportCsTimer={actions.importSessions}
       />
     </div>
   )
