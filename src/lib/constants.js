@@ -1,28 +1,29 @@
 /**
  * Modalidades. `id` é o código do evento na WCA, usado pelo cubing.js para
- * gerar o embaralhamento no mesmo padrão exigido em competição. `blind` marca
- * as modalidades às cegas, que não têm inspeção.
+ * gerar o embaralhamento no mesmo padrão exigido em competição; `puzzle` é o
+ * quebra-cabeça usado no desenho do embaralhamento. `blind` marca as
+ * modalidades às cegas, que não têm inspeção.
  *
  * FTO passa a ser oficial em 2 de janeiro de 2027. Clock continua oficial até o
  * Mundial de julho de 2027 e depois fica aqui para quem quiser seguir treinando.
  */
 export const EVENTS = [
-  { id: '222', name: '2x2', group: 'cubes' },
-  { id: '333', name: '3x3', group: 'cubes' },
-  { id: '444', name: '4x4', group: 'cubes' },
-  { id: '555', name: '5x5', group: 'cubes' },
-  { id: '666', name: '6x6', group: 'cubes' },
-  { id: '777', name: '7x7', group: 'cubes' },
-  { id: 'pyram', name: 'Pyraminx', group: 'other' },
-  { id: 'skewb', name: 'Skewb', group: 'other' },
-  { id: 'fto', name: 'FTO', group: 'other' },
-  { id: 'minx', name: 'Megaminx', group: 'other' },
-  { id: 'sq1', name: 'Square-1', group: 'other' },
-  { id: 'clock', name: 'Clock', group: 'other' },
-  { id: '333oh', name: '3x3 OH', group: 'oh' },
-  { id: '333bf', name: '3BLD', group: 'blind', blind: true },
-  { id: '444bf', name: '4BLD', group: 'blind', blind: true },
-  { id: '555bf', name: '5BLD', group: 'blind', blind: true },
+  { id: '222', name: '2x2', group: 'cubes', puzzle: '2x2x2' },
+  { id: '333', name: '3x3', group: 'cubes', puzzle: '3x3x3' },
+  { id: '444', name: '4x4', group: 'cubes', puzzle: '4x4x4' },
+  { id: '555', name: '5x5', group: 'cubes', puzzle: '5x5x5' },
+  { id: '666', name: '6x6', group: 'cubes', puzzle: '6x6x6' },
+  { id: '777', name: '7x7', group: 'cubes', puzzle: '7x7x7' },
+  { id: 'pyram', name: 'Pyraminx', group: 'other', puzzle: 'pyraminx' },
+  { id: 'skewb', name: 'Skewb', group: 'other', puzzle: 'skewb' },
+  { id: 'fto', name: 'FTO', group: 'other', puzzle: 'fto' },
+  { id: 'minx', name: 'Megaminx', group: 'other', puzzle: 'megaminx' },
+  { id: 'sq1', name: 'Square-1', group: 'other', puzzle: 'square1' },
+  { id: 'clock', name: 'Clock', group: 'other', puzzle: 'clock' },
+  { id: '333oh', name: '3x3 OH', group: 'oh', puzzle: '3x3x3' },
+  { id: '333bf', name: '3BLD', group: 'blind', blind: true, puzzle: '3x3x3' },
+  { id: '444bf', name: '4BLD', group: 'blind', blind: true, puzzle: '4x4x4' },
+  { id: '555bf', name: '5BLD', group: 'blind', blind: true, puzzle: '5x5x5' },
 ]
 
 /** Grupos do menu de modalidades, na ordem em que aparecem. */

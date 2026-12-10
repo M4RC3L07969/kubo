@@ -1,5 +1,7 @@
+import { ChartLine } from 'lucide-react'
 import { memo } from 'react'
 
+import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { STAT_DEFS } from '@/lib/stats'
 import { formatMs } from '@/lib/time'
@@ -25,8 +27,9 @@ function StatButton({ value, onClick, testId, label }) {
  * Quadro "atual / melhor" da sessão. ao50, ao100 e ao1000 só aparecem a
  * partir de 50, 100 e 1000 tempos. Clicar num número abre os tempos que o
  * formam: `onOpen({ key, index, kind })`, com `kind` = `current` ou `best`.
+ * O botão "Gráfico" chama `onOpenChart`.
  */
-export const StatsPanel = memo(function StatsPanel({ stats, onOpen }) {
+export const StatsPanel = memo(function StatsPanel({ stats, onOpen, onOpenChart }) {
   const rows = ROWS.filter((row) => !row.minSolves || stats.count >= row.minSolves)
   const lastIndex = stats.count - 1
 
@@ -35,7 +38,11 @@ export const StatsPanel = memo(function StatsPanel({ stats, onOpen }) {
       <Table className="tabular-nums">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead className="h-8" />
+            <TableHead className="h-8 px-0">
+              <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={onOpenChart} data-testid="open-chart">
+                <ChartLine /> Gráfico
+              </Button>
+            </TableHead>
             <TableHead className="h-8 text-right">atual</TableHead>
             <TableHead className="h-8 text-right">melhor</TableHead>
           </TableRow>

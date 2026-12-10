@@ -86,3 +86,13 @@ test('o topo cabe na tela, sem rolagem para os lados', async ({ page }) => {
   expect(settings.x + settings.width).toBeLessThanOrEqual(viewport.width)
   await expect(page.getByText('Toque para começar a inspeção', { exact: false })).toBeVisible()
 })
+
+test('tocar no desenho do embaralhamento amplia e não inicia a inspeção', async ({ page }) => {
+  await openKubo(page)
+  const preview = page.getByTestId('scramble-preview')
+  await expect(preview.locator('twisty-player')).toHaveCount(1)
+  const box = await preview.boundingBox()
+  await holdAndRelease(page, { x: box.x + box.width / 2, y: box.y + box.height / 2 }, 50)
+  await expect(page.getByRole('dialog')).toContainText('Desenho do embaralhamento')
+  await expect(display(page)).toHaveText('0.00')
+})

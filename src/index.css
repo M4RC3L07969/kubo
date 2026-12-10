@@ -27,6 +27,11 @@
   --timer-hold: oklch(0.577 0.245 27.325);
   --timer-ready: oklch(0.6 0.17 149);
   --timer-inspect-hold: oklch(0.72 0.16 75);
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --chart-dot: oklch(0.556 0 0 / 45%);
+  --chart-grid: oklch(0.922 0 0);
 }
 
 .dark {
@@ -52,6 +57,11 @@
   --timer-hold: oklch(0.704 0.191 22.216);
   --timer-ready: oklch(0.77 0.17 149);
   --timer-inspect-hold: oklch(0.83 0.16 85);
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --chart-dot: oklch(0.708 0 0 / 45%);
+  --chart-grid: oklch(1 0 0 / 10%);
 }
 
 @theme inline {
@@ -81,6 +91,11 @@
   --color-timer-hold: var(--timer-hold);
   --color-timer-ready: var(--timer-ready);
   --color-timer-inspect-hold: var(--timer-inspect-hold);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-chart-dot: var(--chart-dot);
+  --color-chart-grid: var(--chart-grid);
   --font-timer: ui-monospace, "Cascadia Mono", "Segoe UI Mono", "Roboto Mono", SFMono-Regular, Menlo, Consolas, monospace;
 }
 

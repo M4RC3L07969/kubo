@@ -44,6 +44,14 @@ const FIELDS = [
     ],
   },
   {
+    key: 'scrambleImage',
+    label: 'Desenho do embaralhamento',
+    options: [
+      { value: 'show', label: 'Mostrar' },
+      { value: 'hide', label: 'Esconder' },
+    ],
+  },
+  {
     key: 'theme',
     label: 'Tema',
     options: [
@@ -98,9 +106,9 @@ export function SettingsDialog({ open, onOpenChange, data, onChange, onImport, o
         <div className="grid gap-4">
           {FIELDS.map((field) => (
             <div key={field.key} className="flex items-center justify-between gap-4">
-              <Label>{field.label}</Label>
+              <Label htmlFor={`setting-${field.key}`}>{field.label}</Label>
               <Select value={data.settings[field.key]} onValueChange={(value) => onChange({ [field.key]: value })}>
-                <SelectTrigger className="w-48">
+                <SelectTrigger id={`setting-${field.key}`} className="w-48">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

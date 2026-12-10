@@ -259,3 +259,64 @@ export function averageDetail(solves, key, endIndex) {
     items: items.map(({ position: _position, ...item }) => item),
   }
 }
+
+const BUCKET_WIDTHS_MS = [1000, 2000, 5000, 10000, 15000, 30000, 60000, 120000, 300000, 600000]
+
+function quantile(sorted, q) {
+  return sorted[Math.min(sorted.length - 1, Math.floor(q * (sorted.length - 1)))]
+}
+
+/**
+ * Distribuição dos tempos válidos em faixas de largura fixa (1 s, 2 s, 5 s…),
+ * escolhida para dar no máximo `maxBuckets` faixas. A partir de 100 tempos, os
+ * 1% mais rápidos e mais lentos não definem a escala: quem ficar fora entra na
+ * primeira ou na última faixa, marcadas como abertas ("até X" / "X ou mais").
+ *
+ * @param {number[]} values valores em ms (`Infinity` = DNF, ignorado)
+ * @param {{ maxBuckets?: number }} [options]
+ * @returns {{
+ *   width: number,
+ *   total: number,
+ *   buckets: { from: number, to: number, count: number, below: number, openStart: boolean, openEnd: boolean }[],
+ * }}
+ */
+export function distribution(values, { maxBuckets = 20 } = {}) {
+  const sorted = values.filter((value) => value !== Infinity).sort((a, b) => a - b)
+  if (sorted.length === 0) return { width: 0, total: 0, buckets: [] }
+
+  const trim = sorted.length >= 100 ? 0.01 : 0
+  const low = quantile(sorted, trim)
+  const high = quantile(sorted, 1 - trim)
+  const width =
+    BUCKET_WIDTHS_MS.find((step) => Math.floor(high / step) - Math.floor(low / step) + 1 <= maxBuckets) ??
+    BUCKET_WIDTHS_MS.at(-1)
+  const first = Math.floor(low / width)
+  const last = Math.floor(high / width)
+
+  const buckets = []
+  for (let index = first; index <= last; index++) {
+    buckets.push({
+      from: index * width,
+      to: (index + 1) * width,
+      count: 0,
+      below: 0,
+      openStart: false,
+      openEnd: false,
+    })
+  }
+
+  for (const value of sorted) {
+    const index = Math.min(Math.max(Math.floor(value / width), first), last) - first
+    buckets[index].count++
+    if (value < buckets[0].from) buckets[0].openStart = true
+    if (value >= buckets.at(-1).to) buckets.at(-1).openEnd = true
+  }
+
+  let running = 0
+  for (const bucket of buckets) {
+    running += bucket.count
+    bucket.below = running
+  }
+
+  return { width, total: sorted.length, buckets }
+}

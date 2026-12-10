@@ -17,6 +17,7 @@ export const DEFAULT_SETTINGS = {
   inspectionAlert: 'voice',
   runningDisplay: 'tenths',
   theme: 'system',
+  scrambleImage: 'show',
 }
 
 const SETTING_OPTIONS = {
@@ -24,6 +25,7 @@ const SETTING_OPTIONS = {
   inspectionAlert: ['voice', 'beep', 'none'],
   runningDisplay: ['hundredths', 'tenths', 'hidden'],
   theme: ['system', 'light', 'dark'],
+  scrambleImage: ['show', 'hide'],
 }
 
 const EVENT_IDS = new Set(EVENTS.map((event) => event.id))

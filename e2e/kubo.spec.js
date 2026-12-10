@@ -178,6 +178,52 @@ test('trocar de modalidade gera o embaralhamento dela e BLD desliga a inspeção
   await expect(page.getByTestId('scramble')).toContainText('/')
 })
 
+test('desenho do embaralhamento aparece, amplia e some nas opções', async ({ page }) => {
+  await openKubo(page, { inspection: false })
+  const preview = page.getByTestId('scramble-preview')
+  await expect(preview.locator('twisty-player')).toHaveCount(1)
+
+  await preview.click()
+  await expect(page.getByRole('dialog')).toContainText('Desenho do embaralhamento')
+  await expect(page.getByRole('dialog').locator('twisty-player')).toHaveCount(1)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await hold(page, 300)
+  await release(page)
+  await expect(preview).toBeDisabled()
+  await page.clock.runFor(1000)
+  await tap(page)
+  await expect(preview).toBeEnabled()
+
+  await page.getByRole('button', { name: 'Opções' }).click()
+  await page.getByRole('combobox', { name: 'Desenho do embaralhamento' }).click()
+  await page.getByRole('option', { name: 'Esconder' }).click()
+  await page.keyboard.press('Escape')
+  await expect(preview).toHaveCount(0)
+})
+
+test('gráfico mostra a evolução e a distribuição dos tempos', async ({ page }) => {
+  await openKubo(page, { inspection: false })
+  for (const ms of [12_000, 10_000, 14_000, 13_000, 15_000, 11_500]) await solve(page, ms)
+
+  await page.getByTestId('open-chart').click()
+  const dialog = page.getByTestId('chart-dialog')
+  await expect(dialog).toContainText('resoluções 1–6')
+  const chart = dialog.getByTestId('progress-chart')
+  await expect(chart.locator('svg')).toBeVisible()
+
+  const box = await chart.boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await expect(page.getByTestId('chart-tooltip')).toContainText('tempo')
+
+  await dialog.getByRole('tab', { name: 'Distribuição' }).click()
+  const table = dialog.getByTestId('distribution-table')
+  await expect(table.locator('tbody tr')).toHaveCount(6)
+  await expect(table).toContainText('abaixo de 13 s')
+  await expect(table).toContainText('50%')
+})
+
 test('recordes aparecem em vermelho na lista', async ({ page }) => {
   await openKubo(page, { inspection: false })
   for (const ms of [10_000, 9000, 11_000]) await solve(page, ms)

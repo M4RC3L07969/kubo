@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import { averageDetail, averageOf, computeSessionStats, meanOf, STAT_DEFS, standardDeviation, trimCount } from './stats'
+import {
+  averageDetail,
+  averageOf,
+  computeSessionStats,
+  distribution,
+  meanOf,
+  STAT_DEFS,
+  standardDeviation,
+  trimCount,
+} from './stats'
 import { solveValue } from './time'
 
 const s = (ms, penalty = 'none') => ({ ms, penalty })
@@ -199,5 +208,38 @@ describe('averageDetail', () => {
 
   it('devolve null sem tempos suficientes', () => {
     expect(averageDetail([s(1000)], 'ao5', 0)).toBeNull()
+  })
+})
+
+describe('distribution', () => {
+  it('conta os tempos por faixa de 1 s e acumula quantos ficaram abaixo', () => {
+    const result = distribution([12100, 12900, 13050, 14999, Infinity])
+    expect(result.width).toBe(1000)
+    expect(result.total).toBe(4)
+    expect(result.buckets.map((b) => [b.from, b.count, b.below])).toEqual([
+      [12000, 2, 2],
+      [13000, 1, 3],
+      [14000, 1, 4],
+    ])
+  })
+
+  it('usa faixas mais largas quando os tempos se espalham muito', () => {
+    const values = Array.from({ length: 200 }, (_, i) => 40000 + i * 500)
+    const result = distribution(values)
+    expect(result.width).toBe(5000)
+    expect(result.buckets).toHaveLength(20)
+    expect(result.buckets.reduce((total, b) => total + b.count, 0)).toBe(200)
+  })
+
+  it('não deixa um tempo muito fora da curva esticar a escala', () => {
+    const values = [...Array.from({ length: 300 }, (_, i) => 10000 + (i % 10) * 1000), 95000]
+    const result = distribution(values)
+    expect(result.width).toBe(1000)
+    expect(result.buckets.at(-1).openEnd).toBe(true)
+    expect(result.buckets.at(-1).below).toBe(301)
+  })
+
+  it('devolve vazio sem tempos válidos', () => {
+    expect(distribution([Infinity])).toEqual({ width: 0, total: 0, buckets: [] })
   })
 })

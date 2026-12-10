@@ -24,7 +24,15 @@ export default defineConfig(({ command, isPreview }) => ({
     rolldownOptions: {
       output: {
         codeSplitting: {
-          groups: [{ name: 'cubing', test: /node_modules[\\/]cubing[\\/]/ }],
+          includeDependenciesRecursively: false,
+          groups: [
+            {
+              name: 'cubing-twisty',
+              test: /node_modules[\\/]cubing[\\/]dist[\\/]lib[\\/]cubing[\\/](twisty[\\/]|chunks[\\/]twisty-)/,
+              priority: 2,
+            },
+            { name: 'cubing', test: /node_modules[\\/]cubing[\\/]/, priority: 1 },
+          ],
         },
       },
     },

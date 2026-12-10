@@ -3,9 +3,11 @@ import { useCallback, useMemo, useState } from 'react'
 
 import { AccountButton } from '@/components/account-button'
 import { AverageDialog } from '@/components/average-dialog'
+import { ChartDialog } from '@/components/chart-dialog'
 import { EventSelect } from '@/components/event-select'
 import { LastSolveActions } from '@/components/last-solve-actions'
 import { ScrambleBar } from '@/components/scramble-bar'
+import { ScramblePreview } from '@/components/scramble-preview'
 import { SessionDialog } from '@/components/session-dialog'
 import { SettingsDialog } from '@/components/settings-dialog'
 import { SolveDialog } from '@/components/solve-dialog'
@@ -50,6 +52,7 @@ export default function App() {
   const [sessionDialog, setSessionDialog] = useState(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [statView, setStatView] = useState(null)
+  const [chartOpen, setChartOpen] = useState(false)
 
   useTheme(settings.theme)
   const touchDevice = useCoarsePointer()
@@ -89,6 +92,7 @@ export default function App() {
   const selectedSolve = selectedIndex >= 0 ? session.solves[selectedIndex] : null
 
   const selectSolve = useCallback((id) => setSelectedSolveId(id), [])
+  const openChart = useCallback(() => setChartOpen(true), [])
   const changeEvent = useCallback(
     (event) => {
       const update = { event }
@@ -205,10 +209,18 @@ export default function App() {
           </div>
 
           <div
-            className="flex flex-1 touch-none flex-col items-center justify-center gap-6 px-4 py-10 select-none [-webkit-touch-callout:none]"
+            className="relative flex flex-1 touch-none flex-col items-center justify-center gap-6 px-4 py-10 select-none [-webkit-touch-callout:none]"
             data-testid="timer-area"
             {...timer.touchHandlers}
           >
+            {settings.scrambleImage === 'show' && (
+              <ScramblePreview
+                eventId={session.event}
+                scramble={scrambles.scramble}
+                hidden={!idle}
+                className="absolute top-2 right-2 h-24 w-32 sm:top-auto sm:right-4 sm:bottom-4 sm:h-40 sm:w-56"
+              />
+            )}
             <TimerDisplay state={timer.state} now={timer.now} settings={settings} lastSolve={lastSolve} />
 
             <div className={cn('flex min-h-20 flex-col items-center gap-3', idle && lastSolve ? '' : 'invisible')}>
@@ -235,13 +247,15 @@ export default function App() {
             hideWhileSolving,
           )}
         >
-          <StatsPanel stats={stats} onOpen={openStat} />
+          <StatsPanel stats={stats} onOpen={openStat} onOpenChart={openChart} />
           <Separator className="mt-3" />
           <div className="min-h-0 flex-1 overflow-y-auto">
             <SolveList key={session.id} solves={session.solves} stats={stats} onSelect={selectSolve} />
           </div>
         </aside>
       </div>
+
+      {chartOpen && <ChartDialog key={session.id} open onOpenChange={setChartOpen} session={session} stats={stats} />}
 
       <AverageDialog
         detail={statDetail}
