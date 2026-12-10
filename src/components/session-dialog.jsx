@@ -13,7 +13,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
-import { isBlindEvent } from '@/lib/constants'
+import { defaultInspection } from '@/lib/constants'
 import { isSessionNameTaken } from '@/lib/storage'
 
 function SessionForm({ mode, session, sessions, suggestedName, canDelete, onSave, onDelete, onCancel }) {
@@ -56,7 +56,7 @@ function SessionForm({ mode, session, sessions, suggestedName, canDelete, onSave
           id="session-event"
           value={event}
           onChange={(next) => {
-            if (isBlindEvent(next) !== isBlindEvent(event)) setInspection(!isBlindEvent(next))
+            if (defaultInspection(next) !== defaultInspection(event)) setInspection(defaultInspection(next))
             setEvent(next)
           }}
           className="w-full"

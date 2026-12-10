@@ -18,6 +18,7 @@ export const DEFAULT_SETTINGS = {
   runningDisplay: 'tenths',
   theme: 'system',
   scrambleImage: 'show',
+  trainingCross: 'white',
 }
 
 const SETTING_OPTIONS = {
@@ -26,6 +27,7 @@ const SETTING_OPTIONS = {
   runningDisplay: ['hundredths', 'tenths', 'hidden'],
   theme: ['system', 'light', 'dark'],
   scrambleImage: ['show', 'hide'],
+  trainingCross: ['white', 'yellow'],
 }
 
 const EVENT_IDS = new Set(EVENTS.map((event) => event.id))

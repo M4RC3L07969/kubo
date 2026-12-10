@@ -52,6 +52,14 @@ const FIELDS = [
     ],
   },
   {
+    key: 'trainingCross',
+    label: 'Cruz nos treinos de 3x3',
+    options: [
+      { value: 'white', label: 'Branca' },
+      { value: 'yellow', label: 'Amarela' },
+    ],
+  },
+  {
     key: 'theme',
     label: 'Tema',
     options: [

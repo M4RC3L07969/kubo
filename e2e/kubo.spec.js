@@ -224,6 +224,23 @@ test('gráfico mostra a evolução e a distribuição dos tempos', async ({ page
   await expect(table).toContainText('50%')
 })
 
+test('treinos de 3x3 geram o embaralhamento do treino e começam sem inspeção', async ({ page }) => {
+  await openKubo(page)
+  await page.getByRole('combobox', { name: 'Modalidade' }).click()
+  await expect(page.getByRole('group', { name: 'Treinos de 3x3 (não oficiais)' })).toBeVisible()
+  const before = await page.getByTestId('scramble').innerText()
+  await page.getByRole('option', { name: 'PLL' }).click()
+
+  await expect(page.getByRole('switch', { name: 'Inspeção' })).not.toBeChecked()
+  await expect(page.getByRole('combobox', { name: 'Sessão' })).toContainText('PLL')
+  for (let i = 0; i < 200 && (await page.getByTestId('scramble').innerText()) === before; i++) {
+    await page.clock.runFor(50)
+    await page.waitForTimeout(25)
+  }
+  await expect(page.getByTestId('scramble')).not.toHaveText(before)
+  await expect(page.getByTestId('scramble-preview').locator('twisty-player')).toHaveCount(1)
+})
+
 test('recordes aparecem em vermelho na lista', async ({ page }) => {
   await openKubo(page, { inspection: false })
   for (const ms of [10_000, 9000, 11_000]) await solve(page, ms)

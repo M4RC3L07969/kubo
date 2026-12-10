@@ -55,6 +55,8 @@ describe('parseCsTimerExport', () => {
       '333ni': '333bf',
       '444bld': '444bf',
       '555bld': '555bf',
+      pll: 'treino-pll',
+      f2l: 'treino-f2l',
     }
     const entries = Object.entries(types)
     const { sessions } = parseCsTimerExport(

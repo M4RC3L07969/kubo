@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { EVENT_GROUPS, EVENT_ID_PATTERN, EVENTS, eventName, isBlindEvent } from './constants'
+import { defaultInspection, EVENT_GROUPS, EVENT_ID_PATTERN, EVENTS, eventName, isBlindEvent } from './constants'
+import { TRAINING_MODES } from './training'
 import { normalizeData } from './storage'
 
 describe('modalidades', () => {
@@ -19,6 +20,18 @@ describe('modalidades', () => {
       '444bf',
       '555bf',
     ])
+  })
+
+  it('treinos e BLD começam sem inspeção; o resto com', () => {
+    expect(defaultInspection('333')).toBe(true)
+    expect(defaultInspection('333bf')).toBe(false)
+    expect(defaultInspection('treino-pll')).toBe(false)
+  })
+
+  it('todo treino aponta para um modo que existe', () => {
+    for (const event of EVENTS.filter((item) => item.training)) {
+      expect(TRAINING_MODES[event.training], event.id).toBeDefined()
+    }
   })
 
   it('mostra o nome de cada modalidade', () => {

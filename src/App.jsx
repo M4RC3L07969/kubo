@@ -26,9 +26,10 @@ import { useSync } from '@/hooks/use-sync'
 import { useTheme } from '@/hooks/use-theme'
 import { useTimer } from '@/hooks/use-timer'
 import { playInspectionAlert } from '@/lib/alerts'
-import { eventName, isBlindEvent, PENALTY } from '@/lib/constants'
+import { defaultInspection, eventName, PENALTY } from '@/lib/constants'
 import { inspectionPenalty } from '@/lib/inspection'
 import { averageDetail, computeSessionStats } from '@/lib/stats'
+import { scrambleKey } from '@/lib/scramble'
 import { nextSessionName } from '@/lib/storage'
 import { formatMs } from '@/lib/time'
 import { PHASE } from '@/lib/timer-machine'
@@ -47,7 +48,7 @@ function hintText(inspection, touchDevice) {
 
 export default function App() {
   const { data, session, settings, saveFailed, actions } = useKuboData()
-  const scrambles = useScrambles(session.event)
+  const scrambles = useScrambles(scrambleKey(session.event, settings.trainingCross))
   const [selectedSolveId, setSelectedSolveId] = useState(null)
   const [sessionDialog, setSessionDialog] = useState(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -96,7 +97,7 @@ export default function App() {
   const changeEvent = useCallback(
     (event) => {
       const update = { event }
-      if (isBlindEvent(event) !== isBlindEvent(session.event)) update.inspection = !isBlindEvent(event)
+      if (defaultInspection(event) !== defaultInspection(session.event)) update.inspection = defaultInspection(event)
       actions.updateSessionInfo(session.id, update)
     },
     [actions, session.id, session.event],

@@ -6,13 +6,13 @@ const MAX_HISTORY = 500
 const EMPTY = { list: [], index: -1 }
 
 /**
- * Histórico de embaralhamentos por cubo, com anterior/próximo.
+ * Histórico de embaralhamentos por modalidade, com anterior/próximo.
  *
  * "Próximo" anda pelo histórico se você tinha voltado; no fim dele, gera um
- * novo. Cada cubo tem o próprio histórico, guardado enquanto a página estiver
- * aberta.
+ * novo. Cada modalidade (e, nos treinos, cada cor de cruz) tem o próprio
+ * histórico, guardado enquanto a página estiver aberta.
  *
- * @param {string} eventId
+ * @param {string} eventId chave de `scrambleKey` em `lib/scramble.js`
  */
 export function useScrambles(eventId) {
   const [store, setStore] = useState({})

@@ -2,7 +2,9 @@
  * Modalidades. `id` é o código do evento na WCA, usado pelo cubing.js para
  * gerar o embaralhamento no mesmo padrão exigido em competição; `puzzle` é o
  * quebra-cabeça usado no desenho do embaralhamento. `blind` marca as
- * modalidades às cegas, que não têm inspeção.
+ * modalidades às cegas, que não têm inspeção. `training` marca os treinos de
+ * 3x3 (não oficiais) e diz qual parte do cubo fica embaralhada: PLL, OLL,
+ * último layer, tudo menos a cruz (F2L + LL) ou o último par + LL.
  *
  * FTO passa a ser oficial em 2 de janeiro de 2027. Clock continua oficial até o
  * Mundial de julho de 2027 e depois fica aqui para quem quiser seguir treinando.
@@ -24,6 +26,11 @@ export const EVENTS = [
   { id: '333bf', name: '3BLD', group: 'blind', blind: true, puzzle: '3x3x3' },
   { id: '444bf', name: '4BLD', group: 'blind', blind: true, puzzle: '4x4x4' },
   { id: '555bf', name: '5BLD', group: 'blind', blind: true, puzzle: '5x5x5' },
+  { id: 'treino-pll', name: 'PLL', group: 'training', training: 'pll', puzzle: '3x3x3' },
+  { id: 'treino-oll', name: 'OLL', group: 'training', training: 'oll', puzzle: '3x3x3' },
+  { id: 'treino-ll', name: 'Último layer', group: 'training', training: 'll', puzzle: '3x3x3' },
+  { id: 'treino-f2l', name: 'Cross pronta', group: 'training', training: 'f2l', puzzle: '3x3x3' },
+  { id: 'treino-lsll', name: 'Último par', group: 'training', training: 'lsll', puzzle: '3x3x3' },
 ]
 
 /** Grupos do menu de modalidades, na ordem em que aparecem. */
@@ -32,6 +39,7 @@ export const EVENT_GROUPS = [
   { id: 'other', label: 'Outros' },
   { id: 'oh', label: 'Uma mão' },
   { id: 'blind', label: 'Às cegas' },
+  { id: 'training', label: 'Treinos de 3x3 (não oficiais)' },
 ]
 
 /**
@@ -69,7 +77,15 @@ export function eventName(eventId) {
   return findEvent(eventId)?.name ?? eventId
 }
 
-/** Às cegas não tem inspeção: a sessão já começa com ela desligada. */
 export function isBlindEvent(eventId) {
   return findEvent(eventId)?.blind === true
+}
+
+/**
+ * Se a sessão começa com inspeção. Às cegas não tem inspeção pela regra, e
+ * nos treinos ela atrapalha mais do que ajuda.
+ */
+export function defaultInspection(eventId) {
+  const event = findEvent(eventId)
+  return !(event?.blind || event?.training)
 }

@@ -1,4 +1,4 @@
-import { isBlindEvent, PENALTY } from './constants'
+import { defaultInspection, PENALTY } from './constants'
 import { createId } from './storage'
 
 /**
@@ -51,6 +51,11 @@ const SCRAMBLE_TYPES = {
   sq1h: 'sq1',
   clkwca: 'clock',
   clko: 'clock',
+  pll: 'treino-pll',
+  oll: 'treino-oll',
+  ll: 'treino-ll',
+  f2l: 'treino-f2l',
+  lsll2: 'treino-lsll',
 }
 
 const PENALTY_CODES = {
@@ -153,7 +158,7 @@ export function parseCsTimerExport(text) {
       id: createId(),
       name: `${name} (csTimer)`,
       event,
-      inspection: !isBlindEvent(event),
+      inspection: defaultInspection(event),
       solves,
       source: { app: 'cstimer', fingerprint: sessionFingerprint(solves) },
     })

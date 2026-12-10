@@ -15,6 +15,7 @@ O FTO passa a ser oficial na WCA em 2 de janeiro de 2027, e o Clock deixa de ser
 
 - **Embaralhamentos oficiais** no mesmo padrão da WCA, com botões de anterior/próximo.
 - **Modalidades às cegas** começam com a inspeção desligada, como na regra.
+- **Treinos de 3x3 (não oficiais):** PLL, OLL, último layer, cross pronta (F2L + último layer) e último par + último layer. Cada um tem os próprios recordes e começa sem inspeção.
 - **Desenho do embaralhamento:** uma imagem pequena, com as faces abertas, de como o quebra-cabeça fica depois do embaralhamento, para conferir se você aplicou certo. Clique para ampliar; dá para esconder em Opções.
 - **Inspeção de 15 s** com as regras da WCA, que pode ser desligada para treinar às cegas (BLD).
 - **Segurar para começar:** a barra de espaço precisa ficar pressionada por 0,3 s.
@@ -129,6 +130,26 @@ Nas modalidades às cegas, o embaralhamento termina com movimentos que giram o
 cubo inteiro (como `Rw` e `Uw`), para a orientação também ser sorteada.
 Pela regra, só o TNoodle vale numa competição, mas os embaralhamentos daqui são
 do mesmo tipo.
+
+### Treinos de 3x3
+
+Os treinos não valem para competição. Como no csTimer, o kubo sorteia um estado
+do cubo em que só a parte do treino está fora do lugar (por exemplo, no PLL só
+as peças da última camada trocam de lugar, sem girar), com todos os casos com a
+mesma chance, e o cubing.js calcula uma sequência que leva até ele. Assim os
+casos não saem de uma lista fixa de algoritmos.
+
+| Treino        | O que fica embaralhado                                       |
+| ------------- | ------------------------------------------------------------ |
+| PLL           | peças da última camada trocam de lugar                       |
+| OLL           | peças da última camada giram (e a camada pode estar girada)  |
+| Último layer  | a última camada inteira                                      |
+| Cross pronta  | tudo menos a cruz                                            |
+| Último par    | a última camada e o par da frente-direita                    |
+
+Por padrão a cruz é **branca**: você embaralha com o branco em cima, como
+sempre, e depois vira o cubo para resolver com a cruz embaixo. Quem faz cruz
+amarela troca isso em **Opções → Cruz nos treinos de 3x3**.
 
 Os cálculos rodam em segundo plano, numa thread separada (Web Worker), e o
 próximo embaralhamento já fica pronto enquanto você resolve o atual. O primeiro
@@ -249,6 +270,7 @@ src/
     share.js              texto de uma média para copiar
     time.js               formatação de tempos e penalidades
     scramble.js           embaralhamentos (cubing.js)
+    training.js           embaralhamentos dos treinos de 3x3
     storage.js            salvar, carregar, exportar e importar
     cstimer-import.js     leitura do arquivo exportado pelo csTimer
     alerts.js             voz e bipe dos 8 s e 12 s
