@@ -85,17 +85,22 @@ function solveYellowCross(start) {
   return pattern
 }
 
-/** Regra da face amarela: R' D' R D no canto da frente à direita até o amarelo ficar em cima; depois U. */
+/**
+ * Regra da face amarela, de cabeça para baixo: R U R' U' até o canto amarelo da
+ * frente à direita (DRF) ficar com o amarelo embaixo; depois D.
+ */
 function orientCorners(start) {
-  let pattern = start
+  let pattern = start.applyAlg('z2')
+  const DRF = 4
+  const yellowDown = (p) => D_CORNERS.includes(p.patternData.CORNERS.pieces[DRF]) && p.patternData.CORNERS.orientation[DRF] === 0
   for (let corner = 0; corner < 4; corner++) {
-    for (let guard = 0; !yellowUp(pattern, 0); guard++) {
+    for (let guard = 0; !yellowDown(pattern); guard++) {
       expect(guard).toBeLessThan(5)
-      pattern = pattern.applyAlg(BEGINNER_ALGS.TWIST)
+      pattern = pattern.applyAlg(BEGINNER_ALGS.SEXY)
     }
-    pattern = pattern.applyAlg('U')
+    pattern = pattern.applyAlg('D')
   }
-  return pattern
+  return pattern.applyAlg('z2')
 }
 
 describe('invertAlg', () => {
@@ -108,7 +113,8 @@ describe('cada caso de exemplo', () => {
   for (const step of BEGINNER_STEPS) {
     for (const item of step.cases) {
       it(`${step.id}/${item.id}: o algoritmo resolve o caso`, () => {
-        expect(isSolved(state(caseSetup(item.alg)).applyAlg(item.alg))).toBe(true)
+        const frame = step.upsideDown ? 'z2' : ''
+        expect(isSolved(state(caseSetup(item.alg, step)).applyAlg(item.alg).applyAlg(frame))).toBe(true)
       })
     }
   }
@@ -117,7 +123,8 @@ describe('cada caso de exemplo', () => {
 describe('o caso mostra a situação descrita no texto', () => {
   const caseState = (stepId, caseId) => {
     const step = BEGINNER_STEPS.find((item) => item.id === stepId)
-    return state(caseSetup(step.cases.find((item) => item.id === caseId).alg))
+    const pattern = state(caseSetup(step.cases.find((item) => item.id === caseId).alg, step))
+    return step.upsideDown ? pattern.applyAlg('z2') : pattern
   }
 
   it('cruz: falta só um meio branco, que está em cima', () => {
@@ -166,6 +173,8 @@ describe('o caso mostra a situação descrita no texto', () => {
     expect(f2lSolved(pattern)).toBe(true)
     expect(orientedEdges(pattern)).toHaveLength(4)
     expect(U_CORNERS.filter((i) => !yellowUp(pattern, i))).toHaveLength(2)
+    const upsideDown = pattern.applyAlg('z2')
+    expect(upsideDown.patternData.CORNERS.orientation[4]).not.toBe(0)
   })
 
   it('cantos amarelos: o canto da frente à esquerda já está no lugar', () => {
@@ -189,7 +198,7 @@ describe('as regras do texto funcionam em qualquer cubo', () => {
     for (let n = 0; n < 200; n++) expect(f2lSolved(solveYellowCross(randomLastLayer(rand)))).toBe(true)
   })
 
-  it("face amarela: R' D' R D em cada canto, girando só o U, resolve sem estragar o resto", () => {
+  it("face amarela: R U R' U' de cabeça para baixo, girando só o D, resolve sem estragar o resto", () => {
     const rand = random(2)
     for (let n = 0; n < 200; n++) {
       const pattern = orientCorners(solveYellowCross(randomLastLayer(rand)))

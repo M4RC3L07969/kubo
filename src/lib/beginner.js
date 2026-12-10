@@ -7,6 +7,9 @@
  * continuar na frente); os testes conferem que cada caso mostra a situação
  * descrita e que as regras do texto funcionam em qualquer cubo.
  *
+ * Passos com `upsideDown` são feitos com o cubo de cabeça para baixo (amarelo
+ * embaixo, verde ainda na frente): o caso aparece sem o `z2`.
+ *
  * Os cantos amarelos vêm antes dos meios. Para o algoritmo de 3 cantos sempre
  * bastar, a regra procura a posição do U com exatamente um canto certo; depois,
  * com os cantos prontos, os meios se resolvem sem girar o U.
@@ -14,7 +17,6 @@
 
 const YELLOW_CROSS = "F R U R' U' F'"
 const SEXY = "R U R' U'"
-const TWIST = "R' D' R D"
 const A_PERM = "R' F R' B2 R F' R' B2 R2"
 const U_PERM = "R U' R U R U R U' R' U' R2"
 
@@ -22,7 +24,7 @@ function repeat(alg, times) {
   return Array(times).fill(alg).join(' ')
 }
 
-export const BEGINNER_ALGS = { YELLOW_CROSS, SEXY, TWIST, A_PERM, U_PERM }
+export const BEGINNER_ALGS = { YELLOW_CROSS, SEXY, A_PERM, U_PERM }
 
 /**
  * Passos do método, na ordem. `cases[].id` vira o texto do caso no dicionário
@@ -61,7 +63,8 @@ export const BEGINNER_STEPS = [
   },
   {
     id: 'yellowFace',
-    cases: [{ id: 'twoCorners', alg: `${repeat(TWIST, 2)} U ${repeat(TWIST, 4)} U'` }],
+    upsideDown: true,
+    cases: [{ id: 'twoCorners', alg: `${repeat(SEXY, 2)} D ${repeat(SEXY, 4)} D'` }],
   },
   {
     id: 'yellowCorners',
@@ -86,7 +89,11 @@ export function invertAlg(alg) {
     .join(' ')
 }
 
-/** Estado de partida do caso: branco embaixo (`z2`) e o inverso do algoritmo. */
-export function caseSetup(alg) {
-  return `z2 ${invertAlg(alg)}`
+/**
+ * Estado de partida do caso: o inverso do algoritmo, com o branco embaixo
+ * (`z2`) ou, nos passos `upsideDown`, com o cubo de cabeça para baixo.
+ */
+export function caseSetup(alg, { upsideDown = false } = {}) {
+  const setup = invertAlg(alg)
+  return upsideDown ? setup : `z2 ${setup}`
 }

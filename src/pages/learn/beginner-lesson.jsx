@@ -9,7 +9,7 @@ import { BEGINNER_STEPS, caseSetup } from '@/lib/beginner'
 
 import { LessonHeading } from './lesson-parts'
 
-function CaseDemo({ stepId, item }) {
+function CaseDemo({ stepId, item, upsideDown }) {
   const { t } = useTranslation()
   const playerRef = useRef(null)
 
@@ -17,7 +17,7 @@ function CaseDemo({ stepId, item }) {
     <div className="flex flex-col rounded-lg border bg-muted/30 p-3" data-testid="beginner-case">
       <CubePlayer
         ref={playerRef}
-        setup={caseSetup(item.alg)}
+        setup={caseSetup(item.alg, { upsideDown })}
         alg={item.alg}
         tempo={item.alg.split(' ').length > 12 ? 2.5 : 1.5}
         className="mx-auto max-w-52"
@@ -53,7 +53,7 @@ export function BeginnerLesson() {
           <RichText k={`learn.beginner.steps.${step.id}.text`} />
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {step.cases.map((item) => (
-              <CaseDemo key={item.id} stepId={step.id} item={item} />
+              <CaseDemo key={item.id} stepId={step.id} item={item} upsideDown={step.upsideDown} />
             ))}
           </div>
         </section>

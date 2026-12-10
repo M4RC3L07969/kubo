@@ -172,9 +172,9 @@ export default {
       },
       yellowFace: {
         title: 'Face amarela',
-        text: 'Segure o cubo com um canto sem amarelo em cima <b>na frente à direita</b> e repita <b>R\' D\' R D</b> até o amarelo dele ficar em cima (2 ou 4 vezes). As camadas de baixo vão se bagunçar: <b>é normal</b>. Depois gire <b>só o U</b> para trazer o próximo canto sem amarelo para a frente à direita e repita. Não gire o cubo inteiro: no último canto, tudo volta ao lugar.',
+        text: 'Vire o cubo <b>de cabeça para baixo</b> (amarelo embaixo, branco em cima, o verde continua na frente). Segure com um canto sem amarelo embaixo <b>na frente à direita, na camada de baixo</b> e repita <b>R U R\' U\'</b> até o amarelo dele ficar embaixo (2 ou 4 vezes). As camadas de cima vão se bagunçar: <b>é normal</b>. Depois gire <b>só o D</b> (a camada amarela, embaixo) para trazer o próximo canto sem amarelo para a frente à direita e repita. Não gire o cubo inteiro: no último canto, tudo volta ao lugar. No fim, desvire o cubo (amarelo em cima) para os próximos passos.',
         cases: {
-          twoCorners: 'Dois cantos sem amarelo em cima: 2 vezes no primeiro, U, e 4 vezes no segundo.',
+          twoCorners: 'Dois cantos sem amarelo embaixo: 2 vezes no primeiro, D, e 4 vezes no segundo.',
         },
       },
       yellowCorners: {

@@ -170,9 +170,9 @@ export default {
       },
       yellowFace: {
         title: 'Yellow face',
-        text: 'Hold the cube with a top corner without yellow up <b>at the front right</b> and repeat <b>R\' D\' R D</b> until its yellow faces up (2 or 4 times). The bottom layers will get scrambled: <b>that is normal</b>. Then turn <b>only U</b> to bring the next corner without yellow up to the front right and repeat. Do not rotate the whole cube: after the last corner, everything comes back.',
+        text: 'Turn the cube <b>upside down</b> (yellow on the bottom, white on top, green still in front). Hold it with a corner without yellow down <b>at the front right of the bottom layer</b> and repeat <b>R U R\' U\'</b> until its yellow faces down (2 or 4 times). The top layers will get scrambled: <b>that is normal</b>. Then turn <b>only D</b> (the yellow layer, at the bottom) to bring the next corner without yellow down to the front right and repeat. Do not rotate the whole cube: after the last corner, everything comes back. At the end, turn the cube back over (yellow on top) for the next steps.',
         cases: {
-          twoCorners: 'Two corners without yellow up: 2 times on the first, U, and 4 times on the second.',
+          twoCorners: 'Two corners without yellow down: 2 times on the first, D, and 4 times on the second.',
         },
       },
       yellowCorners: {
