@@ -47,6 +47,7 @@ describe('parseCsTimerExport', () => {
       '777wca': '777',
       pyrso: 'pyram',
       skbso: 'skewb',
+      fto: 'fto',
       mgmp: 'minx',
       sqrs: 'sq1',
       clkwca: 'clock',

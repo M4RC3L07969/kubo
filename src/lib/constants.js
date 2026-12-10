@@ -2,6 +2,9 @@
  * Modalidades. `id` é o código do evento na WCA, usado pelo cubing.js para
  * gerar o embaralhamento no mesmo padrão exigido em competição. `blind` marca
  * as modalidades às cegas, que não têm inspeção.
+ *
+ * FTO passa a ser oficial em 2 de janeiro de 2027. Clock continua oficial até o
+ * Mundial de julho de 2027 e depois fica aqui para quem quiser seguir treinando.
  */
 export const EVENTS = [
   { id: '222', name: '2x2', group: 'cubes' },
@@ -12,6 +15,7 @@ export const EVENTS = [
   { id: '777', name: '7x7', group: 'cubes' },
   { id: 'pyram', name: 'Pyraminx', group: 'other' },
   { id: 'skewb', name: 'Skewb', group: 'other' },
+  { id: 'fto', name: 'FTO', group: 'other' },
   { id: 'minx', name: 'Megaminx', group: 'other' },
   { id: 'sq1', name: 'Square-1', group: 'other' },
   { id: 'clock', name: 'Clock', group: 'other' },

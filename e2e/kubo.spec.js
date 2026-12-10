@@ -162,6 +162,7 @@ test('trocar de modalidade gera o embaralhamento dela e BLD desliga a inspeção
 
   await page.getByRole('combobox', { name: 'Modalidade' }).click()
   await expect(page.getByRole('group', { name: 'Às cegas' })).toBeVisible()
+  await expect(page.getByRole('option', { name: 'FTO' })).toBeVisible()
   await page.getByRole('option', { name: 'Megaminx' }).click()
   await expect(page.getByTestId('scramble')).toContainText('++')
   await expect(page.getByRole('combobox', { name: 'Sessão' })).toContainText('Megaminx')

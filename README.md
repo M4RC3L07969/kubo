@@ -8,7 +8,8 @@ Timer de cubo mágico no estilo do [csTimer](https://cstimer.net/), feito em Rea
 Gera embaralhamentos do mesmo tipo usado em competições oficiais, cronometra a
 inspeção com as regras da WCA e calcula as médias que todo cubista acompanha.
 
-Modalidades: **2x2 a 7x7, Pyraminx, Skewb, Megaminx, Square-1, Clock, 3x3 OH, 3BLD, 4BLD e 5BLD**.
+Modalidades: **2x2 a 7x7, Pyraminx, Skewb, FTO, Megaminx, Square-1, Clock, 3x3 OH, 3BLD, 4BLD e 5BLD**.
+O FTO passa a ser oficial na WCA em 2 de janeiro de 2027, e o Clock deixa de ser depois do Mundial de julho de 2027 (ele continua no kubo).
 
 ## O que ele faz
 
@@ -119,7 +120,7 @@ modalidade:
 
 | Método              | Modalidades                                                  |
 | ------------------- | ------------------------------------------------------------ |
-| estado aleatório    | 2x2, 3x3, 4x4, Pyraminx, Skewb, Square-1, Clock, OH, 3BLD, 4BLD |
+| estado aleatório    | 2x2, 3x3, 4x4, Pyraminx, Skewb, FTO, Square-1, Clock, OH, 3BLD, 4BLD |
 | movimentos aleatórios | 5x5, 6x6, 7x7, 5BLD, Megaminx                              |
 
 Nas modalidades às cegas, o embaralhamento termina com movimentos que giram o

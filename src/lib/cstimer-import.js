@@ -43,6 +43,8 @@ const SCRAMBLE_TYPES = {
   pyrm: 'pyram',
   skbso: 'skewb',
   skbo: 'skewb',
+  fto: 'fto',
+  ftoso: 'fto',
   mgmp: 'minx',
   mgmo: 'minx',
   sqrs: 'sq1',

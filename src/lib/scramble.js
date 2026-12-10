@@ -4,7 +4,7 @@ import { setSearchDebug } from 'cubing/search'
 /**
  * Embaralhamentos no padrão exigido pela WCA em competição, gerados pelo
  * cubing.js dentro de um Web Worker: estado aleatório onde a WCA usa estado
- * aleatório (2x2 a 4x4, Pyraminx, Skewb, Square-1, Clock, 3BLD, 4BLD) e movimentos
+ * aleatório (2x2 a 4x4, Pyraminx, Skewb, FTO, Square-1, Clock, 3BLD, 4BLD) e movimentos
  * aleatórios onde ela usa movimentos aleatórios (5x5 a 7x7, 5BLD, Megaminx).
  *
  * Para não deixar ninguém esperando, sempre existe um embaralhamento
