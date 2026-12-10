@@ -86,7 +86,7 @@ export function CsTimerImport({ existingSessions, onImport }) {
           )}
           {preview.skipped.length > 0 && (
             <p className="text-muted-foreground">
-              Ficaram de fora (outros cubos):{' '}
+              Ficaram de fora (modalidades que o kubo não tem):{' '}
               {preview.skipped.map((item) => `${item.name} (${item.count})`).join(', ')}.
             </p>
           )}

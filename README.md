@@ -8,11 +8,12 @@ Timer de cubo mágico no estilo do [csTimer](https://cstimer.net/), feito em Rea
 Gera embaralhamentos do mesmo tipo usado em competições oficiais, cronometra a
 inspeção com as regras da WCA e calcula as médias que todo cubista acompanha.
 
-Cubos: **2x2, 3x3 e 4x4**.
+Modalidades: **2x2 a 7x7, Pyraminx, Skewb, Megaminx, Square-1, Clock, 3x3 OH, 3BLD, 4BLD e 5BLD**.
 
 ## O que ele faz
 
-- **Embaralhamentos oficiais** de estado aleatório, com botões de anterior/próximo.
+- **Embaralhamentos oficiais** no mesmo padrão da WCA, com botões de anterior/próximo.
+- **Modalidades às cegas** começam com a inspeção desligada, como na regra.
 - **Inspeção de 15 s** com as regras da WCA, que pode ser desligada para treinar às cegas (BLD).
 - **Segurar para começar:** a barra de espaço precisa ficar pressionada por 0,3 s.
 - **Médias:** mo3, ao5, ao12 e, conforme a sessão cresce, ao50 (50+ tempos), ao100 (100+) e ao1000 (1000+).
@@ -23,7 +24,7 @@ Cubos: **2x2, 3x3 e 4x4**.
 - **Sessões:** cada sessão tem o próprio cubo, a inspeção ligada ou desligada, e os próprios tempos e recordes.
 - **Backup:** os dados ficam salvos no navegador, com exportação e importação em `.json`.
 - **Login com Google (opcional):** sincroniza seus tempos entre PC e celular. Sem login, tudo continua funcionando só no navegador.
-- **Importar do csTimer:** traz suas sessões de 2x2, 3x3 e 4x4 com tempos, penalidades, embaralhamentos e datas.
+- **Importar do csTimer:** traz suas sessões de todas as modalidades acima com tempos, penalidades, embaralhamentos e datas.
 - **Aparência:** tema claro, escuro ou igual ao sistema. Funciona no celular: tocar no cronômetro faz o papel da barra de espaço.
 
 ## Como rodar
@@ -108,16 +109,27 @@ o método de **estado aleatório**:
 2. calcula uma sequência de movimentos que leva até ela.
 
 Isso é mais justo que aplicar movimentos aleatórios, que deixam umas posições
-mais prováveis que outras.
+mais prováveis que outras. Nos cubos grandes (5x5 a 7x7, 5BLD) e no Megaminx,
+calcular isso seria pesado demais, então a própria WCA usa movimentos
+aleatórios em quantidade suficiente para misturar bem.
 
 O kubo usa o [cubing.js](https://js.cubing.net/cubing/scramble/), mantido pela
-mesma comunidade que mantém o TNoodle. Ele gera embaralhamentos de estado
-aleatório para 2x2, 3x3 e 4x4. Pela regra, só o TNoodle vale numa competição,
-mas os embaralhamentos daqui são do mesmo tipo.
+mesma comunidade que mantém o TNoodle, e segue o mesmo método da WCA em cada
+modalidade:
+
+| Método              | Modalidades                                                  |
+| ------------------- | ------------------------------------------------------------ |
+| estado aleatório    | 2x2, 3x3, 4x4, Pyraminx, Skewb, Square-1, Clock, OH, 3BLD, 4BLD |
+| movimentos aleatórios | 5x5, 6x6, 7x7, 5BLD, Megaminx                              |
+
+Nas modalidades às cegas, o embaralhamento termina com movimentos que giram o
+cubo inteiro (como `Rw` e `Uw`), para a orientação também ser sorteada.
+Pela regra, só o TNoodle vale numa competição, mas os embaralhamentos daqui são
+do mesmo tipo.
 
 Os cálculos rodam em segundo plano, numa thread separada (Web Worker), e o
 próximo embaralhamento já fica pronto enquanto você resolve o atual. O primeiro
-do 4x4 pode levar alguns segundos.
+do 4x4 e do 4BLD pode levar alguns segundos.
 
 ## Onde ficam os dados
 
@@ -155,9 +167,9 @@ Formato do arquivo (resumido):
 
 No csTimer: **Exportar → Exportar para arquivo**. No kubo: **Opções → Importar do csTimer**.
 
-- Cada sessão de 2x2, 3x3 ou 4x4 vira uma sessão nova (o nome ganha "(csTimer)"); nada do que já existe é apagado.
+- Cada sessão de uma modalidade que o kubo tem vira uma sessão nova (o nome ganha "(csTimer)"); nada do que já existe é apagado.
 - Sessões de outros cubos e de treinos (Square-1, "2-gen" etc.) ficam de fora, e o kubo mostra quais foram.
-- Sessões de BLD (3x3 e 4x4 às cegas) entram com a inspeção desligada.
+- Sessões de BLD (3BLD, 4BLD e 5BLD) entram com a inspeção desligada. Modalidades que o kubo não tem (FMC, por exemplo) ficam de fora e aparecem na prévia.
 - Importar o mesmo arquivo de novo não duplica nada: sessões já importadas são reconhecidas e puladas.
 - O csTimer não guarda quanto durou a inspeção, então esse dado fica vazio nos tempos importados.
 
@@ -182,7 +194,7 @@ você entrar.
   - cada pessoa só lê, cria e altera as próprias sessões e tempos;
   - ninguém apaga de verdade pelo app (apagar marca `deleted`), e ninguém troca o dono de uma linha;
   - visitante sem login não acessa nada (só a função `kubo_ping`, que não lê nem grava dados);
-  - o banco recusa valores inválidos (penalidade, tempo negativo, embaralhamento gigante) e limita cada conta a 200 sessões e 100.000 tempos.
+  - o banco recusa valores inválidos (penalidade, tempo negativo, embaralhamento gigante, código de modalidade fora do formato) e limita cada conta a 200 sessões e 100.000 tempos.
 - [`supabase/tests/seguranca.sql`](supabase/tests/seguranca.sql) é um **teste de invasão**: duas contas de mentira, Ana e Beto, tentam ler, criar, alterar e apagar os dados uma da outra, e um visitante tenta acessar sem login. Ele roda no CI contra um Supabase local, e o site só é publicado se passar.
 - O login aceita só Google e só volta para `localhost:5173` e para o site publicado.
 

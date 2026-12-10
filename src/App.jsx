@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from 'react'
 
 import { AccountButton } from '@/components/account-button'
 import { AverageDialog } from '@/components/average-dialog'
+import { EventSelect } from '@/components/event-select'
 import { LastSolveActions } from '@/components/last-solve-actions'
 import { ScrambleBar } from '@/components/scramble-bar'
 import { SessionDialog } from '@/components/session-dialog'
@@ -23,7 +24,7 @@ import { useSync } from '@/hooks/use-sync'
 import { useTheme } from '@/hooks/use-theme'
 import { useTimer } from '@/hooks/use-timer'
 import { playInspectionAlert } from '@/lib/alerts'
-import { EVENTS, eventName, PENALTY } from '@/lib/constants'
+import { eventName, isBlindEvent, PENALTY } from '@/lib/constants'
 import { inspectionPenalty } from '@/lib/inspection'
 import { averageDetail, computeSessionStats } from '@/lib/stats'
 import { nextSessionName } from '@/lib/storage'
@@ -88,6 +89,14 @@ export default function App() {
   const selectedSolve = selectedIndex >= 0 ? session.solves[selectedIndex] : null
 
   const selectSolve = useCallback((id) => setSelectedSolveId(id), [])
+  const changeEvent = useCallback(
+    (event) => {
+      const update = { event }
+      if (isBlindEvent(event) !== isBlindEvent(session.event)) update.inspection = !isBlindEvent(event)
+      actions.updateSessionInfo(session.id, update)
+    },
+    [actions, session.id, session.event],
+  )
   const openStat = useCallback(
     ({ key, index, kind }) => {
       if (key === 'single') setSelectedSolveId(session.solves[index]?.id ?? null)
@@ -149,22 +158,12 @@ export default function App() {
         </div>
 
         <div className="flex w-full items-center gap-3 sm:w-auto sm:flex-1 sm:gap-4">
-          <Select
+          <EventSelect
             value={session.event}
-            onValueChange={(event) => actions.updateSessionInfo(session.id, { event })}
+            onChange={changeEvent}
             disabled={!idle}
-          >
-            <SelectTrigger className="w-24" aria-label="Cubo">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {EVENTS.map((item) => (
-                <SelectItem key={item.id} value={item.id}>
-                  {item.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            className="w-32"
+          />
 
           <div className="flex items-center gap-2" title="Desligue para treinar às cegas (BLD)">
             <Switch
@@ -195,7 +194,6 @@ export default function App() {
           <div className={hideWhileSolving}>
             <ScrambleBar
               scramble={scrambles.scramble}
-              eventId={session.event}
               loading={scrambles.loading}
               error={scrambles.error}
               hasPrevious={scrambles.hasPrevious}

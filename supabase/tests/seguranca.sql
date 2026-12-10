@@ -109,6 +109,39 @@ select pg_temp.expect_count(
   $q$select 1 from public.solves where updated_at > now() - interval '1 minute'$q$,
   1, 'updated_at vem do relógio do servidor');
 
+-- Modalidade: aceita qualquer código no formato (minúsculas, números, hífen, até 32).
+select pg_temp.expect_rows(
+  $q$update public.sessions set event = 'minx' where id = '11111111-1111-4111-a111-111111111111'$q$,
+  1, 'modalidade nova (Megaminx) é aceita');
+
+select pg_temp.expect_rows(
+  $q$update public.sessions set event = 'treino-pll' where id = '11111111-1111-4111-a111-111111111111'$q$,
+  1, 'treino com hífen é aceito');
+
+select pg_temp.expect_error(
+  $q$update public.sessions set event = '333; drop table x' where id = '11111111-1111-4111-a111-111111111111'$q$,
+  '23514', 'modalidade com caracteres estranhos é recusada');
+
+select pg_temp.expect_error(
+  $q$update public.sessions set event = 'Minx' where id = '11111111-1111-4111-a111-111111111111'$q$,
+  '23514', 'modalidade com maiúscula é recusada');
+
+select pg_temp.expect_error(
+  $q$update public.sessions set event = repeat('a', 33) where id = '11111111-1111-4111-a111-111111111111'$q$,
+  '23514', 'modalidade com mais de 32 caracteres é recusada');
+
+select pg_temp.expect_error(
+  $q$update public.sessions set event = '' where id = '11111111-1111-4111-a111-111111111111'$q$,
+  '23514', 'modalidade vazia é recusada');
+
+select pg_temp.expect_error(
+  $q$update public.sessions set event = '333' || chr(10) where id = '11111111-1111-4111-a111-111111111111'$q$,
+  '23514', 'modalidade com quebra de linha no fim é recusada');
+
+select pg_temp.expect_error(
+  $q$update public.solves set event = '-333' where id = '22222222-2222-4222-a222-222222222222'$q$,
+  '23514', 'tempo com modalidade começando por hífen é recusado');
+
 select pg_temp.expect_error(
   $q$insert into public.sessions (id, name, event)
      select gen_random_uuid(), 'S' || g, '333' from generate_series(1, 200) g$q$,

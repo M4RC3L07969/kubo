@@ -1,4 +1,4 @@
-import { PENALTY } from './constants'
+import { isBlindEvent, PENALTY } from './constants'
 import { createId } from './storage'
 
 /**
@@ -11,25 +11,44 @@ import { createId } from './storage'
  * - `properties.sessionData`: nome e opções de cada sessão (texto JSON ou objeto).
  *   O tipo de embaralhamento fica em `opt.scrType`; sem ele, a sessão é de 3x3.
  *
- * Só entram sessões de 2x2, 3x3 e 4x4. As demais são listadas em `skipped`.
+ * Só entram as modalidades que o kubo tem. As demais são listadas em `skipped`.
  */
 
+/** Tipo de embaralhamento do csTimer (`opt.scrType`) → modalidade do kubo. */
 const SCRAMBLE_TYPES = {
-  '222so': { event: '222' },
-  '222o': { event: '222' },
-  2223: { event: '222' },
-  2226: { event: '222' },
-  333: { event: '333' },
-  '333o': { event: '333' },
-  '333oh': { event: '333' },
-  '333ft': { event: '333' },
-  '333ni': { event: '333', blind: true },
-  '444wca': { event: '444' },
-  '444m': { event: '444' },
-  444: { event: '444' },
-  '444o': { event: '444' },
-  '444yj': { event: '444' },
-  '444bld': { event: '444', blind: true },
+  '222so': '222',
+  '222o': '222',
+  2223: '222',
+  2226: '222',
+  333: '333',
+  '333o': '333',
+  '333ft': '333',
+  '333oh': '333oh',
+  '333ni': '333bf',
+  '444wca': '444',
+  '444m': '444',
+  444: '444',
+  '444o': '444',
+  '444yj': '444',
+  '444bld': '444bf',
+  '555wca': '555',
+  555: '555',
+  '555bld': '555bf',
+  '666wca': '666',
+  666: '666',
+  '777wca': '777',
+  777: '777',
+  pyrso: 'pyram',
+  pyro: 'pyram',
+  pyrm: 'pyram',
+  skbso: 'skewb',
+  skbo: 'skewb',
+  mgmp: 'minx',
+  mgmo: 'minx',
+  sqrs: 'sq1',
+  sq1h: 'sq1',
+  clkwca: 'clock',
+  clko: 'clock',
 }
 
 const PENALTY_CODES = {
@@ -118,21 +137,21 @@ export function parseCsTimerExport(text) {
     const meta = sessionData[number] ?? {}
     const name = String(meta.name ?? number).trim() || number
     const scrType = String(meta.opt?.scrType ?? '333')
-    const type = SCRAMBLE_TYPES[scrType]
+    const event = SCRAMBLE_TYPES[scrType]
 
-    if (!type) {
+    if (!event) {
       skipped.push({ name, scrType, count: rawSolves.length })
       continue
     }
 
-    const solves = rawSolves.map((raw) => convertSolve(raw, type.event)).filter(Boolean)
+    const solves = rawSolves.map((raw) => convertSolve(raw, event)).filter(Boolean)
     if (solves.length === 0) continue
 
     sessions.push({
       id: createId(),
       name: `${name} (csTimer)`,
-      event: type.event,
-      inspection: !type.blind,
+      event,
+      inspection: !isBlindEvent(event),
       solves,
       source: { app: 'cstimer', fingerprint: sessionFingerprint(solves) },
     })

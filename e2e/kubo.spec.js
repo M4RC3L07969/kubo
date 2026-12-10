@@ -155,6 +155,28 @@ test('anterior / próximo embaralhamento', async ({ page }) => {
   await expect(page.getByTestId('scramble')).toHaveText(second)
 })
 
+test('trocar de modalidade gera o embaralhamento dela e BLD desliga a inspeção', async ({ page }) => {
+  await openKubo(page)
+  const inspection = page.getByRole('switch', { name: 'Inspeção' })
+  await expect(inspection).toBeChecked()
+
+  await page.getByRole('combobox', { name: 'Modalidade' }).click()
+  await expect(page.getByRole('group', { name: 'Às cegas' })).toBeVisible()
+  await page.getByRole('option', { name: 'Megaminx' }).click()
+  await expect(page.getByTestId('scramble')).toContainText('++')
+  await expect(page.getByRole('combobox', { name: 'Sessão' })).toContainText('Megaminx')
+
+  await page.getByRole('combobox', { name: 'Modalidade' }).click()
+  await page.getByRole('option', { name: '3BLD' }).click()
+  await expect(inspection).not.toBeChecked()
+  await expect(page.getByTestId('scramble')).toContainText('w')
+
+  await page.getByRole('combobox', { name: 'Modalidade' }).click()
+  await page.getByRole('option', { name: 'Square-1' }).click()
+  await expect(inspection).toBeChecked()
+  await expect(page.getByTestId('scramble')).toContainText('/')
+})
+
 test('recordes aparecem em vermelho na lista', async ({ page }) => {
   await openKubo(page, { inspection: false })
   for (const ms of [10_000, 9000, 11_000]) await solve(page, ms)

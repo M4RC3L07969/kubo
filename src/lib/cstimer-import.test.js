@@ -38,36 +38,54 @@ describe('parseCsTimerExport', () => {
     expect(session.solves[0].inspectionMs).toBeNull()
   })
 
-  it('reconhece 2x2, 4x4 e BLD pelo tipo de embaralhamento', () => {
+  it('reconhece cada modalidade pelo tipo de embaralhamento', () => {
+    const types = {
+      '222so': '222',
+      '444wca': '444',
+      '555wca': '555',
+      '666wca': '666',
+      '777wca': '777',
+      pyrso: 'pyram',
+      skbso: 'skewb',
+      mgmp: 'minx',
+      sqrs: 'sq1',
+      clkwca: 'clock',
+      '333oh': '333oh',
+      '333ni': '333bf',
+      '444bld': '444bf',
+      '555bld': '555bf',
+    }
+    const entries = Object.entries(types)
     const { sessions } = parseCsTimerExport(
       exportFile({
-        sessions: {
-          session1: [solve(0, 3000)],
-          session2: [solve(0, 60000)],
-          session3: [solve(0, 90000)],
-        },
-        sessionData: {
-          1: { name: '2x2', opt: { scrType: '222so' } },
-          2: { name: '4x4', opt: { scrType: '444wca' } },
-          3: { name: 'BLD', opt: { scrType: '333ni' } },
-        },
+        sessions: Object.fromEntries(entries.map((_, i) => [`session${i + 1}`, [solve(0, 3000)]])),
+        sessionData: Object.fromEntries(entries.map(([scrType], i) => [i + 1, { name: scrType, opt: { scrType } }])),
+      }),
+    )
+    expect(sessions.map((s) => s.event)).toEqual(Object.values(types))
+  })
+
+  it('sessões às cegas entram sem inspeção', () => {
+    const { sessions } = parseCsTimerExport(
+      exportFile({
+        sessions: { session1: [solve(0, 3000)], session2: [solve(0, 60000)] },
+        sessionData: { 1: { name: '3x3', opt: { scrType: '333' } }, 2: { name: 'BLD', opt: { scrType: '333ni' } } },
       }),
     )
     expect(sessions.map((s) => [s.name, s.event, s.inspection])).toEqual([
-      ['2x2 (csTimer)', '222', true],
-      ['4x4 (csTimer)', '444', true],
-      ['BLD (csTimer)', '333', false],
+      ['3x3 (csTimer)', '333', true],
+      ['BLD (csTimer)', '333bf', false],
     ])
   })
 
-  it('pula outros cubos e sessões vazias, e avisa quais pulou', () => {
+  it('pula modalidades que o kubo não tem e sessões vazias, e avisa quais pulou', () => {
     const { sessions, skipped } = parseCsTimerExport(
       exportFile({
         sessions: { session1: [solve(0, 5000)], session2: [solve(0, 80000)], session3: [] },
-        sessionData: { 1: { name: 'Pyra', opt: { scrType: 'pyrso' } } },
+        sessionData: { 1: { name: 'FMC', opt: { scrType: '333fm' } } },
       }),
     )
-    expect(skipped).toEqual([{ name: 'Pyra', scrType: 'pyrso', count: 1 }])
+    expect(skipped).toEqual([{ name: 'FMC', scrType: '333fm', count: 1 }])
     expect(sessions.map((s) => s.name)).toEqual(['2 (csTimer)'])
   })
 

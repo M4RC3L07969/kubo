@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { EventSelect } from '@/components/event-select'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -11,9 +12,8 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
-import { EVENTS } from '@/lib/constants'
+import { isBlindEvent } from '@/lib/constants'
 import { isSessionNameTaken } from '@/lib/storage'
 
 function SessionForm({ mode, session, sessions, suggestedName, canDelete, onSave, onDelete, onCancel }) {
@@ -51,19 +51,16 @@ function SessionForm({ mode, session, sessions, suggestedName, canDelete, onSave
       </div>
 
       <div className="grid gap-2">
-        <Label>Cubo</Label>
-        <Select value={event} onValueChange={setEvent}>
-          <SelectTrigger className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {EVENTS.map((item) => (
-              <SelectItem key={item.id} value={item.id}>
-                {item.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <Label htmlFor="session-event">Modalidade</Label>
+        <EventSelect
+          id="session-event"
+          value={event}
+          onChange={(next) => {
+            if (isBlindEvent(next) !== isBlindEvent(event)) setInspection(!isBlindEvent(next))
+            setEvent(next)
+          }}
+          className="w-full"
+        />
       </div>
 
       <div className="flex items-center justify-between gap-4">

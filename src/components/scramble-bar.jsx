@@ -4,10 +4,18 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
+/** Letra menor para embaralhamentos longos (4x4 em diante, Megaminx…). */
+function sizeClass(scramble) {
+  if (scramble.length <= 70) return 'text-lg sm:text-2xl'
+  if (scramble.length <= 160) return 'text-base sm:text-lg'
+  return 'text-sm sm:text-base'
+}
+
 /**
- * Embaralhamento atual com os botões de anterior/próximo.
+ * Embaralhamento atual com os botões de anterior/próximo. As quebras de linha
+ * do embaralhamento (Megaminx) são mantidas.
  */
-export function ScrambleBar({ scramble, eventId, loading, error, hasPrevious, disabled, onPrevious, onNext, onRetry }) {
+export function ScrambleBar({ scramble, loading, error, hasPrevious, disabled, onPrevious, onNext, onRetry }) {
   const [copied, setCopied] = useState(false)
 
   async function copy() {
@@ -46,8 +54,8 @@ export function ScrambleBar({ scramble, eventId, loading, error, hasPrevious, di
           <p
             data-testid="scramble"
             className={cn(
-              'font-mono leading-relaxed tracking-wide break-words',
-              eventId === '444' ? 'text-base sm:text-lg' : 'text-lg sm:text-2xl',
+              'font-mono leading-relaxed tracking-wide break-words whitespace-pre-line',
+              sizeClass(scramble),
               loading && 'opacity-60',
             )}
           >
