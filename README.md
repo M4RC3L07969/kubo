@@ -243,7 +243,7 @@ supabase/
   migrations/             estrutura do banco e regras de segurança (SQL)
   tests/seguranca.sql     teste de invasão (Ana × Beto × visitante)
 e2e/                      testes E2E (Playwright) e arquivos de exemplo
-.github/                  workflows (testes/publicação, banco acordado) e Dependabot
+.github/                  workflows (testes/publicação, banco acordado)
 ```
 
 As regras ficam em `src/lib/`, separadas da tela, e têm testes (`*.test.js`).
