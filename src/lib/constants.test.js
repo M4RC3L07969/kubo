@@ -10,7 +10,7 @@ describe('modalidades', () => {
   })
 
   it('toda modalidade está em um grupo do menu', () => {
-    const groups = new Set(EVENT_GROUPS.map((group) => group.id))
+    const groups = new Set(EVENT_GROUPS)
     for (const event of EVENTS) expect(groups.has(event.group), event.id).toBe(true)
   })
 

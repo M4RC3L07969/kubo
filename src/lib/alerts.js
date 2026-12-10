@@ -1,12 +1,9 @@
-/**
- * Avisos da inspeção (8 s e 12 s): voz em português pelo próprio navegador
- * ou bipes curtos. Se o navegador não suportar, simplesmente não toca.
- */
+import { i18n } from '@/i18n'
 
-const SPOKEN = {
-  '8s': 'oito segundos',
-  '12s': 'doze segundos',
-}
+/**
+ * Avisos da inspeção (8 s e 12 s): voz no idioma do kubo pelo próprio
+ * navegador ou bipes curtos. Se o navegador não suportar, simplesmente não toca.
+ */
 
 let audioContext = null
 
@@ -21,7 +18,7 @@ function speak(text) {
   const synth = globalThis.speechSynthesis
   if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return
   const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = 'pt-BR'
+  utterance.lang = i18n.language
   utterance.rate = 1.2
   synth.cancel()
   synth.speak(utterance)
@@ -52,6 +49,6 @@ function beep(count) {
  * @param {'voice'|'beep'|'none'} mode
  */
 export function playInspectionAlert(warning, mode) {
-  if (mode === 'voice') speak(SPOKEN[warning])
+  if (mode === 'voice') speak(i18n.t(`alerts.${warning}`))
   else if (mode === 'beep') beep(warning === '8s' ? 1 : 2)
 }

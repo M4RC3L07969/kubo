@@ -1,6 +1,6 @@
-import { formatMs, formatSolve } from './time'
+import { formatDate, i18n } from '@/i18n'
 
-const DATE_FORMAT = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' })
+import { formatMs, formatSolve } from './time'
 
 /**
  * Texto de uma média pronto para colar em qualquer lugar, no estilo do
@@ -20,10 +20,10 @@ export function formatAverageText(detail, { eventLabel, date = new Date() }) {
   })
 
   return [
-    `Gerado pelo kubo em ${DATE_FORMAT.format(date)}`,
-    `${detail.label} de ${eventLabel}: ${formatMs(detail.value)}${sigma}`,
+    i18n.t('average.shareHeader', { date: formatDate(date) }),
+    `${i18n.t('average.shareTitle', { label: detail.label, event: eventLabel, value: formatMs(detail.value) })}${sigma}`,
     '',
-    'Tempos:',
+    i18n.t('average.shareTimes'),
     ...lines,
   ].join('\n')
 }

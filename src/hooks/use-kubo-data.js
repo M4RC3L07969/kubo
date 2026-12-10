@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
+import { i18n } from '@/i18n'
+
 import {
   createId,
   createSession,
@@ -120,7 +122,7 @@ export function useKuboData() {
       deleteSession(sessionId) {
         setData((current) => {
           const remaining = current.sessions.filter((item) => item.id !== sessionId)
-          const sessions = remaining.length > 0 ? remaining : [createSession('Sessão 1', '333', true, { auto: true })]
+          const sessions = remaining.length > 0 ? remaining : [createSession(i18n.t('session.defaultName', { n: 1 }), '333', true, { auto: true })]
           const currentSessionId = sessions.some((item) => item.id === current.currentSessionId)
             ? current.currentSessionId
             : sessions[0].id

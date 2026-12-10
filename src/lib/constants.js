@@ -1,3 +1,5 @@
+import { i18n } from '@/i18n'
+
 /**
  * Modalidades. `id` é o código do evento na WCA, usado pelo cubing.js para
  * gerar o embaralhamento no mesmo padrão exigido em competição; `puzzle` é o
@@ -34,13 +36,12 @@ export const EVENTS = [
 ]
 
 /** Grupos do menu de modalidades, na ordem em que aparecem. */
-export const EVENT_GROUPS = [
-  { id: 'cubes', label: 'Cubos' },
-  { id: 'other', label: 'Outros' },
-  { id: 'oh', label: 'Uma mão' },
-  { id: 'blind', label: 'Às cegas' },
-  { id: 'training', label: 'Treinos de 3x3 (não oficiais)' },
-]
+export const EVENT_GROUPS = ['cubes', 'other', 'oh', 'blind', 'training']
+
+/** Nome do grupo do menu no idioma atual. */
+export function eventGroupName(groupId) {
+  return i18n.t(`events.groups.${groupId}`)
+}
 
 /**
  * Formato aceito para o código de uma modalidade (o banco usa a mesma regra):
@@ -73,8 +74,11 @@ export function findEvent(eventId) {
   return EVENTS.find((event) => event.id === eventId) ?? null
 }
 
+/** Nome da modalidade no idioma atual (só alguns treinos mudam de nome). */
 export function eventName(eventId) {
-  return findEvent(eventId)?.name ?? eventId
+  const event = findEvent(eventId)
+  if (!event) return eventId
+  return i18n.t(`events.names.${eventId}`, { defaultValue: event.name })
 }
 
 export function isBlindEvent(eventId) {

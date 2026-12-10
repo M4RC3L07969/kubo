@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { findEvent } from '@/lib/constants'
 import { cn } from '@/lib/utils'
@@ -17,6 +18,7 @@ function loadTwisty() {
  * desenho fica invisível.
  */
 export function ScrambleImage({ eventId, scramble, className }) {
+  const { t } = useTranslation()
   const containerRef = useRef(null)
   const playerRef = useRef(null)
   const [failed, setFailed] = useState(null)
@@ -80,7 +82,7 @@ export function ScrambleImage({ eventId, scramble, className }) {
       className={cn('pointer-events-none', (!scramble || failed === puzzle) && 'invisible', className)}
       data-testid="scramble-image"
       role="img"
-      aria-label="Desenho do embaralhamento"
+      aria-label={t('scramble.drawing')}
     />
   )
 }

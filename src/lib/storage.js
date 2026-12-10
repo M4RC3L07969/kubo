@@ -1,4 +1,7 @@
+import { i18n } from '@/i18n'
+
 import { DEFAULT_EVENT, EVENTS, PENALTY } from './constants'
+import { STORAGE_KEY } from './storage-key'
 
 /**
  * Persistência dos dados em JSON.
@@ -9,10 +12,11 @@ import { DEFAULT_EVENT, EVENTS, PENALTY } from './constants'
  * que estiver inválido em vez de quebrar o app.
  */
 
-export const STORAGE_KEY = 'kubo:data:v1'
+export { STORAGE_KEY }
 export const DATA_VERSION = 1
 
 export const DEFAULT_SETTINGS = {
+  language: 'auto',
   inspectionDirection: 'up',
   inspectionAlert: 'voice',
   runningDisplay: 'tenths',
@@ -22,6 +26,7 @@ export const DEFAULT_SETTINGS = {
 }
 
 const SETTING_OPTIONS = {
+  language: ['auto', 'pt-BR', 'en-US'],
   inspectionDirection: ['up', 'down'],
   inspectionAlert: ['voice', 'beep', 'none'],
   runningDisplay: ['hundredths', 'tenths', 'hidden'],
@@ -74,7 +79,7 @@ export function isSessionNameTaken(name, sessions, exceptId = null) {
 
 /** `base` se estiver livre; senão `base (2)`, `base (3)`… */
 export function uniqueSessionName(base, sessions) {
-  const trimmed = base.trim().slice(0, 55) || 'Sessão'
+  const trimmed = base.trim().slice(0, 55) || i18n.t('session.fallbackName')
   if (!isSessionNameTaken(trimmed, sessions)) return trimmed
   for (let n = 2; ; n++) {
     const candidate = `${trimmed} (${n})`
@@ -82,16 +87,16 @@ export function uniqueSessionName(base, sessions) {
   }
 }
 
-/** Próximo nome livre do tipo "Sessão N". */
+/** Próximo nome livre do tipo "Sessão N" (ou "Session N", em inglês). */
 export function nextSessionName(sessions) {
   for (let n = sessions.length + 1; ; n++) {
-    const candidate = `Sessão ${n}`
+    const candidate = i18n.t('session.defaultName', { n })
     if (!isSessionNameTaken(candidate, sessions)) return candidate
   }
 }
 
 export function createDefaultData() {
-  const session = createSession('Sessão 1', DEFAULT_EVENT, true, { auto: true })
+  const session = createSession(i18n.t('session.defaultName', { n: 1 }), DEFAULT_EVENT, true, { auto: true })
   return {
     version: DATA_VERSION,
     settings: { ...DEFAULT_SETTINGS },
@@ -145,7 +150,7 @@ function normalizeSession(raw, index, keepSync) {
   const solves = Array.isArray(raw.solves) ? raw.solves.map((solve) => normalizeSolve(solve, keepSync)).filter(Boolean) : []
   return {
     id: isUuid(raw.id) ? raw.id : createId(),
-    name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim().slice(0, 60) : `Sessão ${index + 1}`,
+    name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim().slice(0, 60) : i18n.t('session.defaultName', { n: index + 1 }),
     event,
     inspection: typeof raw.inspection === 'boolean' ? raw.inspection : true,
     solves: solves.map((solve) => ({ ...solve, event: solve.event ?? event })),
@@ -191,10 +196,12 @@ function normalizeSync(raw) {
  */
 export function normalizeData(raw, { keepSync = false } = {}) {
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw.sessions)) {
-    throw new Error('O arquivo não é um backup do kubo (falta a lista de sessões).')
+    throw new Error(i18n.t('errors.notBackup'))
   }
   const sessions = raw.sessions.map((session, index) => normalizeSession(session, index, keepSync)).filter(Boolean)
-  if (sessions.length === 0) sessions.push(createSession('Sessão 1', DEFAULT_EVENT, true, { auto: true }))
+  if (sessions.length === 0) {
+    sessions.push(createSession(i18n.t('session.defaultName', { n: 1 }), DEFAULT_EVENT, true, { auto: true }))
+  }
 
   const seenSessionIds = new Set()
   const seenSolveIds = new Set()
@@ -307,7 +314,7 @@ export function parseBackup(text) {
   try {
     raw = JSON.parse(text)
   } catch {
-    throw new Error('O arquivo não é um JSON válido.')
+    throw new Error(i18n.t('errors.invalidJson'))
   }
   return withFreshIds(normalizeData(raw))
 }

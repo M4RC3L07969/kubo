@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { DistributionChart } from '@/components/distribution-chart'
 import { ProgressChart } from '@/components/progress-chart'
@@ -8,16 +9,11 @@ import { eventName } from '@/lib/constants'
 import { distribution } from '@/lib/stats'
 import { cn } from '@/lib/utils'
 
-const TABS = [
-  { id: 'progress', label: 'Evolução' },
-  { id: 'distribution', label: 'Distribuição' },
-]
-
-function rangeOptions(count) {
+function rangeOptions(count, t) {
   const options = []
-  if (count > 100) options.push({ id: 100, label: 'Últimos 100' })
-  if (count > 1000) options.push({ id: 1000, label: 'Últimos 1000' })
-  options.push({ id: 'all', label: 'Todos' })
+  if (count > 100) options.push({ id: 100, label: t('chart.last100') })
+  if (count > 1000) options.push({ id: 1000, label: t('chart.last1000') })
+  options.push({ id: 'all', label: t('chart.all') })
   return options
 }
 
@@ -48,10 +44,15 @@ function Segmented({ items, value, onChange, label }) {
  * escolhido (últimos 100, últimos 1000 ou todos) vale para os dois.
  */
 export function ChartDialog({ open, onOpenChange, session, stats }) {
+  const { t } = useTranslation()
   const [tab, setTab] = useState('progress')
   const [range, setRange] = useState(100)
   const count = session.solves.length
-  const options = rangeOptions(count)
+  const options = rangeOptions(count, t)
+  const tabs = [
+    { id: 'progress', label: t('chart.progress') },
+    { id: 'distribution', label: t('chart.distribution') },
+  ]
   const active = options.some((option) => option.id === range) ? range : 'all'
   const start = active === 'all' ? 0 : Math.max(0, count - active)
 
@@ -64,19 +65,24 @@ export function ChartDialog({ open, onOpenChange, session, stats }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92vh] grid-cols-[minmax(0,1fr)] overflow-y-auto sm:max-w-4xl" data-testid="chart-dialog">
         <DialogHeader>
-          <DialogTitle>Tempos da sessão</DialogTitle>
+          <DialogTitle>{t('chart.title')}</DialogTitle>
           <DialogDescription>
-            {session.name} · {eventName(session.event)} · resoluções {count === 0 ? 0 : start + 1}–{count}
+            {t('chart.description', {
+              session: session.name,
+              event: eventName(session.event),
+              from: count === 0 ? 0 : start + 1,
+              to: count,
+            })}
           </DialogDescription>
         </DialogHeader>
 
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Segmented items={TABS} value={tab} onChange={setTab} label="Gráfico" />
-          {options.length > 1 && <Segmented items={options} value={active} onChange={setRange} label="Trecho" />}
+          <Segmented items={tabs} value={tab} onChange={setTab} label={t('chart.tabs')} />
+          {options.length > 1 && <Segmented items={options} value={active} onChange={setRange} label={t('chart.range')} />}
         </div>
 
         {count === 0 ? (
-          <p className="py-16 text-center text-sm text-muted-foreground">Nenhum tempo ainda.</p>
+          <p className="py-16 text-center text-sm text-muted-foreground">{t('chart.empty')}</p>
         ) : tab === 'progress' ? (
           <ProgressChart solves={session.solves} rows={stats.rows} start={start} />
         ) : (
@@ -85,7 +91,7 @@ export function ChartDialog({ open, onOpenChange, session, stats }) {
 
         <div className="flex justify-end">
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            Fechar
+            {t('chart.close')}
           </Button>
         </div>
       </DialogContent>

@@ -1,5 +1,6 @@
 import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { PenaltyButtons } from '@/components/penalty-buttons'
 import { Button } from '@/components/ui/button'
@@ -8,6 +9,7 @@ import { Button } from '@/components/ui/button'
  * Atalhos para o último tempo: OK / +2 / DNF e apagar (pede confirmação).
  */
 export function LastSolveActions({ solve, onPenalty, onDelete }) {
+  const { t } = useTranslation()
   const [confirmingId, setConfirmingId] = useState(null)
   const confirming = confirmingId === solve.id
 
@@ -25,7 +27,7 @@ export function LastSolveActions({ solve, onPenalty, onDelete }) {
               onDelete(solve.id)
             }}
           >
-            Apagar?
+            {t('lastSolve.confirm')}
           </Button>
           <Button
             variant="ghost"
@@ -35,7 +37,7 @@ export function LastSolveActions({ solve, onPenalty, onDelete }) {
               setConfirmingId(null)
             }}
           >
-            Não
+            {t('lastSolve.no')}
           </Button>
         </>
       ) : (
@@ -46,8 +48,8 @@ export function LastSolveActions({ solve, onPenalty, onDelete }) {
             event.currentTarget.blur()
             setConfirmingId(solve.id)
           }}
-          aria-label="Apagar último tempo"
-          title="Apagar último tempo"
+          aria-label={t('lastSolve.delete')}
+          title={t('lastSolve.delete')}
         >
           <Trash2 />
         </Button>

@@ -1,12 +1,13 @@
 import { ChartLine } from 'lucide-react'
 import { memo } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { STAT_DEFS } from '@/lib/stats'
 import { formatMs } from '@/lib/time'
 
-const ROWS = [{ key: 'single', label: 'tempo' }, ...STAT_DEFS]
+const ROWS = [{ key: 'single' }, ...STAT_DEFS]
 
 function StatButton({ value, onClick, testId, label }) {
   if (value === null) return <span className="px-1.5">-</span>
@@ -30,6 +31,7 @@ function StatButton({ value, onClick, testId, label }) {
  * O botão "Gráfico" chama `onOpenChart`.
  */
 export const StatsPanel = memo(function StatsPanel({ stats, onOpen, onOpenChart }) {
+  const { t } = useTranslation()
   const rows = ROWS.filter((row) => !row.minSolves || stats.count >= row.minSolves)
   const lastIndex = stats.count - 1
 
@@ -40,22 +42,22 @@ export const StatsPanel = memo(function StatsPanel({ stats, onOpen, onOpenChart 
           <TableRow className="hover:bg-transparent">
             <TableHead className="h-8 px-0">
               <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={onOpenChart} data-testid="open-chart">
-                <ChartLine /> Gráfico
+                <ChartLine /> {t('stats.chart')}
               </Button>
             </TableHead>
-            <TableHead className="h-8 text-right">atual</TableHead>
-            <TableHead className="h-8 text-right">melhor</TableHead>
+            <TableHead className="h-8 text-right">{t('stats.current')}</TableHead>
+            <TableHead className="h-8 text-right">{t('stats.best')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {rows.map((row) => (
             <TableRow key={row.key} className="hover:bg-transparent">
-              <TableCell className="py-1 font-medium text-muted-foreground">{row.label}</TableCell>
+              <TableCell className="py-1 font-medium text-muted-foreground">{row.label ?? t('stats.single')}</TableCell>
               <TableCell className="py-1 text-right">
                 <StatButton
                   value={stats.current[row.key]}
                   testId={`stat-current-${row.key}`}
-                  label={`Ver ${row.label} atual`}
+                  label={t('stats.viewCurrent', { label: row.label ?? t('stats.single') })}
                   onClick={() => onOpen({ key: row.key, index: lastIndex, kind: 'current' })}
                 />
               </TableCell>
@@ -63,7 +65,7 @@ export const StatsPanel = memo(function StatsPanel({ stats, onOpen, onOpenChart 
                 <StatButton
                   value={stats.best[row.key]}
                   testId={`stat-best-${row.key}`}
-                  label={`Ver melhor ${row.label}`}
+                  label={t('stats.viewBest', { label: row.label ?? t('stats.single') })}
                   onClick={() => onOpen({ key: row.key, index: stats.bestIndex[row.key], kind: 'best' })}
                 />
               </TableCell>
@@ -72,13 +74,9 @@ export const StatsPanel = memo(function StatsPanel({ stats, onOpen, onOpenChart 
         </TableBody>
       </Table>
       <p className="mt-2 flex flex-wrap justify-between gap-x-3 px-2 text-xs text-muted-foreground tabular-nums">
-        <span>
-          resolvidos: {stats.validCount}/{stats.count}
-        </span>
-        <span>média: {formatMs(stats.sessionMean)}</span>
-        <span title="Desvio padrão: o quanto seus tempos variam. Quanto menor, mais constante.">
-          σ: {formatMs(stats.sigma)}
-        </span>
+        <span>{t('stats.solved', { valid: stats.validCount, total: stats.count })}</span>
+        <span>{t('stats.mean', { value: formatMs(stats.sessionMean) })}</span>
+        <span title={t('stats.sigmaHint')}>{t('stats.sigma', { value: formatMs(stats.sigma) })}</span>
       </p>
     </div>
   )

@@ -1,5 +1,7 @@
 # kubo
 
+**Português** · [English](README.en.md)
+
 [![CI](https://github.com/M4RC3L07969/kubo/actions/workflows/ci.yml/badge.svg)](https://github.com/M4RC3L07969/kubo/actions/workflows/ci.yml)
 
 **Use online: https://m4rc3l07969.github.io/kubo/**
@@ -30,6 +32,7 @@ O FTO passa a ser oficial na WCA em 2 de janeiro de 2027, e o Clock deixa de ser
 - **Login com Google (opcional):** sincroniza seus tempos entre PC e celular. Sem login, tudo continua funcionando só no navegador.
 - **Importar do csTimer:** traz suas sessões de todas as modalidades acima com tempos, penalidades, embaralhamentos e datas.
 - **Aparência:** tema claro, escuro ou igual ao sistema. Funciona no celular: tocar no cronômetro faz o papel da barra de espaço.
+- **Português e inglês:** abre em português se o navegador estiver em qualquer variação de português, e em inglês nos outros casos. Dá para escolher em **Opções → Idioma**.
 
 ## Como rodar
 
@@ -169,7 +172,7 @@ Formato do arquivo (resumido):
 ```json
 {
   "version": 1,
-  "settings": { "inspectionDirection": "up", "inspectionAlert": "voice", "runningDisplay": "tenths", "theme": "system" },
+  "settings": { "language": "auto", "inspectionDirection": "up", "inspectionAlert": "voice", "runningDisplay": "tenths", "theme": "system" },
   "currentSessionId": "…",
   "sessions": [
     {
@@ -192,8 +195,8 @@ Formato do arquivo (resumido):
 No csTimer: **Exportar → Exportar para arquivo**. No kubo: **Opções → Importar do csTimer**.
 
 - Cada sessão de uma modalidade que o kubo tem vira uma sessão nova (o nome ganha "(csTimer)"); nada do que já existe é apagado.
-- Sessões de outros cubos e de treinos (Square-1, "2-gen" etc.) ficam de fora, e o kubo mostra quais foram.
-- Sessões de BLD (3BLD, 4BLD e 5BLD) entram com a inspeção desligada. Modalidades que o kubo não tem (FMC, por exemplo) ficam de fora e aparecem na prévia.
+- Sessões de BLD (3BLD, 4BLD e 5BLD) e de treinos (PLL, OLL etc.) entram com a inspeção desligada.
+- Modalidades que o kubo não tem (FMC, "2-gen" etc.) ficam de fora, e a prévia mostra quais foram.
 - Importar o mesmo arquivo de novo não duplica nada: sessões já importadas são reconhecidas e puladas.
 - O csTimer não guarda quanto durou a inspeção, então esse dado fica vazio nos tempos importados.
 
@@ -250,7 +253,7 @@ A cada envio para o GitHub, o workflow [`ci.yml`](.github/workflows/ci.yml) roda
 2. testes das regras (Vitest), incluindo a sincronização;
 3. build;
 4. teste de invasão do banco (Supabase local);
-5. testes E2E (Playwright) na versão final. O relógio da página é controlado pelo teste, então dá para conferir exatamente: soltar a barra antes de 0,3 s não inicia, inspeção de 15,5 s vira +2, de 17,2 s vira DNF, avisos aos 8 s e 12 s, recordes em vermelho, importação do csTimer e backup.
+5. testes E2E (Playwright) na versão final. O relógio da página é controlado pelo teste, então dá para conferir exatamente: soltar a barra antes de 0,3 s não inicia, inspeção de 15,5 s vira +2, de 17,2 s vira DNF, avisos aos 8 s e 12 s, recordes em vermelho, importação do csTimer, backup e o idioma certo para cada navegador.
 
 Se tudo passar na branch `main`, o site é publicado sozinho no GitHub Pages.
 
@@ -261,7 +264,8 @@ src/
   App.jsx                 tela principal
   components/             partes da tela (mostrador, lista, janelas)
     ui/                   componentes do shadcn/ui
-  hooks/                  estado: cronômetro, embaralhamentos, dados, tema
+  hooks/                  estado: cronômetro, embaralhamentos, dados, tema, idioma
+  i18n/                   tradução (pt-BR e en-US, com i18next)
   lib/
     timer-machine.js      fases do cronômetro (segurar, inspeção, resolução)
     inspection.js         regras da inspeção
@@ -290,7 +294,8 @@ As regras ficam em `src/lib/`, separadas da tela, e têm testes (`*.test.js`).
 
 - [React](https://react.dev/) 19 com [Vite](https://vite.dev/), em JavaScript
 - [Tailwind CSS](https://tailwindcss.com/) 4 e [shadcn/ui](https://ui.shadcn.com/) (componentes em `src/components/ui`; para adicionar outros, use `npx shadcn@latest add <nome>`)
-- [cubing.js](https://js.cubing.net/cubing/) para os embaralhamentos
+- [cubing.js](https://js.cubing.net/cubing/) para os embaralhamentos e os desenhos
+- [i18next](https://www.i18next.com/) com [react-i18next](https://react.i18next.com/) para o português e o inglês
 - [Supabase](https://supabase.com/) (PostgreSQL + login com Google) para a sincronização
 - [Vitest](https://vitest.dev/) para os testes das regras e [Playwright](https://playwright.dev/) para os testes E2E
 

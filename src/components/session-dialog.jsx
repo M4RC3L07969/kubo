@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { EventSelect } from '@/components/event-select'
 import { Button } from '@/components/ui/button'
@@ -17,6 +18,7 @@ import { defaultInspection } from '@/lib/constants'
 import { isSessionNameTaken } from '@/lib/storage'
 
 function SessionForm({ mode, session, sessions, suggestedName, canDelete, onSave, onDelete, onCancel }) {
+  const { t } = useTranslation()
   const [name, setName] = useState(session?.name ?? suggestedName)
   const [event, setEvent] = useState(session?.event ?? '333')
   const [inspection, setInspection] = useState(session?.inspection ?? true)
@@ -33,7 +35,7 @@ function SessionForm({ mode, session, sessions, suggestedName, canDelete, onSave
       }}
     >
       <div className="grid gap-2">
-        <Label htmlFor="session-name">Nome</Label>
+        <Label htmlFor="session-name">{t('session.name')}</Label>
         <Input
           id="session-name"
           value={name}
@@ -45,13 +47,13 @@ function SessionForm({ mode, session, sessions, suggestedName, canDelete, onSave
         />
         {duplicate && (
           <p id="session-name-error" className="text-sm text-destructive">
-            Já existe uma sessão com esse nome.
+            {t('session.duplicate')}
           </p>
         )}
       </div>
 
       <div className="grid gap-2">
-        <Label htmlFor="session-event">Modalidade</Label>
+        <Label htmlFor="session-event">{t('session.event')}</Label>
         <EventSelect
           id="session-event"
           value={event}
@@ -65,8 +67,8 @@ function SessionForm({ mode, session, sessions, suggestedName, canDelete, onSave
 
       <div className="flex items-center justify-between gap-4">
         <Label htmlFor="session-inspection" className="flex-col items-start gap-1">
-          Inspeção de 15 s
-          <span className="text-xs font-normal text-muted-foreground">Desligue para treinar às cegas (BLD).</span>
+          {t('session.inspection')}
+          <span className="text-xs font-normal text-muted-foreground">{t('session.inspectionHint')}</span>
         </Label>
         <Switch id="session-inspection" checked={inspection} onCheckedChange={setInspection} />
       </div>
@@ -75,11 +77,11 @@ function SessionForm({ mode, session, sessions, suggestedName, canDelete, onSave
         {mode === 'edit' && canDelete ? (
           confirming ? (
             <Button type="button" variant="destructive" onClick={onDelete}>
-              Apagar sessão e {session.solves.length} tempo(s)
+              {t('session.deleteConfirm', { count: session.solves.length })}
             </Button>
           ) : (
             <Button type="button" variant="ghost" onClick={() => setConfirming(true)}>
-              Apagar sessão
+              {t('session.delete')}
             </Button>
           )
         ) : (
@@ -87,10 +89,10 @@ function SessionForm({ mode, session, sessions, suggestedName, canDelete, onSave
         )}
         <div className="flex gap-2">
           <Button type="button" variant="ghost" onClick={onCancel}>
-            Cancelar
+            {t('session.cancel')}
           </Button>
           <Button type="submit" disabled={!trimmed || duplicate}>
-            {mode === 'create' ? 'Criar' : 'Salvar'}
+            {mode === 'create' ? t('session.createButton') : t('session.save')}
           </Button>
         </div>
       </DialogFooter>
@@ -104,14 +106,15 @@ function SessionForm({ mode, session, sessions, suggestedName, canDelete, onSave
  * @param {{ mode: null|'create'|'edit' }} props `null` = fechada
  */
 export function SessionDialog({ mode, session, sessions, suggestedName, canDelete, onClose, onCreate, onUpdate, onDelete }) {
+  const { t } = useTranslation()
   return (
     <Dialog open={mode !== null} onOpenChange={(open) => !open && onClose()}>
       {mode !== null && (
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{mode === 'create' ? 'Nova sessão' : 'Editar sessão'}</DialogTitle>
+            <DialogTitle>{mode === 'create' ? t('session.create') : t('session.edit')}</DialogTitle>
             <DialogDescription>
-              Cada sessão guarda os próprios tempos, médias e recordes.
+              {t('session.description')}
             </DialogDescription>
           </DialogHeader>
           <SessionForm

@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, Copy, Check, Loader2, RotateCw } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -16,6 +17,7 @@ function sizeClass(scramble) {
  * do embaralhamento (Megaminx) são mantidas.
  */
 export function ScrambleBar({ scramble, loading, error, hasPrevious, disabled, onPrevious, onNext, onRetry }) {
+  const { t } = useTranslation()
   const [copied, setCopied] = useState(false)
 
   async function copy() {
@@ -30,14 +32,14 @@ export function ScrambleBar({ scramble, loading, error, hasPrevious, disabled, o
   }
 
   return (
-    <section className="flex items-center gap-1 border-b px-2 py-3 sm:gap-2 sm:px-4" aria-label="Embaralhamento">
+    <section className="flex items-center gap-1 border-b px-2 py-3 sm:gap-2 sm:px-4" aria-label={t('scramble.label')}>
       <Button
         variant="ghost"
         size="icon"
         onClick={onPrevious}
         disabled={disabled || !hasPrevious}
-        aria-label="Embaralhamento anterior"
-        title="Embaralhamento anterior"
+        aria-label={t('scramble.previous')}
+        title={t('scramble.previous')}
       >
         <ChevronLeft />
       </Button>
@@ -45,9 +47,9 @@ export function ScrambleBar({ scramble, loading, error, hasPrevious, disabled, o
       <div className="flex min-h-16 flex-1 items-center justify-center text-center">
         {error ? (
           <div className="flex items-center gap-3 text-sm text-destructive">
-            <span>{error}</span>
+            <span>{t(error)}</span>
             <Button variant="outline" size="sm" onClick={onRetry}>
-              <RotateCw /> Tentar de novo
+              <RotateCw /> {t('scramble.retry')}
             </Button>
           </div>
         ) : scramble ? (
@@ -63,7 +65,7 @@ export function ScrambleBar({ scramble, loading, error, hasPrevious, disabled, o
           </p>
         ) : (
           <span className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="animate-spin" /> Gerando embaralhamento…
+            <Loader2 className="animate-spin" /> {t('scramble.loading')}
           </span>
         )}
       </div>
@@ -74,8 +76,8 @@ export function ScrambleBar({ scramble, loading, error, hasPrevious, disabled, o
           size="icon"
           onClick={copy}
           disabled={!scramble}
-          aria-label="Copiar embaralhamento"
-          title="Copiar embaralhamento"
+          aria-label={t('scramble.copy')}
+          title={t('scramble.copy')}
         >
           {copied ? <Check /> : <Copy />}
         </Button>
@@ -84,8 +86,8 @@ export function ScrambleBar({ scramble, loading, error, hasPrevious, disabled, o
           size="icon"
           onClick={onNext}
           disabled={disabled || loading}
-          aria-label="Próximo embaralhamento"
-          title="Próximo embaralhamento"
+          aria-label={t('scramble.next')}
+          title={t('scramble.next')}
         >
           {loading && scramble ? <Loader2 className="animate-spin" /> : <ChevronRight />}
         </Button>

@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useElementWidth } from '@/hooks/use-element-width'
+import { formatNumber } from '@/i18n'
 import { linearScale, niceTicks } from '@/lib/chart-scale'
 import { formatMs } from '@/lib/time'
 
@@ -9,17 +11,19 @@ const HEIGHT = 220
 const MARGIN = { top: 12, right: 8, bottom: 28, left: 40 }
 const MAX_BAR = 24
 const GAP = 2
-const PERCENT = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 0 })
-const COUNT = new Intl.NumberFormat('pt-BR')
 
 function seconds(ms) {
   return formatMs(ms, { decimals: 0 })
 }
 
-function rangeLabel(bucket) {
-  if (bucket.openStart) return `até ${seconds(bucket.to)}`
-  if (bucket.openEnd) return `${seconds(bucket.from)} ou mais`
-  return `${seconds(bucket.from)} a ${seconds(bucket.to)}`
+function percent(value) {
+  return formatNumber(value, { style: 'percent', maximumFractionDigits: 0 })
+}
+
+function rangeLabel(bucket, t) {
+  if (bucket.openStart) return t('chart.bucketStart', { to: seconds(bucket.to) })
+  if (bucket.openEnd) return t('chart.bucketEnd', { from: seconds(bucket.from) })
+  return t('chart.bucket', { from: seconds(bucket.from), to: seconds(bucket.to) })
 }
 
 /** Coluna com o topo arredondado (4 px) e a base reta no eixo. */
@@ -35,13 +39,14 @@ function columnPath(x, y, width, height) {
  * @param {{ data: ReturnType<typeof import('@/lib/stats').distribution> }} props
  */
 export function DistributionChart({ data }) {
+  const { t } = useTranslation()
   const [wrapperRef, width] = useElementWidth()
   const [hover, setHover] = useState(null)
 
   if (data.total === 0) {
     return (
       <div ref={wrapperRef}>
-        <p className="py-16 text-center text-sm text-muted-foreground">Nenhum tempo válido nesse trecho.</p>
+        <p className="py-16 text-center text-sm text-muted-foreground">{t('chart.noValid')}</p>
       </div>
     )
   }
@@ -58,7 +63,7 @@ export function DistributionChart({ data }) {
   return (
     <div ref={wrapperRef} className="grid min-w-0 gap-4 overflow-hidden [&>*]:min-w-0">
       <div className="relative" data-testid="distribution-chart">
-        <svg width={width} height={HEIGHT} className="block" role="img" aria-label="Distribuição dos tempos por faixa">
+        <svg width={width} height={HEIGHT} className="block" role="img" aria-label={t('chart.distributionLabel')}>
           {ticks.map((tick) => (
             <g key={tick}>
               <line
@@ -76,7 +81,7 @@ export function DistributionChart({ data }) {
                 textAnchor="end"
                 className="fill-muted-foreground text-[11px] tabular-nums"
               >
-                {COUNT.format(tick)}
+                {formatNumber(tick)}
               </text>
             </g>
           ))}
@@ -122,12 +127,13 @@ export function DistributionChart({ data }) {
                 : { left: MARGIN.left + (hover + 1) * slot + 8 }
             }
           >
-            <span className="font-medium">{rangeLabel(hovered)} s</span>
+            <span className="font-medium">{rangeLabel(hovered, t)} s</span>
             <span>
-              {COUNT.format(hovered.count)} tempo(s) · {PERCENT.format(hovered.count / data.total)}
+              {t('chart.count', { count: hovered.count })} ·{' '}
+              {percent(hovered.count / data.total)}
             </span>
             <span className="text-muted-foreground">
-              abaixo de {seconds(hovered.to)} s: {PERCENT.format(hovered.below / data.total)}
+              {t('chart.below', { to: seconds(hovered.to) })} {percent(hovered.below / data.total)}
             </span>
           </div>
         )}
@@ -136,28 +142,30 @@ export function DistributionChart({ data }) {
       <Table className="text-xs tabular-nums" data-testid="distribution-table">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead className="h-8">faixa (s)</TableHead>
-            <TableHead className="h-8 text-right">tempos</TableHead>
-            <TableHead className="h-8 text-right">acumulado</TableHead>
+            <TableHead className="h-8">{t('chart.rangeHeader')}</TableHead>
+            <TableHead className="h-8 text-right">{t('chart.countHeader')}</TableHead>
+            <TableHead className="h-8 text-right">{t('chart.cumulativeHeader')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {data.buckets.map((bucket) => (
             <TableRow key={bucket.from} className="hover:bg-transparent">
-              <TableCell className="py-1">{rangeLabel(bucket)}</TableCell>
+              <TableCell className="py-1">{rangeLabel(bucket, t)}</TableCell>
               <TableCell className="py-1 text-right">
-                {COUNT.format(bucket.count)} ({PERCENT.format(bucket.count / data.total)})
+                {formatNumber(bucket.count)} ({percent(bucket.count / data.total)})
               </TableCell>
               <TableCell className="py-1 text-right">
-                {bucket.openEnd
-                  ? 'todos'
-                  : (
-                    <>
-                      abaixo de {seconds(bucket.to)} s:{' '}
-                      <span className="hidden sm:inline">{COUNT.format(bucket.below)} </span>
-                      {PERCENT.format(bucket.below / data.total)}
-                    </>
-                  )}
+                {bucket.openEnd ? (
+                  t('chart.everything')
+                ) : (
+                  <>
+                    {t('chart.below', { to: seconds(bucket.to) })}{' '}
+                    <span className="sm:hidden">{percent(bucket.below / data.total)}</span>
+                    <span className="hidden sm:inline">
+                      {formatNumber(bucket.below)} ({percent(bucket.below / data.total)})
+                    </span>
+                  </>
+                )}
               </TableCell>
             </TableRow>
           ))}

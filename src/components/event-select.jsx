@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 import {
   Select,
   SelectContent,
@@ -7,24 +9,26 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { EVENT_GROUPS, EVENTS } from '@/lib/constants'
+import { EVENT_GROUPS, EVENTS, eventGroupName, eventName } from '@/lib/constants'
 
 /**
- * Menu de modalidades, agrupado (Cubos, Outros, Uma mão, Às cegas).
+ * Menu de modalidades, agrupado (Cubos, Outros, Uma mão, Às cegas, Treinos).
  */
-export function EventSelect({ value, onChange, disabled, className, id, ariaLabel = 'Modalidade' }) {
+export function EventSelect({ value, onChange, disabled, className, id, ariaLabel }) {
+  const { t } = useTranslation()
+
   return (
     <Select value={value} onValueChange={onChange} disabled={disabled}>
-      <SelectTrigger id={id} className={className} aria-label={ariaLabel}>
+      <SelectTrigger id={id} className={className} aria-label={ariaLabel ?? t('events.label')}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {EVENT_GROUPS.map((group) => (
-          <SelectGroup key={group.id}>
-            <SelectLabel>{group.label}</SelectLabel>
-            {EVENTS.filter((event) => event.group === group.id).map((event) => (
+          <SelectGroup key={group}>
+            <SelectLabel>{eventGroupName(group)}</SelectLabel>
+            {EVENTS.filter((event) => event.group === group).map((event) => (
               <SelectItem key={event.id} value={event.id}>
-                {event.name}
+                {eventName(event.id)}
               </SelectItem>
             ))}
           </SelectGroup>

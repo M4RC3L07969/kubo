@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { useElementWidth } from '@/hooks/use-element-width'
+import { formatDate } from '@/i18n'
 import { linearScale, niceTicks, spreadLabels } from '@/lib/chart-scale'
 import { formatMs, formatSolve } from '@/lib/time'
 
 const HEIGHT = 300
 const MARGIN = { top: 12, right: 92, bottom: 28, left: 48 }
 const NARROW_RIGHT = 12
-const DATE_FORMAT = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 
 const LINES = [
   { key: 'ao5', label: 'ao5', color: 'var(--series-1)', minSolves: 5 },
@@ -49,6 +50,7 @@ function dotsPath(points) {
  * resto. Passar o mouse (ou o dedo) mostra os números daquela resolução.
  */
 export function ProgressChart({ solves, rows, start }) {
+  const { t } = useTranslation()
   const [wrapperRef, width] = useElementWidth()
   const [hover, setHover] = useState(null)
 
@@ -119,7 +121,7 @@ export function ProgressChart({ solves, rows, start }) {
   if (!chart) {
     return (
       <div ref={wrapperRef}>
-        <p className="py-16 text-center text-sm text-muted-foreground">Nenhum tempo válido nesse trecho.</p>
+        <p className="py-16 text-center text-sm text-muted-foreground">{t('chart.noValid')}</p>
       </div>
     )
   }
@@ -130,12 +132,12 @@ export function ProgressChart({ solves, rows, start }) {
 
   return (
     <div ref={wrapperRef} className="grid min-w-0 gap-2 overflow-hidden [&>*]:min-w-0">
-      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-label="Legenda">
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" aria-label={t('chart.legend')}>
         <li className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-chart-dot" /> tempo
+          <span className="size-2 rounded-full bg-chart-dot" /> {t('chart.single')}
         </li>
         <li className="flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-record" /> recorde
+          <span className="size-2 rounded-full bg-record" /> {t('chart.record')}
         </li>
         {lines.map((line) => (
           <li key={line.key} className="flex items-center gap-1.5">
@@ -153,7 +155,7 @@ export function ProgressChart({ solves, rows, start }) {
           onPointerDown={handlePointer}
           onPointerLeave={() => setHover(null)}
           role="img"
-          aria-label="Gráfico da evolução dos tempos"
+          aria-label={t('chart.progressLabel')}
         >
           {chart.ticks.map((tick) => (
             <g key={tick}>
@@ -262,10 +264,10 @@ export function ProgressChart({ solves, rows, start }) {
             data-testid="chart-tooltip"
           >
             <span className="text-muted-foreground">
-              #{hover + 1} · {DATE_FORMAT.format(new Date(solves[hover].date))}
+              #{hover + 1} · {formatDate(new Date(solves[hover].date), { dateStyle: 'short', timeStyle: 'short' })}
             </span>
             <span className="flex justify-between gap-4">
-              <span>tempo</span>
+              <span>{t('chart.single')}</span>
               <span className={hoverRow.records.single ? 'font-semibold text-record' : 'font-medium'}>
                 {formatSolve(solves[hover])}
               </span>

@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <title>kubo · Política de privacidade</title>
+    <title>kubo · Política de privacidade · Privacy policy</title>
     <style>
       :root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.6; }
       body { max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
@@ -12,12 +12,14 @@
       h2 { font-size: 1.15rem; margin-top: 2rem; }
       .muted { opacity: 0.7; font-size: 0.9rem; }
       a { color: inherit; }
+      hr { margin: 3rem 0; opacity: 0.3; }
     </style>
   </head>
   <body>
-    <p><a href="./">← voltar para o kubo</a></p>
+    <p><a href="./">← voltar para o kubo · back to kubo</a> · <a href="#en">English</a></p>
+    <section id="pt" lang="pt-BR">
     <h1>Política de privacidade do kubo</h1>
-    <p class="muted">Atualizada em 9 de dezembro de 2026.</p>
+    <p class="muted">Atualizada em 10 de dezembro de 2026.</p>
 
     <p>
       O kubo é um timer de cubo mágico gratuito e de código aberto, feito por Marcelo de Moura Maia Júnior
@@ -56,7 +58,65 @@
       a partir do e-mail da conta; a exclusão é feita em até 30 dias.
     </p>
 
+    <h2>Doações</h2>
+    <p>
+      O café é opcional e é pago fora do kubo: pelo Pix, no app do seu banco, ou pelo Ko-fi. O kubo não recebe
+      nem guarda nenhum dado de pagamento.
+    </p>
+
     <h2>Contato</h2>
     <p>Dúvidas sobre privacidade: <a href="mailto:jrmaia.marcelo@gmail.com">jrmaia.marcelo@gmail.com</a>.</p>
+    </section>
+
+    <hr />
+
+    <section id="en" lang="en-US">
+    <h1>kubo privacy policy</h1>
+    <p class="muted">Last updated December 10, 2026.</p>
+
+    <p>
+      kubo is a free, open-source speedcubing timer made by Marcelo de Moura Maia Júnior
+      (<a href="https://github.com/M4RC3L07969/kubo">github.com/M4RC3L07969/kubo</a>).
+    </p>
+
+    <h2>Without signing in</h2>
+    <p>
+      Your times, sessions and options stay only in your browser (in <code>localStorage</code>). Nothing is sent
+      to any server.
+    </p>
+
+    <h2>Signed in (Sign in with Google)</h2>
+    <p>Signing in is optional and only syncs your times across devices. When you sign in, kubo receives from Google:</p>
+    <ul>
+      <li>your name, email and profile picture, used only to identify your account and show who is signed in.</li>
+    </ul>
+    <p>kubo does not ask for access to your Gmail, Drive, contacts or any other Google data.</p>
+    <p>kubo's database (<a href="https://supabase.com/">Supabase</a>, server in São Paulo, Brazil) stores:</p>
+    <ul>
+      <li>your sessions (name, event, inspection on or off);</li>
+      <li>your times (duration, penalty, scramble, date and inspection time);</li>
+      <li>the account data above (name, email, picture), kept by Supabase's sign-in system.</li>
+    </ul>
+    <p>
+      Each account can only read and change its own data; this is enforced by the database's own security
+      rules. Your data is not sold, shared with third parties or used for ads.
+    </p>
+
+    <h2>Deleting your data</h2>
+    <p>
+      You can delete times and sessions inside kubo. To delete your whole account and all its data, email
+      <a href="mailto:jrmaia.marcelo@gmail.com">jrmaia.marcelo@gmail.com</a> from the account's email address;
+      deletion is done within 30 days.
+    </p>
+
+    <h2>Donations</h2>
+    <p>
+      The coffee is optional and paid outside kubo: through Ko-fi or, in Brazil, through Pix in your bank's app.
+      kubo never receives or stores any payment data.
+    </p>
+
+    <h2>Contact</h2>
+    <p>Privacy questions: <a href="mailto:jrmaia.marcelo@gmail.com">jrmaia.marcelo@gmail.com</a>.</p>
+    </section>
   </body>
 </html>

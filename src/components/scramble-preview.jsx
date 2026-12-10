@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { ScrambleImage } from '@/components/scramble-image'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -11,6 +12,7 @@ import { cn } from '@/lib/utils'
  * (`data-no-timer`), então tocar nele não inicia a inspeção.
  */
 export function ScramblePreview({ eventId, scramble, hidden, className }) {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
   return (
@@ -21,8 +23,8 @@ export function ScramblePreview({ eventId, scramble, hidden, className }) {
         data-testid="scramble-preview"
         onClick={() => setOpen(true)}
         disabled={hidden || !scramble}
-        aria-label="Ampliar desenho do embaralhamento"
-        title="Ampliar desenho do embaralhamento"
+        aria-label={t('scramble.enlarge')}
+        title={t('scramble.enlarge')}
         className={cn(
           'rounded-md p-1 transition-opacity hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
           hidden && 'pointer-events-none opacity-0',
@@ -35,7 +37,7 @@ export function ScramblePreview({ eventId, scramble, hidden, className }) {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Desenho do embaralhamento</DialogTitle>
+            <DialogTitle>{t('scramble.drawing')}</DialogTitle>
             <DialogDescription>{eventName(eventId)}</DialogDescription>
           </DialogHeader>
           <ScrambleImage eventId={eventId} scramble={scramble} className="aspect-[3/2] w-full" />

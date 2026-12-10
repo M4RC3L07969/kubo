@@ -1,5 +1,6 @@
 import { Pencil, Plus, Settings } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { AccountButton } from '@/components/account-button'
 import { AverageDialog } from '@/components/average-dialog'
@@ -21,6 +22,7 @@ import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { useCoarsePointer } from '@/hooks/use-coarse-pointer'
 import { useKuboData } from '@/hooks/use-kubo-data'
+import { useLanguage } from '@/hooks/use-language'
 import { useScrambles } from '@/hooks/use-scrambles'
 import { useSync } from '@/hooks/use-sync'
 import { useTheme } from '@/hooks/use-theme'
@@ -35,18 +37,13 @@ import { formatMs } from '@/lib/time'
 import { PHASE } from '@/lib/timer-machine'
 import { cn } from '@/lib/utils'
 
-function hintText(inspection, touchDevice) {
-  if (touchDevice) {
-    return inspection
-      ? 'Toque para começar a inspeção · depois toque e segure até ficar verde e solte'
-      : 'Toque e segure até ficar verde e solte para começar · toque para parar'
-  }
-  return inspection
-    ? 'Espaço inicia a inspeção · segure 0,3 s e solte para começar · Esc cancela'
-    : 'Segure espaço 0,3 s e solte para começar · Esc cancela'
+function hintKey(inspection, touchDevice) {
+  if (touchDevice) return inspection ? 'hint.touchInspection' : 'hint.touch'
+  return inspection ? 'hint.keyboardInspection' : 'hint.keyboard'
 }
 
 export default function App() {
+  const { t } = useTranslation()
   const { data, session, settings, saveFailed, actions } = useKuboData()
   const scrambles = useScrambles(scrambleKey(session.event, settings.trainingCross))
   const [selectedSolveId, setSelectedSolveId] = useState(null)
@@ -56,6 +53,7 @@ export default function App() {
   const [chartOpen, setChartOpen] = useState(false)
 
   useTheme(settings.theme)
+  useLanguage(settings.language)
   const touchDevice = useCoarsePointer()
   const sync = useSync({ data, applySync: actions.applySync })
 
@@ -140,7 +138,7 @@ export default function App() {
 
         <div className="flex min-w-0 flex-1 items-center gap-1 sm:flex-none">
           <Select value={session.id} onValueChange={actions.selectSession} disabled={!idle}>
-            <SelectTrigger className="w-full min-w-0 sm:w-48" aria-label="Sessão">
+            <SelectTrigger className="w-full min-w-0 sm:w-48" aria-label={t('session.label')}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -154,10 +152,10 @@ export default function App() {
               ))}
             </SelectContent>
           </Select>
-          <Button variant="ghost" size="icon" disabled={!idle} onClick={() => setSessionDialog('edit')} aria-label="Editar sessão" title="Editar sessão">
+          <Button variant="ghost" size="icon" disabled={!idle} onClick={() => setSessionDialog('edit')} aria-label={t('session.edit')} title={t('session.edit')}>
             <Pencil />
           </Button>
-          <Button variant="ghost" size="icon" disabled={!idle} onClick={() => setSessionDialog('create')} aria-label="Nova sessão" title="Nova sessão">
+          <Button variant="ghost" size="icon" disabled={!idle} onClick={() => setSessionDialog('create')} aria-label={t('session.create')} title={t('session.create')}>
             <Plus />
           </Button>
         </div>
@@ -170,24 +168,24 @@ export default function App() {
             className="w-32"
           />
 
-          <div className="flex items-center gap-2" title="Desligue para treinar às cegas (BLD)">
+          <div className="flex items-center gap-2" title={t('app.inspectionHint')}>
             <Switch
               id="inspection"
               checked={session.inspection}
               disabled={!idle}
               onCheckedChange={(inspection) => actions.updateSessionInfo(session.id, { inspection })}
             />
-            <Label htmlFor="inspection">Inspeção</Label>
+            <Label htmlFor="inspection">{t('app.inspection')}</Label>
           </div>
 
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             {saveFailed && (
-              <span className="text-xs text-destructive" title="Exporte seus dados em Opções.">
-                Não foi possível salvar no navegador.
+              <span className="text-xs text-destructive" title={t('app.saveFailedHint')}>
+                {t('app.saveFailed')}
               </span>
             )}
             <AccountButton sync={sync} />
-            <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(true)} aria-label="Opções" title="Opções">
+            <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(true)} aria-label={t('app.options')} title={t('app.options')}>
               <Settings />
             </Button>
           </div>
@@ -237,7 +235,7 @@ export default function App() {
             </div>
 
             <p className={cn('text-center text-xs text-muted-foreground', hideWhileSolving, !idle && 'invisible')}>
-              {hintText(session.inspection, touchDevice)}
+              {t(hintKey(session.inspection, touchDevice))}
             </p>
           </div>
         </main>

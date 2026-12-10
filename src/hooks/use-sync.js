@@ -7,10 +7,11 @@ import { pullChanges, pushChanges } from '@/lib/sync-remote'
 const CHANGE_DELAY_MS = 1500
 const INTERVAL_MS = 60 * 1000
 
+/** Chave de tradução (`account.*`) que explica por que a sincronização falhou. */
 function describeError(error) {
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'Sem internet. Os tempos ficam guardados aqui e vão quando a conexão voltar.'
-  if (error?.code === 'P0001') return 'Limite da conta atingido (200 sessões ou 100.000 tempos).'
-  return 'Não foi possível sincronizar agora. O kubo tenta de novo sozinho.'
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'account.offline'
+  if (error?.code === 'P0001') return 'account.limit'
+  return 'account.failed'
 }
 
 /**
@@ -120,7 +121,7 @@ export function useSync({ data, applySync }) {
   const signIn = useCallback(async () => {
     setError(null)
     const { error: signInError } = await signInWithGoogle()
-    if (signInError) setError('Não foi possível abrir o login do Google.')
+    if (signInError) setError('account.signInFailed')
   }, [])
 
   const signOut = useCallback(async () => {

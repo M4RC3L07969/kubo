@@ -1,5 +1,6 @@
 import { Check, Copy } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -20,6 +21,7 @@ import { cn } from '@/lib/utils'
  * permite copiar tudo como texto. Clicar num tempo abre os detalhes dele.
  */
 export function AverageDialog({ detail, kind, eventId, onClose, onSelectSolve }) {
+  const { t } = useTranslation()
   const [copied, setCopied] = useState(false)
 
   async function copy() {
@@ -41,8 +43,8 @@ export function AverageDialog({ detail, kind, eventId, onClose, onSelectSolve })
               {detail.label}: {formatMs(detail.value)}
             </DialogTitle>
             <DialogDescription>
-              {kind === 'best' ? 'Melhor da sessão' : 'Atual'} · {eventName(eventId)} · resoluções{' '}
-              {detail.start + 1}–{detail.end + 1}
+              {kind === 'best' ? t('average.best') : t('average.current')} · {eventName(eventId)} ·{' '}
+              {t('average.range', { from: detail.start + 1, to: detail.end + 1 })}
               {detail.sigma !== null && ` · σ = ${formatMs(detail.sigma)}`}
             </DialogDescription>
           </DialogHeader>
@@ -71,7 +73,7 @@ export function AverageDialog({ detail, kind, eventId, onClose, onSelectSolve })
 
           <DialogFooter>
             <Button variant="outline" onClick={copy} data-testid="copy-average">
-              {copied ? <Check /> : <Copy />} {copied ? 'Copiado!' : 'Copiar'}
+              {copied ? <Check /> : <Copy />} {copied ? t('average.copied') : t('average.copy')}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -297,14 +297,14 @@ test('importar do csTimer', async ({ page }) => {
 
   const preview = page.getByTestId('cstimer-preview')
   await expect(preview).toContainText('Treino (csTimer)')
-  await expect(preview).toContainText('5 tempo(s)')
+  await expect(preview).toContainText('5 tempos')
   await expect(preview).toContainText('Ficaram de fora')
-  await page.getByRole('button', { name: 'Importar 1 sessão(ões)' }).click()
-  await expect(page.getByText('Importadas 1 sessão(ões) com 5 tempo(s).')).toBeVisible()
+  await page.getByRole('button', { name: 'Importar 1 sessão' }).click()
+  await expect(page.getByText('Importado: 1 sessão com 5 tempos.')).toBeVisible()
 
   await page.getByTestId('cstimer-file').setInputFiles(path.join(FIXTURES, 'cstimer-exemplo.txt'))
   await expect(preview).toContainText('já importada')
-  await expect(page.getByRole('button', { name: 'Importar 0 sessão(ões)' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Importar 0 sessão' })).toBeDisabled()
 
   await page.keyboard.press('Escape')
   await expect(page.getByRole('combobox', { name: 'Sessão' })).toContainText('Treino (csTimer)')

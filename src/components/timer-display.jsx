@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 import { inspectionLabel, inspectionWarning } from '@/lib/inspection'
 import { formatMs, formatSolve } from '@/lib/time'
 import { isInspectionPhase, PHASE } from '@/lib/timer-machine'
@@ -5,7 +7,7 @@ import { cn } from '@/lib/utils'
 
 const RUNNING_DECIMALS = { hundredths: 2, tenths: 1 }
 
-function displayFor(state, now, settings, lastSolve) {
+function displayFor(state, now, settings, lastSolve, t) {
   const { phase } = state
 
   if (phase === PHASE.arming) {
@@ -26,7 +28,7 @@ function displayFor(state, now, settings, lastSolve) {
   if (phase === PHASE.ready) return { text: '0.00', tone: 'ready' }
 
   if (phase === PHASE.running) {
-    if (settings.runningDisplay === 'hidden') return { text: 'resolvendo', tone: 'muted', small: true }
+    if (settings.runningDisplay === 'hidden') return { text: t('timer.running'), tone: 'muted', small: true }
     return {
       text: formatMs(now - state.startTime, { decimals: RUNNING_DECIMALS[settings.runningDisplay] }),
       tone: 'default',
@@ -49,7 +51,8 @@ const TONE_CLASS = {
  * vermelho segurando, amarelo segurando na inspeção, verde pode soltar.
  */
 export function TimerDisplay({ state, now, settings, lastSolve }) {
-  const { text, tone, warning, small } = displayFor(state, now, settings, lastSolve)
+  const { t } = useTranslation()
+  const { text, tone, warning, small } = displayFor(state, now, settings, lastSolve, t)
 
   return (
     <div className="relative flex flex-col items-center select-none" aria-live="off">

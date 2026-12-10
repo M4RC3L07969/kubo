@@ -46,7 +46,7 @@ export function useScrambles(eventId) {
         return { ...current, [id]: { list, index: list.length - 1 } }
       })
     } catch {
-      setErrors((current) => ({ ...current, [id]: 'Não foi possível gerar o embaralhamento.' }))
+      setErrors((current) => ({ ...current, [id]: 'scramble.error' }))
     } finally {
       inFlight.current.delete(id)
       setLoading(id, false)

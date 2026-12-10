@@ -1,3 +1,5 @@
+import { i18n } from '@/i18n'
+
 import { defaultInspection, PENALTY } from './constants'
 import { createId } from './storage'
 
@@ -117,17 +119,17 @@ export function parseCsTimerExport(text) {
   try {
     data = JSON.parse(text)
   } catch {
-    throw new Error('O arquivo não é um JSON válido. Use "Exportar para arquivo" no csTimer.')
+    throw new Error(i18n.t('errors.csTimerInvalidJson'))
   }
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
-    throw new Error('O arquivo não parece ser uma exportação do csTimer.')
+    throw new Error(i18n.t('errors.csTimerNotExport'))
   }
 
   const sessionKeys = Object.keys(data)
     .filter((key) => /^session\d+$/.test(key))
     .sort((a, b) => Number(a.slice(7)) - Number(b.slice(7)))
   if (sessionKeys.length === 0) {
-    throw new Error('O arquivo não tem nenhuma sessão do csTimer.')
+    throw new Error(i18n.t('errors.csTimerNoSessions'))
   }
 
   const properties = parseMaybeJson(data.properties, {}) ?? {}
@@ -156,7 +158,7 @@ export function parseCsTimerExport(text) {
 
     sessions.push({
       id: createId(),
-      name: `${name} (csTimer)`,
+      name: i18n.t('csTimer.sessionSuffix', { name }),
       event,
       inspection: defaultInspection(event),
       solves,
