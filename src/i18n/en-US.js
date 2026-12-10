@@ -216,6 +216,23 @@ export default {
     failed: 'Could not sync right now. kubo will try again on its own.',
     signInFailed: 'Could not open Google sign-in.',
   },
+  footer: {
+    coffee: 'Buy me a coffee',
+    source: 'source on GitHub',
+    privacy: 'privacy',
+  },
+  donate: {
+    title: 'Buy me a coffee ☕',
+    description: 'kubo is free, ad-free and open source. If it helps your practice, a coffee helps keep it going.',
+    pixHelp: 'Scan it with your bank app or copy the Pix code and paste it there. You choose the amount.',
+    qr: 'Pix QR code',
+    copyCode: 'Copy Pix code',
+    key: 'Random key',
+    copyKey: 'Copy key',
+    copied: 'Copied!',
+    kofi: 'Donate on Ko-fi',
+    kofiHint: 'Card payments from any country.',
+  },
   counts: {
     sessions_one: '{{count, number}} session',
     sessions_other: '{{count, number}} sessions',

@@ -25,6 +25,9 @@ test.describe('navegador em inglês', () => {
     await page.getByRole('combobox', { name: 'Event' }).click()
     await expect(page.getByRole('group', { name: 'Blindfolded' })).toBeVisible()
     await expect(page.getByRole('option', { name: 'Last layer' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('link', { name: 'source on GitHub' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'privacy' })).toHaveAttribute('href', /privacidade\.html#en$/)
   })
 
   test('trocar para português nas opções', async ({ page }) => {

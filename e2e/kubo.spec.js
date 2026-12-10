@@ -241,6 +241,21 @@ test('treinos de 3x3 geram o embaralhamento do treino e começam sem inspeção'
   await expect(page.getByTestId('scramble-preview').locator('twisty-player')).toHaveCount(1)
 })
 
+test('rodapé: café com Pix (QR Code e código para copiar)', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await openKubo(page)
+  await page.getByTestId('open-donate').click()
+  const dialog = page.getByTestId('donate-dialog')
+  await expect(dialog.getByRole('img', { name: 'QR Code do Pix' })).toBeVisible()
+  await dialog.getByTestId('copy-pix-code').click()
+  const code = await page.evaluate(() => navigator.clipboard.readText())
+  expect(code).toMatch(/^000201/)
+  expect(code).toContain('970c7129-e32a-42ab-a906-ea62cdaa0ef7')
+  expect(code).toMatch(/6304[0-9A-F]{4}$/)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('link', { name: 'código no GitHub' })).toHaveAttribute('href', 'https://github.com/M4RC3L07969/kubo')
+})
+
 test('recordes aparecem em vermelho na lista', async ({ page }) => {
   await openKubo(page, { inspection: false })
   for (const ms of [10_000, 9000, 11_000]) await solve(page, ms)

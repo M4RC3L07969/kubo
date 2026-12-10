@@ -216,6 +216,23 @@ export default {
     failed: 'Não foi possível sincronizar agora. O kubo tenta de novo sozinho.',
     signInFailed: 'Não foi possível abrir o login do Google.',
   },
+  footer: {
+    coffee: 'Ajude a pagar meu café',
+    source: 'código no GitHub',
+    privacy: 'privacidade',
+  },
+  donate: {
+    title: 'Ajude a pagar meu café ☕',
+    description: 'O kubo é grátis, sem anúncios e de código aberto. Se ele ajuda no seu treino, um café ajuda a mantê-lo.',
+    pixHelp: 'Escaneie com o app do seu banco ou copie o código Pix e cole lá. Você escolhe o valor.',
+    qr: 'QR Code do Pix',
+    copyCode: 'Copiar código Pix',
+    key: 'Chave aleatória',
+    copyKey: 'Copiar chave',
+    copied: 'Copiado!',
+    kofi: 'Doar pelo Ko-fi',
+    kofiHint: 'Ou pelo Ko-fi, com cartão, de qualquer país.',
+  },
   counts: {
     sessions_one: '{{count, number}} sessão',
     sessions_other: '{{count, number}} sessões',

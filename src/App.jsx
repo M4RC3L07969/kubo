@@ -11,6 +11,7 @@ import { ScrambleBar } from '@/components/scramble-bar'
 import { ScramblePreview } from '@/components/scramble-preview'
 import { SessionDialog } from '@/components/session-dialog'
 import { SettingsDialog } from '@/components/settings-dialog'
+import { SiteFooter } from '@/components/site-footer'
 import { SolveDialog } from '@/components/solve-dialog'
 import { SolveList } from '@/components/solve-list'
 import { StatsPanel } from '@/components/stats-panel'
@@ -251,6 +252,7 @@ export default function App() {
           <div className="min-h-0 flex-1 overflow-y-auto">
             <SolveList key={session.id} solves={session.solves} stats={stats} onSelect={selectSolve} />
           </div>
+          <SiteFooter />
         </aside>
       </div>
 
