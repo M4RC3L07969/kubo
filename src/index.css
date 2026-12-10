@@ -32,6 +32,8 @@
   --series-3: #00b894;
   --chart-dot: oklch(0.556 0 0 / 45%);
   --chart-grid: oklch(0.922 0 0);
+  --scrollbar: oklch(0.85 0 0);
+  --scrollbar-hover: oklch(0.7 0 0);
 }
 
 .dark {
@@ -62,6 +64,8 @@
   --series-3: #00a888;
   --chart-dot: oklch(0.708 0 0 / 45%);
   --chart-grid: oklch(1 0 0 / 10%);
+  --scrollbar: oklch(1 0 0 / 18%);
+  --scrollbar-hover: oklch(1 0 0 / 32%);
 }
 
 @theme inline {
@@ -112,5 +116,44 @@
 
   body {
     @apply bg-background text-foreground antialiased;
+  }
+}
+
+/*
+ * Barra de rolagem fina, arredondada e nas cores do tema. Chrome, Edge e
+ * Safari usam os seletores ::-webkit-scrollbar; o Firefox, que não tem esses
+ * seletores, usa scrollbar-width e scrollbar-color.
+ */
+@layer base {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar);
+    background-clip: content-box;
+    border: 2px solid transparent;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-hover);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar) transparent;
+    }
   }
 }
