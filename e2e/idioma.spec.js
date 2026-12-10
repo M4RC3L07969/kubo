@@ -27,6 +27,7 @@ test.describe('navegador em inglês', () => {
     await expect(page.getByRole('option', { name: 'Last layer' })).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.getByRole('link', { name: 'source on GitHub' })).toBeVisible()
+    await expect(page.getByTestId('nav-learn').first()).toContainText('Learn')
     await expect(page.getByRole('link', { name: 'privacy' })).toHaveAttribute('href', /privacidade\.html#en$/)
   })
 

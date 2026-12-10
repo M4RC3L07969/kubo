@@ -32,6 +32,7 @@ FTO becomes an official WCA event on January 2, 2027, and Clock stops being offi
 - **Sign in with Google (optional):** syncs your times between computer and phone. Without signing in, everything keeps working in the browser.
 - **Import from csTimer:** brings your sessions from all the events above, with times, penalties, scrambles and dates.
 - **Look:** light, dark or system theme. Works on phones: tapping the timer works like the space bar.
+- **Learn:** lessons with an animated 3D cube: holding the cube (colors and standard position), notation (R, U, F, ', 2, Rw, M/E/S, x/y/z), how to scramble step by step and how to use the timer.
 - **Portuguese and English:** opens in Portuguese when the browser uses any variant of Portuguese, and in English otherwise. You can pick in **Options → Language**.
 
 ## Running it
@@ -258,7 +259,8 @@ If everything passes on `main`, the site is published to GitHub Pages automatica
 
 ```
 src/
-  App.jsx                 main screen
+  App.jsx                 app shell: data, options and which page to show
+  pages/                  pages (timer, learn and the lessons)
   components/             screen parts (display, list, dialogs)
     ui/                   shadcn/ui components
   hooks/                  state: timer, scrambles, data, theme, language

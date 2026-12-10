@@ -1,7 +1,15 @@
+import learn from './learn.en-US'
+
 /** English (US) texts. Keys mirror `pt-BR.js`. */
 export default {
+  learn,
   common: {
     close: 'Close',
+  },
+  nav: {
+    label: 'Pages',
+    timer: 'Timer',
+    learn: 'Learn',
   },
   app: {
     title: 'kubo · speedcubing timer',

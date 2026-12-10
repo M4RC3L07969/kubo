@@ -96,3 +96,19 @@ test('tocar no desenho do embaralhamento amplia e não inicia a inspeção', asy
   await expect(page.getByRole('dialog')).toContainText('Desenho do embaralhamento')
   await expect(display(page)).toHaveText('0.00')
 })
+
+test('barra de baixo leva para Aprender e de volta para o timer', async ({ page }) => {
+  await openKubo(page)
+  const nav = page.getByRole('navigation', { name: 'Páginas' }).last()
+  await expect(nav).toBeVisible()
+  await nav.getByText('Aprender').tap()
+  await expect(page).toHaveURL(/#\/learn$/)
+  const heading = page.getByRole('heading', { level: 1 })
+  for (let i = 0; i < 40 && !(await heading.isVisible()); i++) {
+    await page.clock.runFor(100)
+    await page.waitForTimeout(25)
+  }
+  await expect(heading).toHaveText('Segurando o cubo')
+  await page.getByRole('navigation', { name: 'Páginas' }).last().getByText('Timer').tap()
+  await expect(page.getByTestId('timer-area')).toBeVisible()
+})

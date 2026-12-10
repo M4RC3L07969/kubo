@@ -1,7 +1,15 @@
+import learn from './learn.pt-BR'
+
 /** Textos em português do Brasil. As chaves são as mesmas de `en-US.js`. */
 export default {
+  learn,
   common: {
     close: 'Fechar',
+  },
+  nav: {
+    label: 'Páginas',
+    timer: 'Timer',
+    learn: 'Aprender',
   },
   app: {
     title: 'kubo · timer de cubo mágico',

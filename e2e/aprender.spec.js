@@ -1,0 +1,39 @@
+import { expect, test } from '@playwright/test'
+
+/** Página Aprender: navegação, lições e o cubo 3D. */
+
+test('abrir as lições pelas abas e ver um movimento no cubo', async ({ page }) => {
+  await page.goto('./')
+  await expect(page.getByTestId('scramble')).toBeVisible({ timeout: 20_000 })
+  await page.getByTestId('nav-learn').first().click()
+  await expect(page).toHaveURL(/#\/learn$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Segurando o cubo')
+  await expect(page.getByTestId('cube-player').locator('twisty-player')).toHaveCount(1)
+
+  await page.getByTestId('next-lesson').click()
+  await expect(page).toHaveURL(/#\/learn\/notation$/)
+  await page.getByRole('button', { name: "R'", exact: true }).click()
+  await expect(page.getByTestId('current-move')).toHaveText("R'")
+
+  await page.keyboard.down('Space')
+  await page.waitForTimeout(500)
+  await page.keyboard.up('Space')
+  await page.getByTestId('nav-timer').first().click()
+  await expect(page.getByTestId('timer-display')).toHaveText('0.00')
+  await expect(page.getByTestId('solve-row')).toHaveCount(0)
+})
+
+test('fazer o embaralhamento de exemplo movimento por movimento', async ({ page }) => {
+  await page.goto('./#/learn/scrambling')
+  const next = page.getByTestId('next-move')
+  for (let i = 0; i < 20; i++) await next.click()
+  await expect(page.getByTestId('scramble-progress')).toHaveText('Movimento 20 de 20')
+  await expect(next).toBeDisabled()
+  await expect(page.getByTestId('scramble-image')).toBeVisible()
+})
+
+test('lição do timer explica a inspeção e as médias', async ({ page }) => {
+  await page.goto('./#/learn/timer')
+  await expect(page.getByTestId('lesson')).toContainText('+2 no tempo')
+  await expect(page.getByTestId('lesson')).toContainText('12.83')
+})

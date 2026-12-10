@@ -32,6 +32,7 @@ O FTO passa a ser oficial na WCA em 2 de janeiro de 2027, e o Clock deixa de ser
 - **Login com Google (opcional):** sincroniza seus tempos entre PC e celular. Sem login, tudo continua funcionando só no navegador.
 - **Importar do csTimer:** traz suas sessões de todas as modalidades acima com tempos, penalidades, embaralhamentos e datas.
 - **Aparência:** tema claro, escuro ou igual ao sistema. Funciona no celular: tocar no cronômetro faz o papel da barra de espaço.
+- **Aprender:** lições com cubo 3D animado: segurar o cubo (cores e posição padrão), notação (R, U, F, ', 2, Rw, M/E/S, x/y/z), como embaralhar passo a passo e como usar o timer.
 - **Português e inglês:** abre em português se o navegador estiver em qualquer variação de português, e em inglês nos outros casos. Dá para escolher em **Opções → Idioma**.
 
 ## Como rodar
@@ -261,7 +262,8 @@ Se tudo passar na branch `main`, o site é publicado sozinho no GitHub Pages.
 
 ```
 src/
-  App.jsx                 tela principal
+  App.jsx                 casca do app: dados, opções e qual página mostrar
+  pages/                  páginas (timer, aprender e as lições)
   components/             partes da tela (mostrador, lista, janelas)
     ui/                   componentes do shadcn/ui
   hooks/                  estado: cronômetro, embaralhamentos, dados, tema, idioma
