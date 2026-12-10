@@ -168,6 +168,33 @@ test('recordes aparecem em vermelho na lista', async ({ page }) => {
   await expect(singleCell(2)).toHaveAttribute('data-record', 'true')
 })
 
+test('abrir uma média mostra os tempos e copia o texto', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await openKubo(page, { inspection: false })
+  for (const ms of [12_000, 10_000, 14_000, 13_000, 15_000]) await solve(page, ms)
+
+  await page.getByTestId('stat-current-ao5').click()
+  const dialog = page.getByTestId('average-dialog')
+  await expect(dialog).toContainText('ao5: 13.00')
+  await expect(dialog).toContainText('resoluções 1–5')
+  await expect(dialog.getByTestId('average-item')).toHaveCount(5)
+  await expect(dialog.locator('[data-trimmed="true"]')).toHaveCount(2)
+  await expect(dialog.getByTestId('average-item').nth(1)).toContainText('(10.00)')
+
+  await dialog.getByTestId('copy-average').click()
+  await expect(dialog.getByTestId('copy-average')).toContainText('Copiado!')
+  const text = await page.evaluate(() => navigator.clipboard.readText())
+  expect(text).toContain('ao5 de 3x3: 13.00 (σ = 0.82)')
+  expect(text).toContain('5. (15.00)')
+
+  await dialog.getByTestId('average-item').nth(0).click()
+  await expect(page.getByRole('dialog')).toContainText('Resolução 1')
+  await page.keyboard.press('Escape')
+
+  await page.getByTestId('stat-best-single').click()
+  await expect(page.getByRole('dialog')).toContainText('Resolução 2')
+})
+
 test('mudar a penalidade do último tempo', async ({ page }) => {
   await openKubo(page, { inspection: false })
   await solve(page, 8000)

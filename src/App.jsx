@@ -2,6 +2,7 @@ import { Pencil, Plus, Settings } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 
 import { AccountButton } from '@/components/account-button'
+import { AverageDialog } from '@/components/average-dialog'
 import { LastSolveActions } from '@/components/last-solve-actions'
 import { ScrambleBar } from '@/components/scramble-bar'
 import { SessionDialog } from '@/components/session-dialog'
@@ -24,7 +25,7 @@ import { useTimer } from '@/hooks/use-timer'
 import { playInspectionAlert } from '@/lib/alerts'
 import { EVENTS, eventName, PENALTY } from '@/lib/constants'
 import { inspectionPenalty } from '@/lib/inspection'
-import { computeSessionStats } from '@/lib/stats'
+import { averageDetail, computeSessionStats } from '@/lib/stats'
 import { nextSessionName } from '@/lib/storage'
 import { formatMs } from '@/lib/time'
 import { PHASE } from '@/lib/timer-machine'
@@ -47,6 +48,7 @@ export default function App() {
   const [selectedSolveId, setSelectedSolveId] = useState(null)
   const [sessionDialog, setSessionDialog] = useState(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [statView, setStatView] = useState(null)
 
   useTheme(settings.theme)
   const touchDevice = useCoarsePointer()
@@ -86,6 +88,20 @@ export default function App() {
   const selectedSolve = selectedIndex >= 0 ? session.solves[selectedIndex] : null
 
   const selectSolve = useCallback((id) => setSelectedSolveId(id), [])
+  const openStat = useCallback(
+    ({ key, index, kind }) => {
+      if (key === 'single') setSelectedSolveId(session.solves[index]?.id ?? null)
+      else setStatView({ key, index, kind, sessionId: session.id })
+    },
+    [session.solves, session.id],
+  )
+  const statDetail = useMemo(
+    () =>
+      statView && statView.sessionId === session.id
+        ? averageDetail(session.solves, statView.key, statView.index)
+        : null,
+    [statView, session.solves, session.id],
+  )
   const setPenalty = useCallback(
     (solveId, penalty) => actions.setPenalty(session.id, solveId, penalty),
     [actions, session.id],
@@ -221,13 +237,24 @@ export default function App() {
             hideWhileSolving,
           )}
         >
-          <StatsPanel stats={stats} />
+          <StatsPanel stats={stats} onOpen={openStat} />
           <Separator className="mt-3" />
           <div className="min-h-0 flex-1 overflow-y-auto">
             <SolveList key={session.id} solves={session.solves} stats={stats} onSelect={selectSolve} />
           </div>
         </aside>
       </div>
+
+      <AverageDialog
+        detail={statDetail}
+        kind={statView?.kind}
+        eventId={session.event}
+        onClose={() => setStatView(null)}
+        onSelectSolve={(id) => {
+          setStatView(null)
+          setSelectedSolveId(id)
+        }}
+      />
 
       <SolveDialog
         solve={selectedSolve}

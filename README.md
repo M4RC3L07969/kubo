@@ -15,7 +15,9 @@ Cubos: **2x2, 3x3 e 4x4**.
 - **Embaralhamentos oficiais** de estado aleatório, com botões de anterior/próximo.
 - **Inspeção de 15 s** com as regras da WCA, que pode ser desligada para treinar às cegas (BLD).
 - **Segurar para começar:** a barra de espaço precisa ficar pressionada por 0,3 s.
-- **Médias:** mo3, ao5, ao12 e, a partir de 100 tempos na sessão, ao100.
+- **Médias:** mo3, ao5, ao12 e, conforme a sessão cresce, ao50 (50+ tempos), ao100 (100+) e ao1000 (1000+).
+- **Ver a média por dentro:** clique em qualquer número do quadro "atual / melhor" para ver os tempos daquela média, com os descartados entre parênteses e o embaralhamento de cada um. O botão **Copiar** gera um texto pronto para mandar.
+- **Desvio padrão (σ):** o quanto seus tempos variam. Quanto menor, mais constante.
 - **Recordes em vermelho:** todo tempo ou média que foi recorde quando aconteceu fica vermelho na lista, e dá para ver a evolução.
 - **Penalidades:** marcar +2 ou DNF e apagar tempos.
 - **Sessões:** cada sessão tem o próprio cubo, a inspeção ligada ou desligada, e os próprios tempos e recordes.
@@ -89,7 +91,8 @@ regulamento desde 2024. Há avisos aos **8 s** e aos **12 s**, por voz ou bipe
 
 - **mo3**: média simples dos últimos 3. Um DNF já faz a média virar DNF.
 - **ao5 / ao12**: tira o melhor e o pior tempo e faz a média do resto.
-- **ao100**: tira os 5 melhores e os 5 piores (5% de cada lado, como no csTimer).
+- **ao50 / ao100 / ao1000**: tiram 5% de cada lado, arredondado para cima, como no csTimer (3, 5 e 50 tempos de cada lado).
+- **σ (desvio padrão)**: calculado sobre os tempos válidos da sessão (sem DNF). Na janela de uma média, só sobre os tempos que contam.
 - Um DNF conta como o pior tempo. Se houver mais DNFs do que tempos descartados, a média vira DNF.
 - O tempo simples é cortado nos centésimos (12,349 → 12,34). As médias são arredondadas nos centésimos, como faz a WCA.
 
@@ -226,7 +229,8 @@ src/
   lib/
     timer-machine.js      fases do cronômetro (segurar, inspeção, resolução)
     inspection.js         regras da inspeção
-    stats.js              médias e recordes
+    stats.js              médias, recordes e desvio padrão
+    share.js              texto de uma média para copiar
     time.js               formatação de tempos e penalidades
     scramble.js           embaralhamentos (cubing.js)
     storage.js            salvar, carregar, exportar e importar
