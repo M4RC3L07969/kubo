@@ -32,7 +32,7 @@ O FTO passa a ser oficial na WCA em 2 de janeiro de 2027, e o Clock deixa de ser
 - **Login com Google (opcional):** sincroniza seus tempos entre PC e celular. Sem login, tudo continua funcionando só no navegador.
 - **Importar do csTimer:** traz suas sessões de todas as modalidades acima com tempos, penalidades, embaralhamentos e datas.
 - **Aparência:** tema claro, escuro ou igual ao sistema. Funciona no celular: tocar no cronômetro faz o papel da barra de espaço.
-- **Aprender:** lições com cubo 3D animado: segurar o cubo (cores e posição padrão), notação (R, U, F, ', 2, Rw, M/E/S, x/y/z), como embaralhar passo a passo e como usar o timer.
+- **Aprender:** lições com cubo 3D animado: segurar o cubo (cores e posição padrão), notação (R, U, F, ', 2, Rw, M/E/S, x/y/z), como embaralhar passo a passo, o **método iniciante** em 7 passos (cada caso de exemplo e cada regra do texto são conferidos por testes num cubo virtual) e como usar o timer.
 - **Português e inglês:** abre em português se o navegador estiver em qualquer variação de português, e em inglês nos outros casos. Dá para escolher em **Opções → Idioma**.
 
 ## Como rodar
@@ -277,6 +277,7 @@ src/
     time.js               formatação de tempos e penalidades
     scramble.js           embaralhamentos (cubing.js)
     training.js           embaralhamentos dos treinos de 3x3
+    beginner.js           passos e exemplos do método iniciante
     storage.js            salvar, carregar, exportar e importar
     cstimer-import.js     leitura do arquivo exportado pelo csTimer
     alerts.js             voz e bipe dos 8 s e 12 s

@@ -10,6 +10,7 @@ export default {
     holding: 'Segurando o cubo',
     notation: 'Notação',
     scrambling: 'Como embaralhar',
+    beginner: 'Método iniciante',
     timer: 'Como usar o timer',
   },
 
@@ -125,5 +126,71 @@ export default {
     sessionsTitle: 'Sessões e recordes',
     sessions:
       'Cada sessão guarda os próprios tempos e recordes. Use uma por modalidade ou por objetivo (por exemplo, "3x3 treino" e "3x3 com inspeção"). Tudo que foi recorde quando aconteceu fica em vermelho na lista, e o botão Gráfico mostra a sua evolução.',
+  },
+  beginner: {
+    intro:
+      'O método em camadas resolve o cubo em 7 passos e usa poucos algoritmos. É o caminho mais comum para a primeira resolução, e a base do CFOP, que os mais rápidos usam.',
+    hold:
+      'Depois de embaralhar, <b>vire o cubo de cabeça para baixo</b>: branco embaixo, amarelo em cima, e o verde continua na frente. Todos os exemplos abaixo estão nessa posição. Se precisar relembrar a notação (R, U, F…), veja a lição de notação.',
+    play: 'Ver',
+    caseLabel: 'Exemplo',
+    done: 'Pronto! Se faltar só girar a camada de cima, gire o U até tudo encaixar.',
+    steps: {
+      cross: {
+        title: 'Cruz branca',
+        text: 'Monte uma cruz branca embaixo, com a outra cor de cada meio batendo com o centro do lado. Esse passo não tem algoritmo fixo: é na intuição. Dica: primeiro junte os 4 meios brancos em volta do centro amarelo (a "margarida") e depois desça um por vez.',
+        cases: {
+          top: 'Meio branco em cima, com o <b>branco para cima</b>: gire o U até a outra cor do meio ficar em cima do centro dela e faça <b>F2</b>.',
+          side: 'Meio branco em cima, com o <b>branco virado para a frente</b>: gire o U até o meio ficar na frente do centro da outra cor dele e faça <b>U\' R\' F R</b>.',
+        },
+      },
+      corners: {
+        title: 'Cantos brancos',
+        text: 'Coloque um canto branco <b>em cima do lugar dele</b>, na frente à direita (entre os centros das cores dele). Repita <b>R U R\' U\'</b> até ele descer certinho: 1, 3 ou 5 vezes, conforme o lado para onde o branco está virado. Se um canto estiver embaixo no lugar errado, faça R U R\' U\' uma vez com ele na frente à direita para trazê-lo para cima.',
+        cases: {
+          once: 'Resolve com 1 vez.',
+          three: 'Resolve com 3 vezes.',
+          five: 'Resolve com 5 vezes.',
+        },
+      },
+      middle: {
+        title: 'Segunda camada',
+        text: 'Procure um meio em cima <b>sem amarelo</b>. Gire o U até a cor da frente dele ficar em cima do centro da mesma cor (forma um T). Depois veja para que lado vai a cor de cima do meio. Se um meio estiver na segunda camada no lugar errado, use qualquer um dos algoritmos para tirá-lo de lá.',
+        cases: {
+          right: 'Vai para a <b>direita</b>: <b>U R U\' R\' U\' F\' U F</b>.',
+          left: 'Vai para a <b>esquerda</b>: <b>U\' L\' U L U F U\' F\'</b>.',
+        },
+      },
+      yellowCross: {
+        title: 'Cruz amarela',
+        text: 'Olhe só os meios de cima com amarelo para cima (ignore os cantos). O algoritmo é <b>F R U R\' U\' F\'</b>.',
+        cases: {
+          line: '<b>Linha</b> deitada (esquerda para direita): faça o algoritmo uma vez.',
+          l: '<b>L</b>: segure o L apontando para trás e para a esquerda e faça o algoritmo duas vezes.',
+          dot: '<b>Ponto</b> (só o centro): faça o algoritmo, gire o U até o L ficar atrás à esquerda e faça mais duas vezes.',
+        },
+      },
+      yellowFace: {
+        title: 'Face amarela',
+        text: 'Segure o cubo com um canto sem amarelo em cima <b>na frente à direita</b> e repita <b>R\' D\' R D</b> até o amarelo dele ficar em cima (2 ou 4 vezes). As camadas de baixo vão se bagunçar: <b>é normal</b>. Depois gire <b>só o U</b> para trazer o próximo canto sem amarelo para a frente à direita e repita. Não gire o cubo inteiro: no último canto, tudo volta ao lugar.',
+        cases: {
+          twoCorners: 'Dois cantos sem amarelo em cima: 2 vezes no primeiro, U, e 4 vezes no segundo.',
+        },
+      },
+      yellowEdges: {
+        title: 'Meios amarelos no lugar',
+        text: 'Um meio está certo quando a cor do lado dele bate com o centro do lado. Gire o U procurando a posição com <b>exatamente um meio certo</b>. Segure o cubo com esse meio <b>atrás</b> e faça <b>R U\' R U R U R U\' R\' U\' R2</b> (uma ou duas vezes). Se nenhuma posição tiver só um meio certo, faça o algoritmo uma vez e procure de novo.',
+        cases: {
+          cycle: 'O meio de trás já está certo; os outros três trocam de lugar.',
+        },
+      },
+      yellowCorners: {
+        title: 'Cantos amarelos no lugar',
+        text: 'Um canto está certo quando as cores dele batem com os três centros em volta. Gire o cubo inteiro (sem mexer no U) até um canto certo ficar <b>na frente à esquerda</b> e faça <b>R\' F R\' B2 R F\' R\' B2 R2</b>. Se precisar, repita. Se nenhum canto estiver certo, faça o algoritmo uma vez de qualquer posição e procure de novo.',
+        cases: {
+          cycle: 'O canto da frente à esquerda já está certo; os outros três trocam de lugar.',
+        },
+      },
+    },
   },
 }

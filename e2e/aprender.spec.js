@@ -37,3 +37,14 @@ test('lição do timer explica a inspeção e as médias', async ({ page }) => {
   await expect(page.getByTestId('lesson')).toContainText('+2 no tempo')
   await expect(page.getByTestId('lesson')).toContainText('12.83')
 })
+
+test('método iniciante mostra os 7 passos com os exemplos', async ({ page }) => {
+  await page.goto('./#/learn/beginner')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Método iniciante')
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(7)
+  await expect(page.getByTestId('beginner-case')).toHaveCount(13)
+  const first = page.getByTestId('beginner-case').first()
+  await expect(first.locator('twisty-player')).toHaveCount(1)
+  await first.getByRole('button', { name: 'Ver' }).click()
+  await expect(page.getByTestId('beginner-case').last()).toContainText("R' F R' B2 R F' R' B2 R2")
+})

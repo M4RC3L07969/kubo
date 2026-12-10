@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { routeHref } from '@/hooks/use-route'
 import { cn } from '@/lib/utils'
 
+import { BeginnerLesson } from './learn/beginner-lesson'
 import { HoldingLesson } from './learn/holding-lesson'
 import { NotationLesson } from './learn/notation-lesson'
 import { ScramblingLesson } from './learn/scrambling-lesson'
@@ -19,6 +20,7 @@ const LESSONS = [
   { id: 'holding', Component: HoldingLesson },
   { id: 'notation', Component: NotationLesson },
   { id: 'scrambling', Component: ScramblingLesson },
+  { id: 'beginner', Component: BeginnerLesson },
   { id: 'timer', Component: TimerLesson },
 ]
 

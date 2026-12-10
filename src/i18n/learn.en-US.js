@@ -10,6 +10,7 @@ export default {
     holding: 'Holding the cube',
     notation: 'Notation',
     scrambling: 'How to scramble',
+    beginner: 'Beginner method',
     timer: 'Using the timer',
   },
 
@@ -123,5 +124,71 @@ export default {
     sessionsTitle: 'Sessions and records',
     sessions:
       'Each session keeps its own times and records. Use one per event or per goal (for example "3x3 practice" and "3x3 with inspection"). Everything that was a record when it happened is red in the list, and the Chart button shows your progress.',
+  },
+  beginner: {
+    intro:
+      'The layer-by-layer method solves the cube in 7 steps with only a few algorithms. It is the most common path to a first solve, and the base of CFOP, which the fastest solvers use.',
+    hold:
+      'After scrambling, <b>turn the cube upside down</b>: white on the bottom, yellow on top, and green still in front. All the examples below use this position. If you need a refresher on notation (R, U, F…), see the notation lesson.',
+    play: 'Watch',
+    caseLabel: 'Example',
+    done: 'Done! If only the top layer needs turning, turn U until everything lines up.',
+    steps: {
+      cross: {
+        title: 'White cross',
+        text: 'Build a white cross on the bottom, with the other color of each edge matching the side center. This step has no fixed algorithm: it is intuitive. Tip: first gather the 4 white edges around the yellow center (the "daisy"), then bring them down one at a time.',
+        cases: {
+          top: 'White edge on top, with <b>white facing up</b>: turn U until the edge\'s other color is above its center, then do <b>F2</b>.',
+          side: 'White edge on top, with <b>white facing the front</b>: turn U until the edge is in front of its other color\'s center, then do <b>U\' R\' F R</b>.',
+        },
+      },
+      corners: {
+        title: 'White corners',
+        text: 'Put a white corner <b>above its spot</b>, at the front right (between the centers of its colors). Repeat <b>R U R\' U\'</b> until it drops in correctly: 1, 3 or 5 times, depending on where the white faces. If a corner is on the bottom in the wrong spot, do R U R\' U\' once with it at the front right to bring it up.',
+        cases: {
+          once: 'Solved with 1 repetition.',
+          three: 'Solved with 3 repetitions.',
+          five: 'Solved with 5 repetitions.',
+        },
+      },
+      middle: {
+        title: 'Second layer',
+        text: 'Find a top edge <b>without yellow</b>. Turn U until its front color sits above the center of the same color (it forms a T). Then check which way the edge\'s top color goes. If an edge is in the second layer in the wrong spot, use either algorithm to take it out.',
+        cases: {
+          right: 'It goes to the <b>right</b>: <b>U R U\' R\' U\' F\' U F</b>.',
+          left: 'It goes to the <b>left</b>: <b>U\' L\' U L U F U\' F\'</b>.',
+        },
+      },
+      yellowCross: {
+        title: 'Yellow cross',
+        text: 'Look only at the top edges with yellow facing up (ignore the corners). The algorithm is <b>F R U R\' U\' F\'</b>.',
+        cases: {
+          line: '<b>Line</b> lying left to right: do the algorithm once.',
+          l: '<b>L</b>: hold the L pointing back and left and do the algorithm twice.',
+          dot: '<b>Dot</b> (only the center): do the algorithm, turn U until the L is at the back left, then do it twice more.',
+        },
+      },
+      yellowFace: {
+        title: 'Yellow face',
+        text: 'Hold the cube with a top corner without yellow up <b>at the front right</b> and repeat <b>R\' D\' R D</b> until its yellow faces up (2 or 4 times). The bottom layers will get scrambled: <b>that is normal</b>. Then turn <b>only U</b> to bring the next corner without yellow up to the front right and repeat. Do not rotate the whole cube: after the last corner, everything comes back.',
+        cases: {
+          twoCorners: 'Two corners without yellow up: 2 times on the first, U, and 4 times on the second.',
+        },
+      },
+      yellowEdges: {
+        title: 'Yellow edges in place',
+        text: 'An edge is correct when its side color matches the side center. Turn U looking for the position with <b>exactly one correct edge</b>. Hold the cube with that edge <b>at the back</b> and do <b>R U\' R U R U R U\' R\' U\' R2</b> (once or twice). If no position has just one correct edge, do the algorithm once and look again.',
+        cases: {
+          cycle: 'The back edge is already correct; the other three swap places.',
+        },
+      },
+      yellowCorners: {
+        title: 'Yellow corners in place',
+        text: 'A corner is correct when its colors match the three centers around it. Rotate the whole cube (without turning U) until a correct corner is <b>at the front left</b> and do <b>R\' F R\' B2 R F\' R\' B2 R2</b>. Repeat if needed. If no corner is correct, do the algorithm once from any position and look again.',
+        cases: {
+          cycle: 'The front-left corner is already correct; the other three swap places.',
+        },
+      },
+    },
   },
 }
