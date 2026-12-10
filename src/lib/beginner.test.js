@@ -14,6 +14,8 @@ const MIDDLE_EDGES = [8, 9, 10, 11]
 const U_CORNERS = [0, 1, 2, 3]
 const D_CORNERS = [4, 5, 6, 7]
 const UB = 2
+const FR = 8
+const FL = 9
 const ULF = 3
 
 let kpuzzle
@@ -140,12 +142,15 @@ describe('o caso mostra a situação descrita no texto', () => {
     }
   })
 
-  it('segunda camada: primeira camada pronta e falta um meio', () => {
-    for (const id of ['right', 'left']) {
+  it('segunda camada: o meio que falta está atrás, com a cor da frente em cima', () => {
+    for (const [id, slot] of [['right', FR], ['left', FL]]) {
       const pattern = caseState('middle', id)
       expect(edgesPlaced(pattern, D_EDGES)).toBe(4)
       expect(cornersPlaced(pattern, D_CORNERS)).toBe(4)
       expect(edgesPlaced(pattern, MIDDLE_EDGES)).toBe(3)
+      expect(placed(pattern, 'EDGES', slot)).toBe(false)
+      expect(pattern.patternData.EDGES.pieces[UB]).toBe(reference.patternData.EDGES.pieces[slot])
+      expect(pattern.patternData.EDGES.orientation[UB]).toBe(0)
     }
   })
 
@@ -167,6 +172,7 @@ describe('o caso mostra a situação descrita no texto', () => {
     const pattern = caseState('yellowCorners', 'cycle')
     expect(placed(pattern, 'CORNERS', ULF)).toBe(true)
     expect(cornersPlaced(pattern, U_CORNERS)).toBe(1)
+    expect(U_CORNERS.every((i) => yellowUp(pattern, i))).toBe(true)
   })
 
   it('meios amarelos: o meio de trás já está no lugar', () => {
@@ -192,9 +198,9 @@ describe('as regras do texto funcionam em qualquer cubo', () => {
     }
   })
 
-  it('meios e depois cantos amarelos: as regras de posição sempre terminam o cubo', () => {
+  it('cantos e depois meios amarelos: as regras de posição sempre terminam o cubo', () => {
     const rand = random(3)
-    const AUF = ['', 'U', 'U2', "U'"]
+    const AUF = ['U4', 'U', 'U2', "U'"]
     const EDGE_TO_BACK = { 0: ['y2', 'y2'], 1: ["y'", 'y'], 2: ['', ''], 3: ['y', "y'"] }
     const CORNER_TO_FRONT_LEFT = { 0: ['y', "y'"], 1: ['y2', 'y2'], 2: ["y'", 'y'], 3: ['', ''] }
     const withRotation = ([before, after], alg) => `${before} ${alg} ${after}`.trim()
@@ -204,30 +210,30 @@ describe('as regras do texto funcionam em qualquer cubo', () => {
 
       for (let guard = 0; ; guard++) {
         expect(guard).toBeLessThan(6)
-        const counts = AUF.map((auf) => edgesPlaced(pattern.applyAlg(auf || 'U4'), U_EDGES))
+        const counts = AUF.map((auf) => cornersPlaced(pattern.applyAlg(auf), U_CORNERS))
         const all = counts.indexOf(4)
         if (all >= 0) {
-          pattern = pattern.applyAlg(AUF[all] || 'U4')
+          pattern = pattern.applyAlg(AUF[all])
           break
         }
         const one = counts.indexOf(1)
         if (one < 0) {
-          pattern = pattern.applyAlg(BEGINNER_ALGS.U_PERM)
+          pattern = pattern.applyAlg(BEGINNER_ALGS.A_PERM)
           continue
         }
-        pattern = pattern.applyAlg(AUF[one] || 'U4')
-        const solvedEdge = U_EDGES.find((i) => placed(pattern, 'EDGES', i))
-        pattern = pattern.applyAlg(withRotation(EDGE_TO_BACK[solvedEdge], BEGINNER_ALGS.U_PERM))
-      }
-      expect(edgesPlaced(pattern, U_EDGES)).toBe(4)
-
-      for (let guard = 0; cornersPlaced(pattern, U_CORNERS) < 4; guard++) {
-        expect(guard).toBeLessThan(5)
+        pattern = pattern.applyAlg(AUF[one])
         const solvedCorner = U_CORNERS.find((i) => placed(pattern, 'CORNERS', i))
+        pattern = pattern.applyAlg(withRotation(CORNER_TO_FRONT_LEFT[solvedCorner], BEGINNER_ALGS.A_PERM))
+      }
+      expect(cornersPlaced(pattern, U_CORNERS)).toBe(4)
+
+      for (let guard = 0; edgesPlaced(pattern, U_EDGES) < 4; guard++) {
+        expect(guard).toBeLessThan(4)
+        const solvedEdge = U_EDGES.find((i) => placed(pattern, 'EDGES', i))
         const alg =
-          solvedCorner === undefined
-            ? BEGINNER_ALGS.A_PERM
-            : withRotation(CORNER_TO_FRONT_LEFT[solvedCorner], BEGINNER_ALGS.A_PERM)
+          solvedEdge === undefined
+            ? BEGINNER_ALGS.U_PERM
+            : withRotation(EDGE_TO_BACK[solvedEdge], BEGINNER_ALGS.U_PERM)
         pattern = pattern.applyAlg(alg)
       }
       expect(isSolved(pattern)).toBe(true)

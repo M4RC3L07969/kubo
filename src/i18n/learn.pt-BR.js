@@ -155,10 +155,10 @@ export default {
       },
       middle: {
         title: 'Segunda camada',
-        text: 'Procure um meio em cima <b>sem amarelo</b>. Gire o U até a cor da frente dele ficar em cima do centro da mesma cor (forma um T). Depois veja para que lado vai a cor de cima do meio. Se um meio estiver na segunda camada no lugar errado, use qualquer um dos algoritmos para tirá-lo de lá.',
+        text: 'Procure um meio em cima <b>sem amarelo</b>. Gire o U até ele ficar <b>atrás</b>, com a cor de cima dele igual ao <b>centro da frente</b>. A outra cor do meio (a que está virada para trás) diz para que lado ele vai. Se um meio estiver na segunda camada no lugar errado, use qualquer um dos algoritmos para tirá-lo de lá.',
         cases: {
-          right: 'Vai para a <b>direita</b>: <b>U R U\' R\' U\' F\' U F</b>.',
-          left: 'Vai para a <b>esquerda</b>: <b>U\' L\' U L U F U\' F\'</b>.',
+          right: 'A cor de trás é a do <b>centro da direita</b>: <b>F\' R U R\' U\' R\' F R</b>.',
+          left: 'A cor de trás é a do <b>centro da esquerda</b>: <b>F L\' U\' L U L F\' L\'</b>.',
         },
       },
       yellowCross: {
@@ -177,18 +177,18 @@ export default {
           twoCorners: 'Dois cantos sem amarelo em cima: 2 vezes no primeiro, U, e 4 vezes no segundo.',
         },
       },
-      yellowEdges: {
-        title: 'Meios amarelos no lugar',
-        text: 'Um meio está certo quando a cor do lado dele bate com o centro do lado. Gire o U procurando a posição com <b>exatamente um meio certo</b>. Segure o cubo com esse meio <b>atrás</b> e faça <b>R U\' R U R U R U\' R\' U\' R2</b> (uma ou duas vezes). Se nenhuma posição tiver só um meio certo, faça o algoritmo uma vez e procure de novo.',
-        cases: {
-          cycle: 'O meio de trás já está certo; os outros três trocam de lugar.',
-        },
-      },
       yellowCorners: {
         title: 'Cantos amarelos no lugar',
-        text: 'Um canto está certo quando as cores dele batem com os três centros em volta. Gire o cubo inteiro (sem mexer no U) até um canto certo ficar <b>na frente à esquerda</b> e faça <b>R\' F R\' B2 R F\' R\' B2 R2</b>. Se precisar, repita. Se nenhum canto estiver certo, faça o algoritmo uma vez de qualquer posição e procure de novo.',
+        text: 'Um canto está certo quando as cores dele batem com os três centros em volta (todos já têm o amarelo em cima). Gire o U procurando a posição com <b>exatamente um canto certo</b>. Gire o cubo inteiro até esse canto ficar <b>na frente à esquerda</b> e faça <b>R\' F R\' B2 R F\' R\' B2 R2</b> (uma ou duas vezes). Se nenhuma posição do U tiver só um canto certo, faça o algoritmo uma vez e procure de novo.',
         cases: {
           cycle: 'O canto da frente à esquerda já está certo; os outros três trocam de lugar.',
+        },
+      },
+      yellowEdges: {
+        title: 'Meios amarelos no lugar',
+        text: 'Com os cantos prontos, <b>não gire mais o U</b>. Um meio está certo quando a cor do lado dele bate com o centro do lado. Gire o cubo inteiro até um meio certo ficar <b>atrás</b> e faça <b>R U\' R U R U R U\' R\' U\' R2</b> (uma ou duas vezes). Se nenhum meio estiver certo, faça o algoritmo uma vez de qualquer lado e procure de novo.',
+        cases: {
+          cycle: 'O meio de trás já está certo; os outros três trocam de lugar.',
         },
       },
     },

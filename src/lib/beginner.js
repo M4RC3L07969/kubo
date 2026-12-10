@@ -7,8 +7,9 @@
  * continuar na frente); os testes conferem que cada caso mostra a situação
  * descrita e que as regras do texto funcionam em qualquer cubo.
  *
- * Os meios amarelos vêm antes dos cantos: com os meios no lugar, a troca que
- * falta nos cantos sempre se resolve só com o algoritmo de 3 cantos.
+ * Os cantos amarelos vêm antes dos meios. Para o algoritmo de 3 cantos sempre
+ * bastar, a regra procura a posição do U com exatamente um canto certo; depois,
+ * com os cantos prontos, os meios se resolvem sem girar o U.
  */
 
 const YELLOW_CROSS = "F R U R' U' F'"
@@ -46,8 +47,8 @@ export const BEGINNER_STEPS = [
   {
     id: 'middle',
     cases: [
-      { id: 'right', alg: "U R U' R' U' F' U F" },
-      { id: 'left', alg: "U' L' U L U F U' F'" },
+      { id: 'right', alg: "F' R U R' U' R' F R" },
+      { id: 'left', alg: "F L' U' L U L F' L'" },
     ],
   },
   {
@@ -63,12 +64,12 @@ export const BEGINNER_STEPS = [
     cases: [{ id: 'twoCorners', alg: `${repeat(TWIST, 2)} U ${repeat(TWIST, 4)} U'` }],
   },
   {
-    id: 'yellowEdges',
-    cases: [{ id: 'cycle', alg: U_PERM }],
-  },
-  {
     id: 'yellowCorners',
     cases: [{ id: 'cycle', alg: A_PERM }],
+  },
+  {
+    id: 'yellowEdges',
+    cases: [{ id: 'cycle', alg: U_PERM }],
   },
 ]
 

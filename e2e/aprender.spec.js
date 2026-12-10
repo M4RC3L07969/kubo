@@ -46,5 +46,5 @@ test('método iniciante mostra os 7 passos com os exemplos', async ({ page }) =>
   const first = page.getByTestId('beginner-case').first()
   await expect(first.locator('twisty-player')).toHaveCount(1)
   await first.getByRole('button', { name: 'Ver' }).click()
-  await expect(page.getByTestId('beginner-case').last()).toContainText("R' F R' B2 R F' R' B2 R2")
+  await expect(page.getByTestId('beginner-case').last()).toContainText("R U' R U R U R U' R' U' R2")
 })

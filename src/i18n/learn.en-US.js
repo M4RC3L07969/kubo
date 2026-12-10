@@ -153,10 +153,10 @@ export default {
       },
       middle: {
         title: 'Second layer',
-        text: 'Find a top edge <b>without yellow</b>. Turn U until its front color sits above the center of the same color (it forms a T). Then check which way the edge\'s top color goes. If an edge is in the second layer in the wrong spot, use either algorithm to take it out.',
+        text: 'Find a top edge <b>without yellow</b>. Turn U until it is <b>at the back</b>, with its top color matching the <b>front center</b>. The edge\'s other color (the one facing back) tells which way it goes. If an edge is in the second layer in the wrong spot, use either algorithm to take it out.',
         cases: {
-          right: 'It goes to the <b>right</b>: <b>U R U\' R\' U\' F\' U F</b>.',
-          left: 'It goes to the <b>left</b>: <b>U\' L\' U L U F U\' F\'</b>.',
+          right: 'Its back color matches the <b>right center</b>: <b>F\' R U R\' U\' R\' F R</b>.',
+          left: 'Its back color matches the <b>left center</b>: <b>F L\' U\' L U L F\' L\'</b>.',
         },
       },
       yellowCross: {
@@ -175,18 +175,18 @@ export default {
           twoCorners: 'Two corners without yellow up: 2 times on the first, U, and 4 times on the second.',
         },
       },
-      yellowEdges: {
-        title: 'Yellow edges in place',
-        text: 'An edge is correct when its side color matches the side center. Turn U looking for the position with <b>exactly one correct edge</b>. Hold the cube with that edge <b>at the back</b> and do <b>R U\' R U R U R U\' R\' U\' R2</b> (once or twice). If no position has just one correct edge, do the algorithm once and look again.',
-        cases: {
-          cycle: 'The back edge is already correct; the other three swap places.',
-        },
-      },
       yellowCorners: {
         title: 'Yellow corners in place',
-        text: 'A corner is correct when its colors match the three centers around it. Rotate the whole cube (without turning U) until a correct corner is <b>at the front left</b> and do <b>R\' F R\' B2 R F\' R\' B2 R2</b>. Repeat if needed. If no corner is correct, do the algorithm once from any position and look again.',
+        text: 'A corner is correct when its colors match the three centers around it (they all have yellow on top already). Turn U looking for the position with <b>exactly one correct corner</b>. Rotate the whole cube until that corner is <b>at the front left</b> and do <b>R\' F R\' B2 R F\' R\' B2 R2</b> (once or twice). If no U position has just one correct corner, do the algorithm once and look again.',
         cases: {
           cycle: 'The front-left corner is already correct; the other three swap places.',
+        },
+      },
+      yellowEdges: {
+        title: 'Yellow edges in place',
+        text: 'With the corners done, <b>do not turn U anymore</b>. An edge is correct when its side color matches the side center. Rotate the whole cube until a correct edge is <b>at the back</b> and do <b>R U\' R U R U R U\' R\' U\' R2</b> (once or twice). If no edge is correct, do the algorithm once from any side and look again.',
+        cases: {
+          cycle: 'The back edge is already correct; the other three swap places.',
         },
       },
     },
