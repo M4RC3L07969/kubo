@@ -12,6 +12,108 @@ export default {
     scrambling: 'How to scramble',
     beginner: 'Beginner method',
     timer: 'Using the timer',
+    f2l: 'F2L',
+    oll2: '2-look OLL',
+    pll2: '2-look PLL',
+    oll: 'Full OLL',
+    pll: 'Full PLL',
+  },
+  groups: {
+    algorithms: 'Algorithms (CFOP)',
+  },
+  algs: {
+    caseCount_one: '{{count}} case',
+    caseCount_other: '{{count}} cases',
+    adjust: 'Turn U (U, U\' or U2) until your face matches the drawing.',
+    main: 'Main',
+    alternative: 'Alternative',
+    play: 'Play',
+    copy: 'Copy',
+    copied: 'Copied',
+    f2l: {
+      intro:
+        'F2L (first two layers) pairs a white corner with the edge that goes next to it and inserts both at once into a <b>slot</b>, the space between two centers in the second layer. Solve the white cross on the bottom first. The drawings show the <b>front right</b> slot: the pair\'s corner and edge are colored, and last-layer pieces are gray. For another slot, rotate the whole cube until it is at the front right.',
+      groups: {
+        basic: 'Basic inserts',
+        repositionEdge: 'Reposition the edge',
+        flipCorner: 'Reposition the edge and flip the corner',
+        splitPair: 'Split pair',
+        pairOnSide: 'Pair made on the side',
+        weird: 'Weird cases',
+        cornerInSlot: 'Corner in slot, edge on top',
+        edgeInSlot: 'Edge in slot, corner on top',
+        bothInSlot: 'Corner and edge in slot',
+      },
+    },
+    oll2: {
+      intro:
+        '2-look OLL makes the top face yellow with just <b>10 algorithms</b>: first the yellow cross (3 cases), then the corners (7 cases). It is the shortest path from the beginner method to full OLL.',
+      groups: {
+        edges: 'Yellow cross',
+        corners: 'Yellow corners',
+      },
+      tips: {
+        edges:
+          'Look only at the edges with yellow on top (the corners are gray in the drawing). Hold the <b>line</b> lying left to right; the <b>L</b> with yellow at the back and left. For the <b>dot</b>, the algorithm does both in a row.',
+        corners:
+          'With the cross done, count the corners with yellow on top: <b>one</b> is Sune or Anti-Sune; <b>none</b> is H or Pi; <b>two</b> is U, T or L. To tell similar ones apart, look at the yellow on the sides, as in the drawing.',
+      },
+      cases: {
+        line: 'Line',
+        l: 'L',
+        dot: 'Dot',
+      },
+    },
+    pll2: {
+      intro:
+        '2-look PLL places the last layer with <b>6 algorithms</b>: first the corners (2 cases), then the edges (4 cases). The arrows show where each piece goes.',
+      groups: {
+        corners: 'Corners',
+        edges: 'Edges',
+      },
+      tips: {
+        corners:
+          'Look for <b>headlights</b>: two corners on one side with the same color. If you find them, put the headlights <b>on the left</b> and do the T. If no side has headlights, the swap is diagonal: do the Y from any side. If all four sides have headlights, the corners are already done.',
+        edges:
+          'Turn U until the corners match the centers. If three edges cycle, it is <b>Ua</b> or <b>Ub</b>: hold the solved side as in the drawing. If all four are swapped, it is <b>H</b> (swaps opposites) or <b>Z</b> (swaps neighbors).',
+      },
+      cases: {
+        headlights: 'Headlights (T)',
+        diagonal: 'Diagonal (Y)',
+      },
+    },
+    oll: {
+      intro:
+        'Full OLL makes the top face yellow with <b>a single algorithm</b> instead of two. There are 57 cases, grouped by the shape of the yellow. No need to learn them all at once: start with the 7 cross cases (the same as 2-look OLL) and keep adding.',
+      groups: {
+        cross: 'Cross done',
+        dot: 'Dot (no edges)',
+        line: 'Line',
+        t: 'T',
+        p: 'P',
+        c: 'C',
+        square: 'Square',
+        smallLightning: 'Small lightning',
+        bigLightning: 'Big lightning',
+        fish: 'Fish',
+        knight: 'Knight move',
+        w: 'W',
+        l: 'L',
+        awkward: 'Awkward',
+        cornersOriented: 'Corners done',
+      },
+    },
+    pll: {
+      intro:
+        'Full PLL places the whole last layer with <b>a single algorithm</b>. There are 21 cases. The arrows show where each piece goes; double-headed ones are swaps.',
+      groups: {
+        edges: 'Edges only',
+        corners: 'Corners only',
+        adjacent: 'Adjacent swap',
+        g: 'G perms',
+        diagonal: 'Diagonal swap',
+      },
+    },
   },
 
   holding: {

@@ -9,19 +9,30 @@ import { Button } from '@/components/ui/button'
 import { routeHref } from '@/hooks/use-route'
 import { cn } from '@/lib/utils'
 
+import { AlgSetLesson } from './learn/alg-set-lesson'
 import { BeginnerLesson } from './learn/beginner-lesson'
 import { HoldingLesson } from './learn/holding-lesson'
 import { NotationLesson } from './learn/notation-lesson'
 import { ScramblingLesson } from './learn/scrambling-lesson'
 import { TimerLesson } from './learn/timer-lesson'
 
-/** Lições na ordem em que aparecem. `id` vira o endereço (`#/learn/notation`). */
+const algLesson = (id) => ({ id, group: 'algorithms', Component: () => <AlgSetLesson setId={id} /> })
+
+/**
+ * Lições na ordem em que aparecem. `id` vira o endereço (`#/learn/notation`);
+ * `group` abre um bloco com título na lista.
+ */
 const LESSONS = [
   { id: 'holding', Component: HoldingLesson },
   { id: 'notation', Component: NotationLesson },
   { id: 'scrambling', Component: ScramblingLesson },
   { id: 'beginner', Component: BeginnerLesson },
   { id: 'timer', Component: TimerLesson },
+  algLesson('f2l'),
+  algLesson('oll2'),
+  algLesson('pll2'),
+  algLesson('oll'),
+  algLesson('pll'),
 ]
 
 /**
@@ -54,6 +65,11 @@ export default function LearnPage({ section, headerRight }) {
           <ol className="-mx-4 flex gap-1 overflow-x-auto px-4 md:sticky md:top-4 md:mx-0 md:flex-col md:px-0">
             {LESSONS.map((item, position) => (
               <li key={item.id} className="shrink-0">
+                {item.group && item.group !== LESSONS[position - 1]?.group && (
+                  <div className="hidden px-3 pt-4 pb-1 text-xs font-medium tracking-wide text-muted-foreground uppercase md:block">
+                    {t(`learn.groups.${item.group}`)}
+                  </div>
+                )}
                 <a
                   href={routeHref('learn', item.id)}
                   aria-current={item.id === lesson.id ? 'page' : undefined}
@@ -73,7 +89,7 @@ export default function LearnPage({ section, headerRight }) {
 
         <article className="min-w-0 flex-1 leading-relaxed" data-testid="lesson">
           <h1 className="mb-4 text-2xl font-semibold tracking-tight">{t(`learn.sections.${lesson.id}`)}</h1>
-          <lesson.Component />
+          <lesson.Component key={lesson.id} />
 
           <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
             {previous ? (

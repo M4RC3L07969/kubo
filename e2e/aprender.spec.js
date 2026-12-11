@@ -48,3 +48,23 @@ test('método iniciante mostra os 7 passos com os exemplos', async ({ page }) =>
   await first.getByRole('button', { name: 'Ver' }).click()
   await expect(page.getByTestId('beginner-case').last()).toContainText("R U' R U R U R U' R' U' R2")
 })
+
+test('algoritmos: cada conjunto tem todos os casos e abre a animação', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const totals = { f2l: 41, oll2: 10, pll2: 6, oll: 57, pll: 21 }
+  for (const [id, total] of Object.entries(totals)) {
+    await page.goto(`./#/learn/${id}`)
+    await expect(page.getByTestId('alg-case')).toHaveCount(total)
+    await expect(page.getByTestId('alg-case').first().locator('svg polygon, svg rect').first()).toBeVisible()
+  }
+
+  await page.getByTestId('alg-case').filter({ hasText: 'Ua' }).click()
+  const dialog = page.getByTestId('alg-dialog')
+  await expect(dialog.getByRole('heading')).toHaveText('Ua')
+  await expect(dialog.locator('twisty-player')).toHaveCount(1)
+  await expect(dialog.getByTestId('alg-list').locator('li')).toHaveCount(2)
+  await dialog.getByRole('button', { name: 'Copiar' }).first().click()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("M2 U M U2 M' U M2")
+  await dialog.getByRole('button', { name: 'Ver' }).nth(1).click()
+  await expect(dialog.locator('li').nth(1)).toHaveClass(/bg-muted/)
+})

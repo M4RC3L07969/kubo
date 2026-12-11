@@ -12,6 +12,108 @@ export default {
     scrambling: 'Como embaralhar',
     beginner: 'Método iniciante',
     timer: 'Como usar o timer',
+    f2l: 'F2L',
+    oll2: 'OLL em 2 etapas',
+    pll2: 'PLL em 2 etapas',
+    oll: 'OLL completa',
+    pll: 'PLL completa',
+  },
+  groups: {
+    algorithms: 'Algoritmos (CFOP)',
+  },
+  algs: {
+    caseCount_one: '{{count}} caso',
+    caseCount_other: '{{count}} casos',
+    adjust: 'Gire o U (U, U\' ou U2) até a sua face ficar igual ao desenho.',
+    main: 'Principal',
+    alternative: 'Alternativa',
+    play: 'Ver',
+    copy: 'Copiar',
+    copied: 'Copiado',
+    f2l: {
+      intro:
+        'A F2L (primeiras duas camadas) junta um canto branco com o meio que vai ao lado dele e coloca os dois de uma vez no <b>slot</b>, o espaço entre dois centros na segunda camada. Faça a cruz branca embaixo antes. Os desenhos mostram o slot da <b>frente à direita</b>: o canto e o meio do par estão coloridos, e o que é da última camada fica cinza. Para outro slot, gire o cubo inteiro até ele ficar na frente à direita.',
+      groups: {
+        basic: 'Inserções básicas',
+        repositionEdge: 'Meio para reposicionar',
+        flipCorner: 'Meio para reposicionar e canto para girar',
+        splitPair: 'Par separado',
+        pairOnSide: 'Par formado do lado',
+        weird: 'Casos estranhos',
+        cornerInSlot: 'Canto no slot, meio em cima',
+        edgeInSlot: 'Meio no slot, canto em cima',
+        bothInSlot: 'Canto e meio no slot',
+      },
+    },
+    oll2: {
+      intro:
+        'A OLL em 2 etapas deixa a face de cima amarela com só <b>10 algoritmos</b>: primeiro a cruz amarela (3 casos), depois os cantos (7 casos). É o caminho mais curto entre o método iniciante e a OLL completa.',
+      groups: {
+        edges: 'Cruz amarela',
+        corners: 'Cantos amarelos',
+      },
+      tips: {
+        edges:
+          'Olhe só os meios com amarelo em cima (no desenho, os cantos ficam cinza). Na <b>linha</b>, deixe-a deitada, da esquerda para a direita; no <b>L</b>, com o amarelo atrás e à esquerda. No <b>ponto</b>, o algoritmo faz as duas coisas seguidas.',
+        corners:
+          'Com a cruz pronta, conte os cantos com amarelo em cima: <b>um</b> é Sune ou Anti-Sune; <b>nenhum</b> é H ou Pi; <b>dois</b> é U, T ou L. Para separar os parecidos, olhe o amarelo nas laterais, como no desenho.',
+      },
+      cases: {
+        line: 'Linha',
+        l: 'L',
+        dot: 'Ponto',
+      },
+    },
+    pll2: {
+      intro:
+        'A PLL em 2 etapas põe a última camada no lugar com <b>6 algoritmos</b>: primeiro os cantos (2 casos), depois os meios (4 casos). As setas mostram para onde cada peça vai.',
+      groups: {
+        corners: 'Cantos',
+        edges: 'Meios',
+      },
+      tips: {
+        corners:
+          'Procure <b>faróis</b>: dois cantos de um mesmo lado com a mesma cor. Se achar, deixe os faróis <b>à esquerda</b> e faça a T. Se não houver faróis em nenhum lado, a troca é na diagonal: faça a Y de qualquer lado. Se os quatro lados tiverem faróis, os cantos já estão certos.',
+        edges:
+          'Gire o U até os cantos baterem com os centros. Se três meios trocam em ciclo, é a <b>Ua</b> ou a <b>Ub</b>: segure o lado pronto como no desenho. Se os quatro estão trocados, é a <b>H</b> (troca os opostos) ou a <b>Z</b> (troca os vizinhos).',
+      },
+      cases: {
+        headlights: 'Faróis (T)',
+        diagonal: 'Diagonal (Y)',
+      },
+    },
+    oll: {
+      intro:
+        'A OLL completa deixa a face de cima amarela com <b>um algoritmo só</b>, em vez de dois. São 57 casos, agrupados pelo formato do amarelo. Não precisa aprender todos de uma vez: comece pelos 7 da cruz pronta (os mesmos da OLL em 2 etapas) e vá somando.',
+      groups: {
+        cross: 'Cruz pronta',
+        dot: 'Ponto (nenhum meio)',
+        line: 'Linha',
+        t: 'T',
+        p: 'P',
+        c: 'C',
+        square: 'Quadrado',
+        smallLightning: 'Raio pequeno',
+        bigLightning: 'Raio grande',
+        fish: 'Peixe',
+        knight: 'Cavalo',
+        w: 'W',
+        l: 'L',
+        awkward: 'Estranhos',
+        cornersOriented: 'Cantos prontos',
+      },
+    },
+    pll: {
+      intro:
+        'A PLL completa põe toda a última camada no lugar com <b>um algoritmo só</b>. São 21 casos. As setas mostram para onde cada peça vai; as de duas pontas são trocas.',
+      groups: {
+        edges: 'Só meios',
+        corners: 'Só cantos',
+        adjacent: 'Troca de vizinhos',
+        g: 'G',
+        diagonal: 'Troca na diagonal',
+      },
+    },
   },
 
   holding: {
