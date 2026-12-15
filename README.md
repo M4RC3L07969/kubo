@@ -33,7 +33,7 @@ O FTO passa a ser oficial na WCA em 2 de janeiro de 2027, e o Clock deixa de ser
 - **Importar do csTimer:** traz suas sessões de todas as modalidades acima com tempos, penalidades, embaralhamentos e datas.
 - **Aparência:** tema claro, escuro ou igual ao sistema. Funciona no celular: tocar no cronômetro faz o papel da barra de espaço.
 - **Aprender:** lições com cubo 3D animado: segurar o cubo (cores e posição padrão), notação (R, U, F, ', 2, Rw, M/E/S, x/y/z), como embaralhar passo a passo, o **método iniciante** em 7 passos (cada caso de exemplo e cada regra do texto são conferidos por testes num cubo virtual) e como usar o timer.
-- **Algoritmos (CFOP):** F2L (41 casos), OLL e PLL em 2 etapas (10 e 6) e OLL e PLL completas (57 e 21), cada caso com desenho, cubo 3D animado, alternativas e botão de copiar. Os testes conferem no cubo virtual que cada algoritmo resolve o caso com o nome dele, que nenhum caso se repete e que cada conjunto cobre todos os casos (numeração da wiki do speedsolving.com).
+- **Algoritmos (CFOP):** F2L (41 casos), OLL e PLL em 2 etapas (10 e 6) e OLL e PLL completas (57 e 21), cada caso com desenho, cubo 3D animado, alternativas e botão de copiar. Os testes conferem no cubo virtual que cada algoritmo resolve o caso com o nome dele, que nenhum caso se repete e que cada conjunto cobre todos os casos.
 - **Português e inglês:** abre em português se o navegador estiver em qualquer variação de português, e em inglês nos outros casos. Dá para escolher em **Opções → Idioma**.
 
 ## Como rodar

@@ -62,9 +62,15 @@ test('algoritmos: cada conjunto tem todos os casos e abre a animação', async (
   const dialog = page.getByTestId('alg-dialog')
   await expect(dialog.getByRole('heading')).toHaveText('Ua')
   await expect(dialog.locator('twisty-player')).toHaveCount(1)
-  await expect(dialog.getByTestId('alg-list').locator('li')).toHaveCount(2)
+  await expect(dialog.getByTestId('alg-list').locator('li')).toHaveCount(4)
   await dialog.getByRole('button', { name: 'Copiar' }).first().click()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("M2 U M U2 M' U M2")
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("y2 M2 U M U2 M' U M2")
   await dialog.getByRole('button', { name: 'Ver' }).nth(1).click()
   await expect(dialog.locator('li').nth(1)).toHaveClass(/bg-muted/)
+})
+
+test('algoritmos: a Z mostra o giro do U que falta no final', async ({ page }) => {
+  await page.goto('./#/learn/pll')
+  await page.getByTestId('alg-case').filter({ hasText: /^Z/ }).click()
+  await expect(page.getByTestId('alg-list').locator('li').first()).toContainText('No final, gire')
 })

@@ -47,7 +47,8 @@ function CaseDetails({ setId, selected, kpuzzle }) {
   const [choice, setChoice] = useState(0)
   const { item } = selected
   const alg = item.algs[choice]
-  const setup = useMemo(() => (kpuzzle ? algCase(kpuzzle, alg).setup : ''), [kpuzzle, alg])
+  const finalTurns = useMemo(() => (kpuzzle ? item.algs.map((text) => algCase(kpuzzle, text).auf) : []), [kpuzzle, item])
+  const { setup, auf } = useMemo(() => (kpuzzle ? algCase(kpuzzle, alg) : { setup: '', auf: '' }), [kpuzzle, alg])
 
   useEffect(() => {
     if (setup) playerRef.current?.replay()
@@ -64,7 +65,7 @@ function CaseDetails({ setId, selected, kpuzzle }) {
 
       <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start">
         <CaseDiagram kind={selected.kind} pattern={selected.pattern} title={caseName(item)} className="size-28 shrink-0" />
-        <CubePlayer ref={playerRef} setup={`z2 ${setup}`} alg={alg} controls className="max-w-60" tempo={1.2} />
+        <CubePlayer ref={playerRef} setup={`z2 ${setup}`} alg={`${alg} ${auf}`.trim()} controls className="max-w-60" tempo={1.2} />
       </div>
 
       <ol className="grid gap-1" data-testid="alg-list">
@@ -78,6 +79,9 @@ function CaseDetails({ setId, selected, kpuzzle }) {
                 {index === 0 ? t('learn.algs.main') : t('learn.algs.alternative')}
               </div>
               <code className="font-mono text-sm break-words">{text}</code>
+              {finalTurns[index] && (
+                <div className="text-xs text-muted-foreground">{t('learn.algs.finalTurn', { turn: finalTurns[index] })}</div>
+              )}
             </div>
             <Button size="sm" variant="outline" onClick={() => (index === choice ? playerRef.current?.replay() : setChoice(index))}>
               <Play /> {t('learn.algs.play')}

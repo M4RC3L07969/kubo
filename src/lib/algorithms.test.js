@@ -5,8 +5,9 @@ import { ALG_SETS, algCase, findAlgSet, invertAlg, setCases } from './algorithms
 import { lastLayerView } from './cube-facelets'
 
 /**
- * Um algoritmo de referência por caso (wiki do speedsolving.com), para conferir
- * que o nome de cada caso do banco é o mesmo da comunidade.
+ * Um algoritmo de referência por caso, de uma fonte diferente da do banco (wiki
+ * do speedsolving.com), para conferir que o nome de cada caso é o mesmo da
+ * comunidade. A F2L está renumerada para 1 a 41, como no banco.
  */
 const REFERENCE_OLL = {
   1: "R U2' R2' F R F' U2 R' F R F'",
@@ -128,11 +129,11 @@ const REFERENCE_F2L = {
   34: "U F' U F U2 F' U F",
   35: "U' R U R' U F' U' F",
   36: "U F' U' F U' R U R'",
-  38: "R' F R F' R U' R' U R U' R' U2 R U' R'",
-  39: "R U' R' U' R U R' U2 R U' R'",
-  40: "R U' R' U R U2' R' U R U' R'",
-  41: "r U' r' U2 r U r' R U R'",
-  42: "R U' R' r U' r' U2 r U r'",
+  37: "R' F R F' R U' R' U R U' R' U2 R U' R'",
+  38: "R U' R' U' R U R' U2 R U' R'",
+  39: "R U' R' U R U2' R' U R U' R'",
+  40: "r U' r' U2 r U r' R U R'",
+  41: "R U' R' r U' r' U2 r U r'",
 }
 
 
@@ -212,10 +213,15 @@ describe('invertAlg', () => {
 describe('algCase', () => {
   it('desfaz o giro de quem termina com o cubo virado (V com y no meio)', () => {
     const alg = "R' U R' U' y R' F' R2 U' R' U R' F R F"
-    const { setup, pattern } = caseOf(alg)
-    expect(setup.startsWith('y')).toBe(true)
+    const { setup, pattern, auf } = caseOf(alg)
     expect(f2lSolved(pattern)).toBe(true)
-    expect(JSON.stringify(solved.applyAlg(`${setup} ${alg} y'`).patternData)).toBe(JSON.stringify(solved.patternData))
+    expect(JSON.stringify(solved.applyAlg(`${setup} ${alg} y' ${auf}`).patternData)).toBe(JSON.stringify(solved.patternData))
+  })
+
+  it('escolhe o giro final que deixa o caso alinhado (Z com M termina pedindo U)', () => {
+    const { pattern, auf } = caseOf("M2 U M2 U M' U2 M2 U2 M'")
+    expect(auf).not.toBe('')
+    expect([0, 1, 2, 3].every((i) => isHome(pattern, 'CORNERS', i))).toBe(true)
   })
 })
 
