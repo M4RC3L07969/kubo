@@ -13,6 +13,9 @@ import { createDefaultData } from './storage'
  *
  * Conflitos: se a mesma linha mudou aqui e em outro aparelho, a alteração
  * pendente deste aparelho é mantida e enviada; a última a chegar na nuvem vale.
+ *
+ * O progresso nos algoritmos (`algs`, uma linha por caso) segue as mesmas
+ * revisões, mas nunca é apagado: voltar para "não sei" é só mais uma alteração.
  */
 
 export function isDirty(row) {
@@ -33,8 +36,13 @@ function isDisposableDefault(session) {
   return session.auto === true && session.solves.length === 0 && session.syncedRev === undefined
 }
 
+function algEntries(data) {
+  return Object.entries(data.algs ?? {})
+}
+
 export function hasPendingChanges(data) {
   return (
+    algEntries(data).some(([, entry]) => isDirty(entry)) ||
     data.tombstones.sessions.length > 0 ||
     data.tombstones.solves.length > 0 ||
     data.sessions.some((session) => sessionNeedsPush(session) || session.solves.some(isDirty))
@@ -79,9 +87,13 @@ export function collectPush(data) {
       if (isDirty(solve)) solves.push({ id: solve.id, rev: solve.rev ?? 0, row: toRemoteSolve(solve, session.id) })
     }
   }
+  const algs = algEntries(data)
+    .filter(([, entry]) => isDirty(entry))
+    .map(([key, entry]) => ({ id: key, rev: entry.rev ?? 0, row: { case_key: key, level: entry.level, alg: entry.alg } }))
   return {
     sessions,
     solves,
+    algs,
     deletedSessions: data.tombstones.sessions.map(({ id }) => id),
     deletedSolves: data.tombstones.solves.map(({ id }) => id),
   }
@@ -91,6 +103,7 @@ export function isEmptyPush(batch) {
   return (
     batch.sessions.length === 0 &&
     batch.solves.length === 0 &&
+    (batch.algs?.length ?? 0) === 0 &&
     batch.deletedSessions.length === 0 &&
     batch.deletedSolves.length === 0
   )
@@ -103,9 +116,17 @@ export function markPushed(data, batch) {
   const confirm = (row, revs) => (revs.has(row.id) ? { ...row, syncedRev: Math.max(revs.get(row.id), row.syncedRev ?? 0) } : row)
   const deletedSessions = new Set(batch.deletedSessions)
   const deletedSolves = new Set(batch.deletedSolves)
+  const algRevs = new Map((batch.algs ?? []).map((item) => [item.id, item.rev]))
+  const algs = algRevs.size === 0 ? data.algs : Object.fromEntries(
+    algEntries(data).map(([key, entry]) => [
+      key,
+      algRevs.has(key) ? { ...entry, syncedRev: Math.max(algRevs.get(key), entry.syncedRev ?? 0) } : entry,
+    ]),
+  )
 
   return {
     ...data,
+    algs,
     sessions: data.sessions.map((session) => {
       const solves = session.solves.some((solve) => solveRevs.has(solve.id))
         ? session.solves.map((solve) => confirm(solve, solveRevs))
@@ -165,11 +186,30 @@ function byDate(a, b) {
  * - Tempo de uma sessão que não existe aqui: é ignorado.
  *
  * @param {object} data dados locais
- * @param {{ sessions: object[], solves: object[], cursor: string|null }} remote
+ * @param {{ sessions: object[], solves: object[], algs?: object[], cursor: string|null }} remote
  */
 export function mergeRemote(data, remote) {
   const sync = data.sync ? { ...data.sync, cursor: remote.cursor ?? data.sync.cursor } : data.sync
-  if (remote.sessions.length === 0 && remote.solves.length === 0) return { ...data, sync }
+  const merged = mergeRemoteAlgs({ ...data, sync }, remote.algs ?? [])
+  if (remote.sessions.length === 0 && remote.solves.length === 0) return merged
+  return mergeRemoteSessions(merged, remote)
+}
+
+/** Progresso que veio da nuvem: vale, a não ser que o daqui tenha alteração pendente. */
+function mergeRemoteAlgs(data, rows) {
+  if (rows.length === 0) return data
+  const algs = { ...data.algs }
+  for (const row of rows) {
+    const local = algs[row.case_key]
+    if (local && isDirty(local)) continue
+    const rev = local?.rev ?? 0
+    algs[row.case_key] = { level: row.level, alg: row.alg ?? null, rev, syncedRev: rev }
+  }
+  return { ...data, algs }
+}
+
+function mergeRemoteSessions(data, remote) {
+  const { sync } = data
 
   const deletedSessions = new Set(data.tombstones.sessions.map(({ id }) => id))
   const deletedSolves = new Set(data.tombstones.solves.map(({ id }) => id))
@@ -258,9 +298,15 @@ export function forgetAccount(data) {
       sessions.push({ ...rest, ...(session.rev !== undefined && !session.auto ? { rev: 1 } : {}), solves: pendingSolves })
     }
   }
+  const algs = Object.fromEntries(
+    algEntries(data)
+      .filter(([, entry]) => isDirty(entry))
+      .map(([key, { level, alg }]) => [key, { level, alg, rev: 1 }]),
+  )
   return withValidCurrentSession({
     ...data,
     sessions,
+    algs,
     tombstones: { sessions: [], solves: [] },
     sync: null,
   })

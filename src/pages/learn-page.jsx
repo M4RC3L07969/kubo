@@ -16,7 +16,11 @@ import { NotationLesson } from './learn/notation-lesson'
 import { ScramblingLesson } from './learn/scrambling-lesson'
 import { TimerLesson } from './learn/timer-lesson'
 
-const algLesson = (id) => ({ id, group: 'algorithms', Component: () => <AlgSetLesson setId={id} /> })
+const algLesson = (id) => ({
+  id,
+  group: 'algorithms',
+  Component: (props) => <AlgSetLesson setId={id} {...props} />,
+})
 
 /**
  * Lições na ordem em que aparecem. `id` vira o endereço (`#/learn/notation`);
@@ -39,7 +43,7 @@ const LESSONS = [
  * Página Aprender: lista de lições (ao lado no computador, em abas roláveis no
  * celular) e a lição aberta, com anterior/próxima no fim.
  */
-export default function LearnPage({ section, headerRight }) {
+export default function LearnPage({ section, headerRight, progress, onProgress }) {
   const { t } = useTranslation()
   const index = Math.max(
     0,
@@ -89,7 +93,7 @@ export default function LearnPage({ section, headerRight }) {
 
         <article className="min-w-0 flex-1 leading-relaxed" data-testid="lesson">
           <h1 className="mb-4 text-2xl font-semibold tracking-tight">{t(`learn.sections.${lesson.id}`)}</h1>
-          <lesson.Component key={lesson.id} />
+          <lesson.Component key={lesson.id} progress={progress} onProgress={onProgress} />
 
           <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
             {previous ? (

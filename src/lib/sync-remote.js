@@ -11,6 +11,7 @@ const PULL_OVERLAP_MS = 2 * 60 * 1000
 
 const SESSION_COLUMNS = 'id, name, event, inspection, source_fingerprint, deleted, updated_at'
 const SOLVE_COLUMNS = 'id, session_id, ms, penalty, scramble, event, solved_at, inspection_ms, deleted, updated_at'
+const ALG_COLUMNS = 'case_key, level, alg, updated_at'
 
 function chunks(items, size) {
   const result = []
@@ -32,7 +33,8 @@ export class SyncError extends Error {
 
 /**
  * Envia um lote montado por `collectPush`. Sessões vão antes dos tempos,
- * porque cada tempo precisa da sua sessão já na nuvem.
+ * porque cada tempo precisa da sua sessão já na nuvem. O progresso nos
+ * algoritmos tem uma linha por caso e por pessoa, então é gravado por cima.
  */
 export async function pushChanges(client, batch) {
   for (const part of chunks(batch.sessions.map((item) => item.row), PUSH_CHUNK)) {
@@ -40,6 +42,9 @@ export async function pushChanges(client, batch) {
   }
   for (const part of chunks(batch.solves.map((item) => item.row), PUSH_CHUNK)) {
     check(await client.from('solves').upsert(part, { onConflict: 'id' }))
+  }
+  for (const part of chunks((batch.algs ?? []).map((item) => item.row), PUSH_CHUNK)) {
+    check(await client.from('alg_progress').upsert(part, { onConflict: 'user_id,case_key' }))
   }
   for (const part of chunks(batch.deletedSolves, PUSH_CHUNK)) {
     check(await client.from('solves').update({ deleted: true }).in('id', part))
@@ -49,14 +54,14 @@ export async function pushChanges(client, batch) {
   }
 }
 
-async function fetchChangedRows(client, table, columns, since) {
+async function fetchChangedRows(client, table, columns, since, key = 'id') {
   const rows = []
   for (let from = 0; ; from += PULL_PAGE) {
     let query = client.from(table).select(columns)
     if (since) query = query.gt('updated_at', since)
     const { data, error } = await query
       .order('updated_at', { ascending: true })
-      .order('id', { ascending: true })
+      .order(key, { ascending: true })
       .range(from, from + PULL_PAGE - 1)
     check({ error })
     rows.push(...data)
@@ -73,7 +78,8 @@ export async function pullChanges(client, cursor) {
   const since = cursor ? new Date(Date.parse(cursor) - PULL_OVERLAP_MS).toISOString() : null
   const sessions = await fetchChangedRows(client, 'sessions', SESSION_COLUMNS, since)
   const solves = await fetchChangedRows(client, 'solves', SOLVE_COLUMNS, since)
+  const algs = await fetchChangedRows(client, 'alg_progress', ALG_COLUMNS, since, 'case_key')
   let newest = cursor ? Date.parse(cursor) : -Infinity
-  for (const row of [...sessions, ...solves]) newest = Math.max(newest, Date.parse(row.updated_at))
-  return { sessions, solves, cursor: Number.isFinite(newest) ? new Date(newest).toISOString() : null }
+  for (const row of [...sessions, ...solves, ...algs]) newest = Math.max(newest, Date.parse(row.updated_at))
+  return { sessions, solves, algs, cursor: Number.isFinite(newest) ? new Date(newest).toISOString() : null }
 }

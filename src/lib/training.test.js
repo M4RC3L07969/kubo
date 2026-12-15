@@ -1,7 +1,10 @@
 import { cube3x3x3 } from 'cubing/puzzles'
 import { beforeAll, describe, expect, it } from 'vitest'
 
+import { scrambleKey } from './scramble'
+import { trainingCaseIds } from './training-cases'
 import {
+  casePattern,
   isOddPermutation,
   isSolvedUpToAuf,
   tidyScramble,
@@ -129,4 +132,73 @@ describe('trainingScramble', () => {
       expectValidTrainingState(flipped, mode, reference)
     }, 30_000)
   }
+})
+
+const T_PERM = "R U R' U' R' F R2 U' R' U' R U R' F'"
+const SUNE = "R U R' U R U2 R'"
+const TURNS = ['', 'U', 'U2', "U'"]
+
+function solvesWithTurns(pattern, alg, check) {
+  return TURNS.some((before) => TURNS.some((after) => check(pattern.applyAlg(`${before} ${alg} ${after}`))))
+}
+
+const isSolved = (pattern) => pattern.experimentalIsSolved({ ignorePuzzleOrientation: true, ignoreCenterOrientation: true })
+const lastLayerOriented = (pattern) =>
+  [0, 1, 2, 3].every((i) => pattern.patternData.EDGES.orientation[i] === 0 && pattern.patternData.CORNERS.orientation[i] === 0)
+
+describe('treino só com os casos escolhidos', () => {
+  it('PLL: o estado sorteado é sempre o caso escolhido, de qualquer lado', () => {
+    const setup = "F R U' R' U R U R2 F' R U R U' R'"
+    const random = seeded(7)
+    for (let n = 0; n < 20; n++) {
+      const pattern = casePattern(kpuzzle, 'pll', [setup], random)
+      expect(solvesWithTurns(pattern, T_PERM, isSolved)).toBe(true)
+    }
+  })
+
+  it('OLL: o amarelo é o do caso escolhido; as peças de cima trocam de lugar ao acaso', () => {
+    const setup = "R U2 R' U' R U' R'"
+    const random = seeded(11)
+    const permutations = new Set()
+    for (let n = 0; n < 20; n++) {
+      const pattern = casePattern(kpuzzle, 'oll', [setup], random)
+      expect(solvesWithTurns(pattern, SUNE, lastLayerOriented)).toBe(true)
+      permutations.add(pattern.patternData.EDGES.pieces.slice(0, 4).join())
+    }
+    expect(permutations.size).toBeGreaterThan(1)
+  })
+
+  it('trainingScramble com casos: o embaralhamento leva a um deles', async () => {
+    const scramble = await trainingScramble('pll', { cross: 'yellow', cases: ['T'] })
+    expect(solvesWithTurns(kpuzzle.defaultPattern().applyAlg(scramble), T_PERM, isSolved)).toBe(true)
+  }, 30_000)
+
+  it('a chave da fila muda com os casos escolhidos', () => {
+    expect(scrambleKey('treino-pll', 'white', [])).toBe('treino-pll:white')
+    expect(scrambleKey('treino-pll', 'white', ['Aa', 'T'])).toBe('treino-pll:white:Aa,T')
+    expect(scrambleKey('333', 'white', ['T'])).toBe('333')
+  })
+})
+
+describe('trainingCaseIds', () => {
+  const algs = {
+    'pll:T': { level: 'learning' },
+    'pll:Aa': { level: 'known' },
+    'pll:Ja': { level: 'learning' },
+    'oll:27': { level: 'learning' },
+  }
+  const settings = (pll) => ({ trainingCases: { pll, oll: { scope: 'all', picked: [] } } })
+
+  it('todos: sem restrição', () => {
+    expect(trainingCaseIds(settings({ scope: 'all', picked: ['T'] }), algs, 'pll')).toEqual([])
+  })
+
+  it('aprendendo: os marcados como aprendendo, só do conjunto certo', () => {
+    expect(trainingCaseIds(settings({ scope: 'learning', picked: [] }), algs, 'pll')).toEqual(['Ja', 'T'])
+    expect(trainingCaseIds(settings({ scope: 'all', picked: [] }), algs, 'oll')).toEqual([])
+  })
+
+  it('escolher: os escolhidos', () => {
+    expect(trainingCaseIds(settings({ scope: 'pick', picked: ['Z', 'H'] }), algs, 'pll')).toEqual(['H', 'Z'])
+  })
 })

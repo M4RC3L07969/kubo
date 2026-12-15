@@ -35,6 +35,38 @@ const SETTING_OPTIONS = {
   trainingCross: ['white', 'yellow'],
 }
 
+/** Treinos do timer que podem sortear só alguns casos (ids dos casos da lição). */
+export const TRAINING_CASE_SETS = ['pll', 'oll']
+export const TRAINING_SCOPES = ['all', 'learning', 'pick']
+
+function defaultTrainingCases() {
+  return Object.fromEntries(TRAINING_CASE_SETS.map((set) => [set, { scope: 'all', picked: [] }]))
+}
+
+/** Níveis de um caso de algoritmo; `none` é "não sei" (e fica guardado para sincronizar). */
+export const ALG_LEVELS = ['none', 'learning', 'known']
+
+const ALG_KEY_PATTERN = /^(f2l|oll|oll2|pll):[A-Za-z0-9]{1,8}$/
+const CASE_ID_PATTERN = /^[A-Za-z0-9]{1,8}$/
+const ALG_TEXT_PATTERN = /^[A-Za-z0-9' ]+$/
+const ALG_TEXT_MAX = 300
+
+/**
+ * Limpa um algoritmo digitado: tira parênteses e espaços sobrando. Devolve
+ * `null` se tiver caractere estranho ou passar de 300 letras (o mesmo limite
+ * do banco). Não confere se os movimentos existem: isso é com o cubo virtual.
+ */
+export function cleanAlgText(value) {
+  if (typeof value !== 'string') return null
+  const text = value.replace(/[()]/g, ' ').replace(/[’`´]/g, "'").replace(/\s+/g, ' ').trim()
+  if (!text || text.length > ALG_TEXT_MAX || !ALG_TEXT_PATTERN.test(text)) return null
+  return text
+}
+
+export function isAlgKey(value) {
+  return typeof value === 'string' && ALG_KEY_PATTERN.test(value)
+}
+
 const EVENT_IDS = new Set(EVENTS.map((event) => event.id))
 const PENALTIES = new Set(Object.values(PENALTY))
 
@@ -99,21 +131,56 @@ export function createDefaultData() {
   const session = createSession(i18n.t('session.defaultName', { n: 1 }), DEFAULT_EVENT, true, { auto: true })
   return {
     version: DATA_VERSION,
-    settings: { ...DEFAULT_SETTINGS },
+    settings: normalizeSettings(null),
     currentSessionId: session.id,
     sessions: [session],
+    algs: {},
     tombstones: { sessions: [], solves: [] },
     sync: null,
   }
 }
 
+function normalizeTrainingCases(raw) {
+  const result = defaultTrainingCases()
+  if (!raw || typeof raw !== 'object') return result
+  for (const set of TRAINING_CASE_SETS) {
+    const item = raw[set]
+    if (!item || typeof item !== 'object') continue
+    if (TRAINING_SCOPES.includes(item.scope)) result[set].scope = item.scope
+    if (Array.isArray(item.picked)) {
+      result[set].picked = [...new Set(item.picked.filter((id) => typeof id === 'string' && CASE_ID_PATTERN.test(id)))].slice(0, 100)
+    }
+  }
+  return result
+}
+
 function normalizeSettings(raw) {
-  const settings = { ...DEFAULT_SETTINGS }
+  const settings = { ...DEFAULT_SETTINGS, trainingCases: defaultTrainingCases() }
   if (!raw || typeof raw !== 'object') return settings
   for (const [key, options] of Object.entries(SETTING_OPTIONS)) {
     if (options.includes(raw[key])) settings[key] = raw[key]
   }
+  settings.trainingCases = normalizeTrainingCases(raw.trainingCases)
   return settings
+}
+
+/**
+ * Progresso nos algoritmos: `{ 'pll:T': { level, alg } }`. `alg` é o
+ * algoritmo escolhido (uma alternativa ou um colado), ou `null` para o
+ * principal. Entradas inválidas são descartadas.
+ */
+function normalizeAlgs(raw, keepSync) {
+  const algs = {}
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return algs
+  for (const [key, value] of Object.entries(raw)) {
+    if (!isAlgKey(key) || !value || typeof value !== 'object' || !ALG_LEVELS.includes(value.level)) continue
+    algs[key] = {
+      level: value.level,
+      alg: value.alg == null ? null : cleanAlgText(value.alg),
+      ...(keepSync ? normalizeRevision(value, true) : { rev: 1 }),
+    }
+  }
+  return algs
 }
 
 function isCounter(value) {
@@ -223,6 +290,7 @@ export function normalizeData(raw, { keepSync = false } = {}) {
     settings: normalizeSettings(raw.settings),
     currentSessionId,
     sessions,
+    algs: normalizeAlgs(raw.algs, keepSync),
     tombstones: keepSync ? normalizeTombstones(raw.tombstones) : { sessions: [], solves: [] },
     sync: keepSync ? normalizeSync(raw.sync) : null,
   }
@@ -286,6 +354,7 @@ export function serializeData(data) {
       settings: data.settings,
       currentSessionId: data.currentSessionId,
       sessions,
+      algs: Object.fromEntries(Object.entries(data.algs ?? {}).map(([key, value]) => [key, withoutRevision(value)])),
     },
     null,
     2,

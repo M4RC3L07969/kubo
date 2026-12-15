@@ -1,5 +1,5 @@
-import { Pencil, Plus } from 'lucide-react'
-import { useCallback, useMemo, useState } from 'react'
+import { ListChecks, Pencil, Plus } from 'lucide-react'
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AppHeader } from '@/components/app-header'
@@ -25,14 +25,20 @@ import { useCoarsePointer } from '@/hooks/use-coarse-pointer'
 import { useScrambles } from '@/hooks/use-scrambles'
 import { useTimer } from '@/hooks/use-timer'
 import { playInspectionAlert } from '@/lib/alerts'
-import { defaultInspection, eventName, PENALTY } from '@/lib/constants'
+import { defaultInspection, eventName, findEvent, PENALTY } from '@/lib/constants'
 import { inspectionPenalty } from '@/lib/inspection'
 import { averageDetail, computeSessionStats } from '@/lib/stats'
 import { scrambleKey } from '@/lib/scramble'
 import { nextSessionName } from '@/lib/storage'
+import { trainingCaseIds } from '@/lib/training-cases'
 import { formatMs } from '@/lib/time'
 import { PHASE } from '@/lib/timer-machine'
 import { cn } from '@/lib/utils'
+
+const TrainingCasesDialog = lazy(() => import('@/components/training-cases-dialog'))
+
+/** Treinos que podem sortear só alguns casos: o conjunto de algoritmos de cada um. */
+const CASE_SETS = { pll: 'pll', oll: 'oll' }
 
 function hintKey(inspection, touchDevice) {
   if (touchDevice) return inspection ? 'hint.touchInspection' : 'hint.touch'
@@ -46,7 +52,17 @@ function hintKey(inspection, touchDevice) {
  */
 export function TimerPage({ data, session, settings, actions, headerRight }) {
   const { t } = useTranslation()
-  const scrambles = useScrambles(scrambleKey(session.event, settings.trainingCross))
+  const caseSetId = CASE_SETS[findEvent(session.event)?.training] ?? null
+  const caseIds = useMemo(
+    () => (caseSetId ? trainingCaseIds(settings, data.algs, caseSetId) : []),
+    [caseSetId, settings, data.algs],
+  )
+  const learningCount = useMemo(
+    () => (caseSetId ? trainingCaseIds({ trainingCases: { [caseSetId]: { scope: 'learning' } } }, data.algs, caseSetId).length : 0),
+    [caseSetId, data.algs],
+  )
+  const [casesOpen, setCasesOpen] = useState(false)
+  const scrambles = useScrambles(scrambleKey(session.event, settings.trainingCross, caseIds))
   const [selectedSolveId, setSelectedSolveId] = useState(null)
   const [sessionDialog, setSessionDialog] = useState(null)
   const [statView, setStatView] = useState(null)
@@ -165,6 +181,17 @@ export function TimerPage({ data, session, settings, actions, headerRight }) {
               className="w-32"
             />
 
+            {caseSetId && (
+              <Button variant="outline" size="sm" disabled={!idle} onClick={() => setCasesOpen(true)} data-testid="training-cases">
+                <ListChecks />
+                {caseIds.length === 0
+                  ? t('trainingCases.buttonAll')
+                  : t(settings.trainingCases[caseSetId].scope === 'learning' ? 'trainingCases.buttonLearning' : 'trainingCases.buttonPick', {
+                      count: caseIds.length,
+                    })}
+              </Button>
+            )}
+
             <div className="flex items-center gap-2" title={t('app.inspectionHint')}>
               <Switch
                 id="inspection"
@@ -261,6 +288,19 @@ export function TimerPage({ data, session, settings, actions, headerRight }) {
         onPenalty={setPenalty}
         onDelete={deleteSolve}
       />
+
+      {caseSetId && casesOpen && (
+        <Suspense fallback={null}>
+          <TrainingCasesDialog
+            open={casesOpen}
+            onOpenChange={setCasesOpen}
+            setId={caseSetId}
+            config={settings.trainingCases[caseSetId]}
+            learningCount={learningCount}
+            onChange={(config) => actions.updateSettings({ trainingCases: { ...settings.trainingCases, [caseSetId]: config } })}
+          />
+        </Suspense>
+      )}
 
       <SessionDialog
         mode={sessionDialog}

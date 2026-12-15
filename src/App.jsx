@@ -52,7 +52,12 @@ export default function App() {
     <>
       {route.page === 'learn' ? (
         <Suspense fallback={null}>
-          <LearnPage section={route.section} headerRight={headerRight} />
+          <LearnPage
+            section={route.section}
+            headerRight={headerRight}
+            progress={data.algs}
+            onProgress={actions.setAlgProgress}
+          />
         </Suspense>
       ) : (
         <TimerPage data={data} session={session} settings={settings} actions={actions} headerRight={headerRight} />

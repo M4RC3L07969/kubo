@@ -1,0 +1,58 @@
+import { cube3x3x3 } from 'cubing/puzzles'
+import { beforeAll, describe, expect, it } from 'vitest'
+
+import { algMatchesCase, caseSignature } from './alg-match'
+import { findAlgSet, setCases } from './algorithms'
+
+let kpuzzle
+
+beforeAll(async () => {
+  kpuzzle = await cube3x3x3.kpuzzle()
+})
+
+const T = "R U R' U' R' F R2 U' R' U' R U R' F'"
+
+describe('algMatchesCase', () => {
+  it('aceita outro algoritmo do mesmo caso, com giro do U antes e depois', () => {
+    expect(algMatchesCase(kpuzzle, 'pll', `U ${T} U2`, T)).toBe(true)
+    expect(algMatchesCase(kpuzzle, 'pll', "R U R' U' R' F R2 U' R' U F' L' U L", T)).toBe(true)
+  })
+
+  it('aceita algoritmo com rotação no começo', () => {
+    expect(algMatchesCase(kpuzzle, 'oll', "y2 L' U' L U' L' U2 L", "R U2 R' U' R U' R'")).toBe(true)
+  })
+
+  it('recusa algoritmo de outro caso', () => {
+    expect(algMatchesCase(kpuzzle, 'pll', "R U R' F' R U R' U' R' F R2 U' R'", T)).toBe(false)
+    expect(algMatchesCase(kpuzzle, 'oll', "R U R' U R U2 R'", "R U2 R' U' R U' R'")).toBe(false)
+  })
+
+  it('recusa algoritmo que estraga o resto do cubo', () => {
+    expect(caseSignature(kpuzzle, 'pll', "R U R' U' D")).toBeNull()
+    expect(caseSignature(kpuzzle, 'f2l', 'R U')).toBeNull()
+  })
+
+  it('recusa texto que não é algoritmo', () => {
+    expect(caseSignature(kpuzzle, 'pll', 'olá mundo')).toBeNull()
+    expect(caseSignature(kpuzzle, 'pll', '')).toBeNull()
+  })
+
+  it('cada caso do banco casa com os próprios algoritmos e com nenhum outro do conjunto', () => {
+    for (const id of ['pll', 'oll']) {
+      const set = findAlgSet(id)
+      const cases = setCases(set)
+      const signatures = new Set(cases.map((item) => caseSignature(kpuzzle, id, item.algs[0])))
+      expect(signatures.size).toBe(cases.length)
+      for (const item of cases) {
+        for (const alg of item.algs) expect(algMatchesCase(kpuzzle, id, alg, item.algs[0]), `${item.name}: ${alg}`).toBe(true)
+      }
+    }
+  })
+
+  it('F2L: casa só com o mesmo par', () => {
+    const cases = setCases(findAlgSet('f2l'))
+    expect(new Set(cases.map((item) => caseSignature(kpuzzle, 'f2l', item.algs[0]))).size).toBe(41)
+    expect(algMatchesCase(kpuzzle, 'f2l', "U R U' R'", cases[0].algs[0])).toBe(true)
+    expect(algMatchesCase(kpuzzle, 'f2l', "R U R'", cases[0].algs[0])).toBe(false)
+  })
+})

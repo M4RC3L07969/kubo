@@ -30,8 +30,9 @@ function withTombstones(data, { sessions = [], solves = [] }) {
  * Estado global do app (sessões, resoluções e opções), salvo automaticamente
  * no navegador a cada mudança. Também acompanha mudanças feitas em outra aba.
  *
- * Toda alteração em sessão ou tempo aumenta a revisão (`rev`) da linha, e
- * apagar deixa uma lápide: é assim que a sincronização sabe o que enviar.
+ * Toda alteração em sessão, tempo ou progresso de algoritmo aumenta a revisão
+ * (`rev`) da linha, e apagar deixa uma lápide: é assim que a sincronização
+ * sabe o que enviar. Importar um backup mantém o progresso que não está nele.
  */
 export function useKuboData() {
   const [data, setData] = useState(() => loadData())
@@ -129,6 +130,14 @@ export function useKuboData() {
           return withTombstones({ ...current, sessions, currentSessionId }, { sessions: [sessionId] })
         })
       },
+      setAlgProgress(key, changes) {
+        setData((current) => {
+          const previous = current.algs[key] ?? { level: 'none', alg: null }
+          const next = { ...previous, ...changes }
+          if (next.level === previous.level && next.alg === previous.alg) return current
+          return { ...current, algs: { ...current.algs, [key]: bump(next) } }
+        })
+      },
       updateSettings(changes) {
         setData((current) => ({ ...current, settings: { ...current.settings, ...changes } }))
       },
@@ -151,8 +160,13 @@ export function useKuboData() {
         setData((current) => {
           const keptIds = new Set(nextData.sessions.map((item) => item.id))
           const removed = current.sessions.filter((item) => !keptIds.has(item.id)).map((item) => item.id)
+          const algs = { ...current.algs }
+          for (const [key, value] of Object.entries(nextData.algs ?? {})) {
+            algs[key] = { ...value, rev: (current.algs[key]?.rev ?? 0) + 1, syncedRev: current.algs[key]?.syncedRev }
+            if (algs[key].syncedRev === undefined) delete algs[key].syncedRev
+          }
           return withTombstones(
-            { ...nextData, tombstones: current.tombstones, sync: current.sync },
+            { ...nextData, algs, tombstones: current.tombstones, sync: current.sync },
             { sessions: removed },
           )
         })

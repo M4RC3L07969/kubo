@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import {
   STORAGE_KEY,
+  cleanAlgText,
   createDefaultData,
   createId,
   isSessionNameTaken,
@@ -137,5 +138,52 @@ describe('storage', () => {
   it('recusa arquivo que não é backup', () => {
     expect(() => parseBackup('nada')).toThrow('JSON')
     expect(() => parseBackup('{"a":1}')).toThrow('backup')
+  })
+
+  it('progresso nos algoritmos: o backup leva o nível e o algoritmo, sem as revisões', () => {
+    const data = createDefaultData()
+    data.algs = { 'pll:T': { level: 'learning', alg: "R U R' U'", rev: 3, syncedRev: 2 } }
+    const text = serializeData(data)
+    expect(text).not.toContain('syncedRev')
+    expect(parseBackup(text).algs).toEqual({ 'pll:T': { level: 'learning', alg: "R U R' U'", rev: 1 } })
+  })
+
+  it('progresso nos algoritmos: descarta caso, nível ou algoritmo inválido', () => {
+    const data = normalizeData(
+      {
+        sessions: [],
+        algs: {
+          'pll:T': { level: 'known', alg: null },
+          'pll:Aa': { level: 'talvez' },
+          'zbll:1': { level: 'known' },
+          'oll:21': { level: 'learning', alg: '<script>' },
+        },
+      },
+      { keepSync: true },
+    )
+    expect(data.algs).toEqual({ 'pll:T': { level: 'known', alg: null }, 'oll:21': { level: 'learning', alg: null } })
+  })
+
+  it('treino por casos: escolha válida fica, o resto volta ao padrão', () => {
+    const data = normalizeData({
+      sessions: [],
+      settings: { trainingCases: { pll: { scope: 'pick', picked: ['T', 'T', 'Aa', '../x'] }, oll: { scope: 'nada' } } },
+    })
+    expect(data.settings.trainingCases).toEqual({
+      pll: { scope: 'pick', picked: ['T', 'Aa'] },
+      oll: { scope: 'all', picked: [] },
+    })
+  })
+})
+
+describe('cleanAlgText', () => {
+  it('tira parênteses e espaços sobrando e aceita apóstrofo de celular', () => {
+    expect(cleanAlgText(" (R U R’ U')  R' F R2 ")).toBe("R U R' U' R' F R2")
+  })
+
+  it('recusa vazio, caractere estranho e texto grande demais', () => {
+    expect(cleanAlgText('   ')).toBeNull()
+    expect(cleanAlgText('R U; drop table')).toBeNull()
+    expect(cleanAlgText('R '.repeat(200))).toBeNull()
   })
 })

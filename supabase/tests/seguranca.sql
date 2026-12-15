@@ -147,6 +147,50 @@ select pg_temp.expect_error(
      select gen_random_uuid(), 'S' || g, '333' from generate_series(1, 200) g$q$,
   'P0001', 'limite de 200 sessões por pessoa');
 
+-- Progresso nos algoritmos: formato, gravar por cima (upsert) e limite.
+insert into public.alg_progress (case_key, level, alg) values ('pll:T', 'learning', 'R U R'' U''');
+select pg_temp.expect_count(
+  $q$select 1 from public.alg_progress where user_id = '00000000-0000-4000-a000-00000000a0a0'$q$,
+  1, 'o dono do progresso foi preenchido pelo banco');
+
+select pg_temp.expect_rows(
+  $q$insert into public.alg_progress (case_key, level) values ('pll:T', 'known')
+     on conflict (user_id, case_key) do update set level = excluded.level$q$,
+  1, 'Ana grava por cima o próprio progresso');
+
+select pg_temp.expect_error(
+  $q$insert into public.alg_progress (case_key, level) values ('zbll:1', 'known')$q$,
+  '23514', 'caso fora do formato é recusado');
+
+select pg_temp.expect_error(
+  $q$insert into public.alg_progress (case_key, level) values ('pll:Aa', 'talvez')$q$,
+  '23514', 'nível inválido é recusado');
+
+select pg_temp.expect_error(
+  $q$insert into public.alg_progress (case_key, level, alg) values ('pll:Aa', 'known', 'R U; drop table x')$q$,
+  '23514', 'algoritmo com caracteres estranhos é recusado');
+
+select pg_temp.expect_rows(
+  $q$insert into public.alg_progress (case_key, level, alg) values ('pll:Ja', 'known', rtrim(repeat('R ', 150)))$q$,
+  1, 'algoritmo longo, mas dentro do limite de 300, é aceito');
+
+select pg_temp.expect_error(
+  $q$insert into public.alg_progress (case_key, level, alg) values ('pll:Aa', 'known', repeat('R ', 200))$q$,
+  '23514', 'algoritmo gigante é recusado');
+
+select pg_temp.expect_error(
+  $q$update public.alg_progress set user_id = '00000000-0000-4000-a000-00000000b0b0'$q$,
+  '42501,P0001', 'Ana não passa o progresso para o Beto');
+
+select pg_temp.expect_error(
+  $q$delete from public.alg_progress$q$,
+  '42501', 'ninguém apaga o progresso de verdade');
+
+select pg_temp.expect_error(
+  $q$insert into public.alg_progress (case_key, level)
+     select 'f2l:' || g, 'known' from generate_series(1, 1000) g$q$,
+  'P0001', 'limite de 1.000 casos por pessoa');
+
 -- Beto tenta mexer nos dados da Ana.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-00000000b0b0","role":"authenticated"}', true);
 
@@ -177,6 +221,24 @@ select pg_temp.expect_error(
      on conflict (id) do update set ms = 1$q$,
   '42501', 'Beto não sobrescreve o tempo da Ana por upsert');
 
+select pg_temp.expect_count('select 1 from public.alg_progress', 0, 'Beto não vê o progresso da Ana');
+
+select pg_temp.expect_rows(
+  $q$update public.alg_progress set level = 'none' where case_key = 'pll:T'$q$,
+  0, 'Beto não altera o progresso da Ana');
+
+select pg_temp.expect_error(
+  $q$insert into public.alg_progress (user_id, case_key, level)
+     values ('00000000-0000-4000-a000-00000000a0a0', 'pll:Aa', 'known')$q$,
+  '42501', 'Beto não cria progresso em nome da Ana');
+
+select pg_temp.expect_rows(
+  $q$insert into public.alg_progress (case_key, level) values ('pll:T', 'none')
+     on conflict (user_id, case_key) do update set level = excluded.level$q$,
+  1, 'o mesmo caso do Beto é uma linha só dele');
+
+select pg_temp.expect_count('select 1 from public.alg_progress', 1, 'Beto vê só a própria linha');
+
 -- Visitante sem login.
 reset role;
 set local role anon;
@@ -184,6 +246,10 @@ select set_config('request.jwt.claims', '{"role":"anon"}', true);
 
 select pg_temp.expect_error('select 1 from public.sessions', '42501', 'visitante não lê sessões');
 select pg_temp.expect_error('select 1 from public.solves', '42501', 'visitante não lê tempos');
+select pg_temp.expect_error('select 1 from public.alg_progress', '42501', 'visitante não lê progresso');
+select pg_temp.expect_error(
+  $q$insert into public.alg_progress (case_key, level) values ('pll:T', 'known')$q$,
+  '42501', 'visitante não grava progresso');
 select pg_temp.expect_error(
   $q$insert into public.sessions (id, name, event) values (gen_random_uuid(), 'x', '333')$q$,
   '42501', 'visitante não cria sessões');

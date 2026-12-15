@@ -262,3 +262,55 @@ describe('entrar e sair da conta', () => {
     expect(hasPendingChanges(adopted)).toBe(true)
   })
 })
+
+describe('progresso nos algoritmos', () => {
+  const remoteAlg = (overrides = {}) => ({ case_key: 'pll:T', level: 'known', alg: null, updated_at: '2026-12-15T12:00:00.000Z', ...overrides })
+
+  it('caso marcado aqui é enviado e, confirmado, deixa de ser pendente', () => {
+    const data = dataWith([createSession('A')], { algs: { 'pll:T': { level: 'learning', alg: "R U R'", rev: 1 } } })
+    expect(hasPendingChanges(data)).toBe(true)
+    const batch = collectPush(data)
+    expect(batch.algs).toEqual([{ id: 'pll:T', rev: 1, row: { case_key: 'pll:T', level: 'learning', alg: "R U R'" } }])
+    expect(isEmptyPush(batch)).toBe(false)
+    const pushed = markPushed(data, batch)
+    expect(pushed.algs['pll:T'].syncedRev).toBe(1)
+    expect(collectPush(pushed).algs).toEqual([])
+  })
+
+  it('mudança feita durante o envio continua pendente', () => {
+    const data = dataWith([createSession('A')], { algs: { 'pll:T': { level: 'learning', alg: null, rev: 1 } } })
+    const batch = collectPush(data)
+    const changed = { ...data, algs: { 'pll:T': { level: 'known', alg: null, rev: 2 } } }
+    expect(markPushed(changed, batch).algs['pll:T']).toEqual({ level: 'known', alg: null, rev: 2, syncedRev: 1 })
+  })
+
+  it('o que veio da nuvem entra, menos onde há mudança pendente aqui', () => {
+    const data = dataWith([createSession('A')], {
+      algs: {
+        'pll:T': { level: 'learning', alg: null, rev: 2, syncedRev: 1 },
+        'oll:21': { level: 'none', alg: null, rev: 1, syncedRev: 1 },
+      },
+    })
+    const merged = mergeRemote(data, {
+      sessions: [],
+      solves: [],
+      algs: [remoteAlg(), remoteAlg({ case_key: 'oll:21', level: 'known', alg: "R U2 R'" }), remoteAlg({ case_key: 'f2l:1' })],
+      cursor: '2026-12-15T12:00:00.000Z',
+    })
+    expect(merged.algs['pll:T'].level).toBe('learning')
+    expect(merged.algs['oll:21']).toEqual({ level: 'known', alg: "R U2 R'", rev: 1, syncedRev: 1 })
+    expect(merged.algs['f2l:1']).toEqual({ level: 'known', alg: null, rev: 0, syncedRev: 0 })
+    expect(collectPush(merged).algs.map((item) => item.id)).toEqual(['pll:T'])
+    expect(merged.sync.cursor).toBe('2026-12-15T12:00:00.000Z')
+  })
+
+  it('sair da conta leva o que já está na nuvem e mantém o que é só daqui', () => {
+    const data = dataWith([createSession('A')], {
+      algs: {
+        'pll:T': { level: 'known', alg: null, rev: 1, syncedRev: 1 },
+        'pll:Aa': { level: 'learning', alg: null, rev: 2, syncedRev: 1 },
+      },
+    })
+    expect(forgetAccount(data).algs).toEqual({ 'pll:Aa': { level: 'learning', alg: null, rev: 1 } })
+  })
+})

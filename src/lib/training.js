@@ -152,18 +152,49 @@ export function tidyScramble(alg, { mirror = false } = {}) {
     .join(' ')
 }
 
+const TURNS = ['', 'U', 'U2', "U'"]
+
+/**
+ * Sorteia o estado de um caso escolhido: um dos `setups` (estado de partida
+ * de cada caso, ver `algCase`), virado de um lado qualquer (giro do U antes e
+ * depois). Na OLL, as peças de cima também trocam de lugar ao acaso, já que
+ * a OLL só olha o amarelo.
+ *
+ * @param {import('cubing/kpuzzle').KPuzzle} kpuzzle
+ * @param {'pll' | 'oll'} mode
+ * @param {string[]} setups
+ * @param {() => number} [random]
+ * @returns {KPattern}
+ */
+export function casePattern(kpuzzle, mode, setups, random = Math.random) {
+  const setup = setups[Math.floor(random() * setups.length)]
+  const turn = () => TURNS[Math.floor(random() * 4)]
+  const base = mode === 'oll' ? trainingPattern(kpuzzle, 'pll', random) : kpuzzle.defaultPattern()
+  return base.applyAlg(`${turn()} ${setup} ${turn()}`)
+}
+
+async function caseSetups(kpuzzle, mode, ids) {
+  if (ids.length === 0 || (mode !== 'pll' && mode !== 'oll')) return []
+  const { algCase, findAlgSet, setCases } = await import('./algorithms')
+  return setCases(findAlgSet(mode))
+    .filter((item) => ids.includes(item.id))
+    .map((item) => algCase(kpuzzle, item.algs[0]).setup)
+}
+
 /**
  * Gera o embaralhamento de um treino: sorteia o estado (descartando os que já
- * estariam resolvidos) e inverte a solução calculada pelo cubing.js.
+ * estariam resolvidos) e inverte a solução calculada pelo cubing.js. Com
+ * `cases` (só PLL e OLL), sorteia só entre esses casos.
  *
  * @param {keyof typeof TRAINING_MODES} mode
- * @param {{ cross?: 'white' | 'yellow' }} [options] cor da cruz de quem vai treinar
+ * @param {{ cross?: 'white' | 'yellow', cases?: string[] }} [options]
  * @returns {Promise<string>}
  */
-export async function trainingScramble(mode, { cross = 'white' } = {}) {
+export async function trainingScramble(mode, { cross = 'white', cases = [] } = {}) {
   const kpuzzle = await cube3x3x3.kpuzzle()
+  const setups = await caseSetups(kpuzzle, mode, cases)
   let pattern
-  do pattern = trainingPattern(kpuzzle, mode)
+  do pattern = setups.length > 0 ? casePattern(kpuzzle, mode, setups) : trainingPattern(kpuzzle, mode)
   while (isSolvedUpToAuf(pattern))
   const solution = await experimentalSolve3x3x3IgnoringCenters(pattern)
   return tidyScramble(solution.invert().toString(), { mirror: cross === 'white' })

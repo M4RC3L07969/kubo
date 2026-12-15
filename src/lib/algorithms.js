@@ -110,13 +110,13 @@ export const ALG_SETS = [
       {
         id: 'corners',
         cases: [
-          { id: 'sune', name: 'Sune', algs: ["R U R' U R U2 R'", "y' R' U2 R U R' U R", "y L' U2 L U L' U L", "y2 L U L' U L U2 L'"] },
-          { id: 'antisune', name: 'Anti-Sune', algs: ["y R U2 R' U' R U' R'", "R' U' R U' R' U2 R", "y2 L' U' L U' L' U2 L", "y2 L' U R U' L U R'"] },
-          { id: 'h', name: 'H', algs: ["R U R' U R U' R' U R U2 R'", "y R U2 R' U' R U R' U' R U' R'", "y F R U R' U' R U R' U' R U R' U' F'", "R' U' R U' R' U R U' R' U2 R"] },
-          { id: 'pi', name: 'Pi', algs: ["R U2 R2 U' R2 U' R2 U2 R", "f R U R' U' S' R U R' U' F'", "R' U2 R2 U R2 U R2 U2 R'", "f R U R' U' f' F R U R' U' F'"] },
-          { id: 'headlights', name: 'U', algs: ["R2 D R' U2 R D' R' U2 R'", "y2 R2 D' R U2 R' D R U2 R", "R U R' U R U2 R2 U' R U' R' U2 R", "y R U R' U' R U' R' U2 R U' R' U2 R U R'"] },
-          { id: 't', name: 'T', algs: ["r U R' U' r' F R F'", "y2 R' F' r U R U' r' F", "y R U R D R' U' R D' R2", "y' x' R U R' D R U' R' D' x"] },
-          { id: 'bowtie', name: 'L', algs: ["y F' r U R' U' r' F R", "R U2 R D R' U2 R D' R2", "F R' F' r U R U' r'", "x R' U R D' R' U' R D x'"] },
+          { id: 'sune', ref: 'oll:27', name: 'Sune', algs: ["R U R' U R U2 R'", "y' R' U2 R U R' U R", "y L' U2 L U L' U L", "y2 L U L' U L U2 L'"] },
+          { id: 'antisune', ref: 'oll:26', name: 'Anti-Sune', algs: ["y R U2 R' U' R U' R'", "R' U' R U' R' U2 R", "y2 L' U' L U' L' U2 L", "y2 L' U R U' L U R'"] },
+          { id: 'h', ref: 'oll:21', name: 'H', algs: ["R U R' U R U' R' U R U2 R'", "y R U2 R' U' R U R' U' R U' R'", "y F R U R' U' R U R' U' R U R' U' F'", "R' U' R U' R' U R U' R' U2 R"] },
+          { id: 'pi', ref: 'oll:22', name: 'Pi', algs: ["R U2 R2 U' R2 U' R2 U2 R", "f R U R' U' S' R U R' U' F'", "R' U2 R2 U R2 U R2 U2 R'", "f R U R' U' f' F R U R' U' F'"] },
+          { id: 'headlights', ref: 'oll:23', name: 'U', algs: ["R2 D R' U2 R D' R' U2 R'", "y2 R2 D' R U2 R' D R U2 R", "R U R' U R U2 R2 U' R U' R' U2 R", "y R U R' U' R U' R' U2 R U' R' U2 R U R'"] },
+          { id: 't', ref: 'oll:24', name: 'T', algs: ["r U R' U' r' F R F'", "y2 R' F' r U R U' r' F", "y R U R D R' U' R D' R2", "y' x' R U R' D R U' R' D' x"] },
+          { id: 'bowtie', ref: 'oll:25', name: 'L', algs: ["y F' r U R' U' r' F R", "R U2 R D R' U2 R D' R2", "F R' F' r U R U' r'", "x R' U R D' R' U' R D x'"] },
         ],
       },
     ],
@@ -128,17 +128,17 @@ export const ALG_SETS = [
         id: 'corners',
         kind: 'pll-corners',
         cases: [
-          { id: 'headlights', algs: ["R U R' U' R' F R2 U' R' U' R U R' F'", "R U R' U' R' F R2 U' R' U F' L' U L", "R2 u R2 u' R2 F2 u' F2 u F2"] },
-          { id: 'diagonal', algs: ["F R U' R' U' R U R' F' R U R' U' R' F R F'", "F R' F R2 U' R' U' R U R' F' R U R' U' F'", "R2 U' R2 U' R2 U F U F' R2 F U' F'", "F R' F' R U R U' R2 U' R U R f' U' f"] },
+          { id: 'headlights', ref: 'pll:T', algs: ["R U R' U' R' F R2 U' R' U' R U R' F'", "R U R' U' R' F R2 U' R' U F' L' U L", "R2 u R2 u' R2 F2 u' F2 u F2"] },
+          { id: 'diagonal', ref: 'pll:Y', algs: ["F R U' R' U' R U R' F' R U R' U' R' F R F'", "F R' F R2 U' R' U' R U R' F' R U R' U' F'", "R2 U' R2 U' R2 U F U F' R2 F U' F'", "F R' F' R U R U' R2 U' R U R f' U' f"] },
         ],
       },
       {
         id: 'edges',
         cases: [
-          { id: 'Ua', name: 'Ua', algs: ["y2 M2 U M U2 M' U M2", "R U R' U R' U' R2 U' R' U R' U R", "y R2 U' S' U2 S U' R2", "y2 R U' R U R U R U' R' U' R2"] },
-          { id: 'Ub', name: 'Ub', algs: ["y2 M2 U' M U2 M' U' M2", "R' U R' U' R' U' R' U R U R2", "R2 U R U R' U' R' U' R' U R'", "y2 R2 U R U R' U' R' U' R' U R'"] },
-          { id: 'H', name: 'H', algs: ["M2 U' M2 U2 M2 U' M2", "M2 U M2 U2 M2 U M2", "R2 S2 R2 U' R2 S2 R2", "M2 U2 M2 U M2 U2 M2"] },
-          { id: 'Z', name: 'Z', algs: ["M2 U M2 U M' U2 M2 U2 M'", "M' U' M2 U' M2 U' M' U2 M2", "y M' U M2 U M2 U M' U2 M2", "y M2 U' M2 U' M' U2 M2 U2 M'"] },
+          { id: 'Ua', ref: 'pll:Ua', name: 'Ua', algs: ["y2 M2 U M U2 M' U M2", "R U R' U R' U' R2 U' R' U R' U R", "y R2 U' S' U2 S U' R2", "y2 R U' R U R U R U' R' U' R2"] },
+          { id: 'Ub', ref: 'pll:Ub', name: 'Ub', algs: ["y2 M2 U' M U2 M' U' M2", "R' U R' U' R' U' R' U R U R2", "R2 U R U R' U' R' U' R' U R'", "y2 R2 U R U R' U' R' U' R' U R'"] },
+          { id: 'H', ref: 'pll:H', name: 'H', algs: ["M2 U' M2 U2 M2 U' M2", "M2 U M2 U2 M2 U M2", "R2 S2 R2 U' R2 S2 R2", "M2 U2 M2 U M2 U2 M2"] },
+          { id: 'Z', ref: 'pll:Z', name: 'Z', algs: ["M2 U M2 U M' U2 M2 U2 M'", "M' U' M2 U' M2 U' M' U2 M2", "y M' U M2 U M2 U M' U2 M2", "y M2 U' M2 U' M' U2 M2 U2 M'"] },
         ],
       },
     ],
@@ -343,6 +343,15 @@ export function findAlgSet(id) {
 /** Como desenhar o caso: o `kind` do grupo, senão o do conjunto, senão pelo nome do conjunto. */
 export function caseKind(set, group) {
   return group.kind ?? set.kind ?? (set.id === 'pll2' ? 'pll' : 'oll')
+}
+
+/**
+ * Chave do progresso de um caso (`pll:T`, `oll:27`, `f2l:5`…). Os casos das
+ * etapas em 2 que também existem nos conjuntos completos (`ref`) dividem o
+ * progresso com eles: marcar a Sune é marcar a OLL 27.
+ */
+export function progressKey(set, item) {
+  return item.ref ?? `${set.id}:${item.id}`
 }
 
 /** Todos os casos do conjunto, na ordem. */

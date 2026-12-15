@@ -21,22 +21,24 @@ setSearchDebug({ logPerf: false })
 const queue = new Map()
 
 /**
- * Chave da fila de embaralhamentos. Nos treinos, a cor da cruz faz parte da
- * chave (o embaralhamento muda com ela); nas outras modalidades é o próprio
- * código da modalidade.
+ * Chave da fila de embaralhamentos. Nos treinos, a cor da cruz e os casos
+ * escolhidos fazem parte da chave (o embaralhamento muda com eles); nas outras
+ * modalidades é o próprio código da modalidade.
  *
  * @param {string} eventId
  * @param {'white' | 'yellow'} cross
+ * @param {string[]} [cases] ids dos casos sorteados no treino (vazio = todos)
  * @returns {string}
  */
-export function scrambleKey(eventId, cross) {
-  return findEvent(eventId)?.training ? `${eventId}:${cross}` : eventId
+export function scrambleKey(eventId, cross, cases = []) {
+  if (!findEvent(eventId)?.training) return eventId
+  return cases.length > 0 ? `${eventId}:${cross}:${cases.join(',')}` : `${eventId}:${cross}`
 }
 
 function generate(key) {
-  const [eventId, cross] = key.split(':')
+  const [eventId, cross, cases] = key.split(':')
   const training = findEvent(eventId)?.training
-  if (training) return trainingScramble(training, { cross })
+  if (training) return trainingScramble(training, { cross, cases: cases ? cases.split(',') : [] })
   return randomScrambleForEvent(eventId).then((alg) => alg.toString())
 }
 
