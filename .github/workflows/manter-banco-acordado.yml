@@ -1,11 +1,14 @@
 name: Manter o banco acordado
 
-# O plano grátis do Supabase pausa o projeto depois de 7 dias com pouco uso.
-# Esta tarefa chama a função kubo_ping a cada 3 dias (não lê nem grava dados).
+# O plano grátis do Supabase pausa o projeto quando ele fica dias sem uso, e
+# um projeto pausado não acorda com o ping (só reativando no painel).
+# Esta tarefa chama a função kubo_ping todo dia (não lê nem grava dados). O
+# GitHub atrasa ou pula tarefas agendadas, então rodar todo dia deixa folga.
+# Se falhar, o GitHub manda e-mail: é sinal de que o projeto pausou.
 
 on:
   schedule:
-    - cron: '17 9 */3 * *'
+    - cron: '17 9 * * *'
   workflow_dispatch:
 
 permissions: {}
