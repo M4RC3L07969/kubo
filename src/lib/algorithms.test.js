@@ -349,3 +349,39 @@ describe('OLL e PLL em 2 etapas', () => {
     expect(left[0]).toBe(left[2])
   })
 })
+
+describe('COLL', () => {
+  const OLL_OF_GROUP = { sune: '27', antisune: '26', h: '21', pi: '22', u: '23', t: '24', l: '25' }
+
+  function cornersKey(setup) {
+    const keys = []
+    for (const before of AUF) {
+      for (const after of AUF) {
+        const { CORNERS } = solved.applyAlg(`${before} ${setup} ${after}`).patternData
+        keys.push(JSON.stringify([CORNERS.pieces.slice(0, 4), CORNERS.orientation.slice(0, 4)]))
+      }
+    }
+    return keys.sort()[0]
+  }
+
+  it('40 casos diferentes, cada algoritmo no próprio caso e no grupo certo', () => {
+    const set = findAlgSet('coll')
+    const keys = new Set()
+    for (const group of set.groups) {
+      const shape = ollKey(caseOf(REFERENCE_OLL[OLL_OF_GROUP[group.id]]).pattern)
+      for (const item of group.cases) {
+        const list = item.algs.map((alg) => {
+          const { pattern, setup } = caseOf(alg)
+          expect(f2lSolved(pattern), alg).toBe(true)
+          expect([0, 1, 2, 3].every((i) => pattern.patternData.EDGES.orientation[i] === 0), alg).toBe(true)
+          expect(ollKey(pattern), `${item.name}: ${alg}`).toBe(shape)
+          return cornersKey(setup)
+        })
+        expect(new Set(list).size, item.name).toBe(1)
+        keys.add(list[0])
+      }
+    }
+    expect(keys.size).toBe(40)
+  })
+})
+

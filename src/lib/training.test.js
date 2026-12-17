@@ -202,3 +202,31 @@ describe('trainingCaseIds', () => {
     expect(trainingCaseIds(settings({ scope: 'pick', picked: ['Z', 'H'] }), algs, 'pll')).toEqual(['H', 'Z'])
   })
 })
+
+describe('treino de COLL', () => {
+  const ANTISUNE = "R U2 R' U' R U' R'"
+  const cornersSolved = (pattern) =>
+    [0, 1, 2, 3].every((i) => pattern.patternData.CORNERS.pieces[i] === i && pattern.patternData.CORNERS.orientation[i] === 0)
+
+  it('o estado sorteado tem a cruz amarela pronta e o caso de cantos escolhido; os meios trocam ao acaso', () => {
+    const setup = "R U R' U R U2 R'"
+    const random = seeded(5)
+    const edges = new Set()
+    for (let n = 0; n < 30; n++) {
+      const pattern = casePattern(kpuzzle, 'coll', [setup], random)
+      expect([0, 1, 2, 3].every((i) => pattern.patternData.EDGES.orientation[i] === 0)).toBe(true)
+      expect(solvesWithTurns(pattern, ANTISUNE, cornersSolved)).toBe(true)
+      edges.add(pattern.patternData.EDGES.pieces.slice(0, 4).join())
+    }
+    expect(edges.size).toBeGreaterThan(1)
+  })
+
+  it('sem casos escolhidos, sorteia entre os 40 casos do COLL (nunca um estado com os cantos prontos)', async () => {
+    for (let n = 0; n < 3; n++) {
+      const scramble = await trainingScramble('coll', { cross: 'yellow' })
+      const pattern = kpuzzle.defaultPattern().applyAlg(scramble)
+      const solvedCorners = TURNS.some((turn) => cornersSolved(pattern.applyAlg(turn)))
+      expect(solvedCorners).toBe(false)
+    }
+  }, 60_000)
+})

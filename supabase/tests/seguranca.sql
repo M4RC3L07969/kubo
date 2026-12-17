@@ -158,6 +158,10 @@ select pg_temp.expect_rows(
      on conflict (user_id, case_key) do update set level = excluded.level$q$,
   1, 'Ana grava por cima o próprio progresso');
 
+select pg_temp.expect_rows(
+  $q$insert into public.alg_progress (case_key, level) values ('coll:AS1', 'learning')$q$,
+  1, 'caso de COLL é aceito');
+
 select pg_temp.expect_error(
   $q$insert into public.alg_progress (case_key, level) values ('zbll:1', 'known')$q$,
   '23514', 'caso fora do formato é recusado');

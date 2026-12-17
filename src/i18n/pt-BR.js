@@ -54,6 +54,7 @@ export default {
       training: 'Treinos de 3x3 (não oficiais)',
     },
     names: {
+      'treino-coll': 'COLL',
       'treino-ll': 'Último layer',
       'treino-f2l': 'Cross pronta',
       'treino-lsll': 'Último par',

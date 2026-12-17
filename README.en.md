@@ -33,9 +33,9 @@ FTO becomes an official WCA event on January 2, 2027, and Clock stops being offi
 - **Import from csTimer:** brings your sessions from all the events above, with times, penalties, scrambles and dates.
 - **Look:** light, dark or system theme. Works on phones: tapping the timer works like the space bar.
 - **Learn:** lessons with an animated 3D cube: holding the cube (colors and standard position), notation (R, U, F, ', 2, Rw, M/E/S, x/y/z), how to scramble step by step, the 7-step **beginner method** (every example case and every rule in the text is checked by tests on a virtual cube) and how to use the timer.
-- **Algorithms (CFOP):** F2L (41 cases), 2-look OLL and PLL (10 and 6) and full OLL and PLL (57 and 21), each case with a drawing, an animated 3D cube, alternatives and a copy button. Tests check on a virtual cube that every algorithm solves the case it is named after, that no case repeats and that each set covers every case.
+- **Algorithms (CFOP):** F2L (41 cases), 2-look OLL and PLL (10 and 6) and full OLL and PLL (57 and 21) and COLL (40), each case with a drawing, an animated 3D cube, alternatives and a copy button. Tests check on a virtual cube that every algorithm solves the case it is named after, that no case repeats and that each set covers every case.
 - **Your progress:** mark each case as *don't know*, *learning* or *know*, pick the alternative you use or paste your own algorithm (kubo checks on a virtual cube that it solves the case) and filter the lesson by level. Saved in the browser and, when signed in, in your account.
-- **Case training:** in PLL and OLL training, draw all cases, only the ones you are learning or the ones you pick one by one.
+- **Case training:** in PLL, OLL and COLL training, draw all cases, only the ones you are learning or the ones you pick one by one.
 - **Portuguese and English:** opens in Portuguese when the browser uses any variant of Portuguese, and in English otherwise. You can pick in **Options → Language**.
 
 ## Running it

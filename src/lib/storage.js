@@ -36,7 +36,7 @@ const SETTING_OPTIONS = {
 }
 
 /** Treinos do timer que podem sortear só alguns casos (ids dos casos da lição). */
-export const TRAINING_CASE_SETS = ['pll', 'oll']
+export const TRAINING_CASE_SETS = ['pll', 'oll', 'coll']
 export const TRAINING_SCOPES = ['all', 'learning', 'pick']
 
 function defaultTrainingCases() {
@@ -46,7 +46,7 @@ function defaultTrainingCases() {
 /** Níveis de um caso de algoritmo; `none` é "não sei" (e fica guardado para sincronizar). */
 export const ALG_LEVELS = ['none', 'learning', 'known']
 
-const ALG_KEY_PATTERN = /^(f2l|oll|oll2|pll):[A-Za-z0-9]{1,8}$/
+const ALG_KEY_PATTERN = /^(f2l|oll|oll2|pll|coll):[A-Za-z0-9]{1,8}$/
 const CASE_ID_PATTERN = /^[A-Za-z0-9]{1,8}$/
 const ALG_TEXT_PATTERN = /^[A-Za-z0-9' ]+$/
 const ALG_TEXT_MAX = 300

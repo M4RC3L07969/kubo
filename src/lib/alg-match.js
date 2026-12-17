@@ -55,6 +55,17 @@ function permutationKey(solved, setup) {
   return keys.sort()[0]
 }
 
+function cornersKey(solved, setup) {
+  const keys = []
+  for (const before of AUF) {
+    for (const after of AUF) {
+      const { CORNERS } = solved.applyAlg(`${before} ${setup} ${after}`).patternData
+      keys.push(JSON.stringify([CORNERS.pieces.slice(0, 4), CORNERS.orientation.slice(0, 4)]))
+    }
+  }
+  return keys.sort()[0]
+}
+
 function pairKey(pattern) {
   return AUF.map((turn) => {
     const { EDGES, CORNERS } = pattern.applyAlg(turn).patternData
@@ -66,7 +77,7 @@ function pairKey(pattern) {
 
 /**
  * "Assinatura" do caso que `alg` resolve, do jeito que importa para o tipo de
- * caso (`f2l`, `oll`, `oll-edges`, `pll`, `pll-corners`). Dois algoritmos com
+ * caso (`f2l`, `oll`, `oll-edges`, `pll`, `pll-corners`, `coll`). Dois algoritmos com
  * a mesma assinatura resolvem o mesmo caso. `null` se o algoritmo não for
  * desse tipo (estraga o resto do cubo, por exemplo) ou não puder ser lido.
  *
@@ -88,6 +99,10 @@ export function caseSignature(kpuzzle, kind, alg) {
   if (!f2lIntact(pattern, solved)) return null
   if (kind === 'oll') return `oll:${orientationKey(pattern)}`
   if (kind === 'oll-edges') return `edges:${orientationKey(pattern, { edgesOnly: true })}`
+  if (kind === 'coll') {
+    const edgesOriented = [0, 1, 2, 3].every((i) => pattern.patternData.EDGES.orientation[i] === 0)
+    return edgesOriented ? `coll:${cornersKey(solved, setup)}` : null
+  }
   if (!lastLayerOriented(pattern)) return null
   return `pll:${permutationKey(solved, setup)}`
 }

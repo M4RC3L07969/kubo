@@ -51,7 +51,7 @@ test('método iniciante mostra os 7 passos com os exemplos', async ({ page }) =>
 
 test('algoritmos: cada conjunto tem todos os casos e abre a animação', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  const totals = { f2l: 41, oll2: 10, pll2: 6, oll: 57, pll: 21 }
+  const totals = { f2l: 41, oll2: 10, pll2: 6, oll: 57, coll: 40, pll: 21 }
   for (const [id, total] of Object.entries(totals)) {
     await page.goto(`./#/learn/${id}`)
     await expect(page.getByTestId('alg-case')).toHaveCount(total)
@@ -108,7 +108,7 @@ test('progresso: marcar o caso, colar o seu algoritmo e treinar só os que está
 
   await page.getByTestId('nav-timer').first().click()
   await page.getByRole('combobox', { name: 'Modalidade' }).click()
-  await page.getByRole('option', { name: 'PLL' }).click()
+  await page.getByRole('option', { name: 'PLL', exact: true }).click()
   await expect(page.getByTestId('training-cases')).toHaveText('Casos: todos')
   await page.getByTestId('training-cases').click()
   await page.getByTestId('training-scope-learning').check()
@@ -120,7 +120,7 @@ test('progresso: marcar o caso, colar o seu algoritmo e treinar só os que está
 test('treino: escolher casos um por um', async ({ page }) => {
   await page.goto('./')
   await page.getByRole('combobox', { name: 'Modalidade' }).click()
-  await page.getByRole('option', { name: 'OLL' }).click()
+  await page.getByRole('option', { name: 'OLL', exact: true }).click()
   await page.getByTestId('training-cases').click()
   await page.getByTestId('training-scope-pick').check()
   await expect(page.getByTestId('training-case')).toHaveCount(57)
@@ -129,4 +129,25 @@ test('treino: escolher casos um por um', async ({ page }) => {
   await expect(page.getByTestId('training-case').filter({ hasText: 'OLL 27' })).toHaveAttribute('aria-pressed', 'true')
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('training-cases')).toHaveText('Casos: 2 escolhidos')
+})
+
+test('COLL: treino no timer com casos escolhidos', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('combobox', { name: 'Modalidade' }).click()
+  await page.getByRole('option', { name: 'COLL', exact: true }).click()
+  await expect(page.getByTestId('training-cases')).toHaveText('Casos: todos')
+  await expect(page.getByTestId('scramble')).not.toHaveText('', { timeout: 20_000 })
+  await page.getByTestId('training-cases').click()
+  await page.getByTestId('training-scope-pick').check()
+  await expect(page.getByTestId('training-case')).toHaveCount(40)
+  await page.getByTestId('training-case').filter({ hasText: 'AS 1' }).click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('training-cases')).toHaveText('Casos: 1 escolhido')
+})
+
+test('COLL: sem o aviso de giro final (os meios ainda vão para a PLL)', async ({ page }) => {
+  await page.goto('./#/learn/coll')
+  await page.getByTestId('alg-case').filter({ hasText: 'AS 1' }).click()
+  await expect(page.getByTestId('alg-list').locator('li')).toHaveCount(4)
+  await expect(page.getByTestId('alg-list')).not.toContainText('No final, gire')
 })

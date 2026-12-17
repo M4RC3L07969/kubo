@@ -17,6 +17,7 @@ export default {
     pll2: '2-look PLL',
     oll: 'Full OLL',
     pll: 'Full PLL',
+    coll: 'COLL',
   },
   groups: {
     algorithms: 'Algorithms (CFOP)',
@@ -122,6 +123,19 @@ export default {
         l: 'L',
         awkward: 'Awkward',
         cornersOriented: 'Corners done',
+      },
+    },
+    coll: {
+      intro:
+        'COLL replaces OLL when the <b>yellow cross is already done</b>: it twists and places all four corners at once. After it only an edge PLL is left (Ua, Ub, H or Z), or nothing. There are 40 cases, grouped by the yellow shape on the corners, the same as the 7 cases of 2-look OLL. The drawings show the corner colors; the edge positions do not matter.',
+      groups: {
+        sune: 'Sune',
+        antisune: 'Anti-Sune',
+        h: 'H',
+        pi: 'Pi',
+        u: 'U',
+        t: 'T',
+        l: 'L',
       },
     },
     pll: {

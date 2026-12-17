@@ -172,6 +172,7 @@ describe('storage', () => {
     expect(data.settings.trainingCases).toEqual({
       pll: { scope: 'pick', picked: ['T', 'Aa'] },
       oll: { scope: 'all', picked: [] },
+      coll: { scope: 'all', picked: [] },
     })
   })
 })

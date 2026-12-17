@@ -26,6 +26,7 @@ function stickerFill(face, index, kind, strip) {
   const corner = strip ? index !== 1 : CORNER_INDEXES.has(index)
   if (kind === 'oll-edges' && corner) return MUTED
   if (kind === 'oll' || kind === 'oll-edges') return face === 'U' ? COLORS.U : MUTED
+  if (kind === 'coll' && (!corner || !strip)) return face === 'U' ? COLORS.U : MUTED
   return COLORS[face]
 }
 
@@ -160,7 +161,8 @@ function CornerDiagram({ pattern, className, title }) {
 
 /**
  * Desenho de um caso: `f2l` mostra o canto do cubo; `oll` e `oll-edges` só o
- * amarelo de cima; `pll` e `pll-corners` as cores e as setas.
+ * amarelo de cima; `pll` e `pll-corners` as cores e as setas; `coll` o
+ * amarelo de cima e as cores dos cantos nas laterais.
  */
 export function CaseDiagram({ kind, pattern, className, title }) {
   if (!pattern) return <div className={cn('size-24 rounded-md bg-muted', className)} />

@@ -55,6 +55,7 @@ const SCRAMBLE_TYPES = {
   clko: 'clock',
   pll: 'treino-pll',
   oll: 'treino-oll',
+  coll: 'treino-coll',
   ll: 'treino-ll',
   f2l: 'treino-f2l',
   lsll2: 'treino-lsll',

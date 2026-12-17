@@ -17,6 +17,7 @@ export default {
     pll2: 'PLL em 2 etapas',
     oll: 'OLL completa',
     pll: 'PLL completa',
+    coll: 'COLL',
   },
   groups: {
     algorithms: 'Algoritmos (CFOP)',
@@ -122,6 +123,19 @@ export default {
         l: 'L',
         awkward: 'Estranhos',
         cornersOriented: 'Cantos prontos',
+      },
+    },
+    coll: {
+      intro:
+        'O COLL entra no lugar da OLL quando a <b>cruz amarela já está pronta</b>: ele vira e coloca no lugar os quatro cantos de uma vez. Depois só sobra uma PLL de meios (Ua, Ub, H ou Z), ou nada. São 40 casos, agrupados pelo formato do amarelo nos cantos, igual aos 7 casos da OLL em 2 etapas. Os desenhos mostram as cores dos cantos; a posição dos meios não importa.',
+      groups: {
+        sune: 'Sune',
+        antisune: 'Anti-Sune',
+        h: 'H',
+        pi: 'Pi',
+        u: 'U',
+        t: 'T',
+        l: 'L',
       },
     },
     pll: {

@@ -56,3 +56,25 @@ describe('algMatchesCase', () => {
     expect(algMatchesCase(kpuzzle, 'f2l', "R U R'", cases[0].algs[0])).toBe(false)
   })
 })
+
+describe('COLL', () => {
+  it('aceita outro algoritmo do mesmo caso e recusa o de outro caso do mesmo grupo', () => {
+    const cases = setCases(findAlgSet('coll'))
+    const as1 = cases.find((item) => item.id === 'AS1')
+    const as2 = cases.find((item) => item.id === 'AS2')
+    expect(algMatchesCase(kpuzzle, 'coll', "U R' U' R U' R' U2 R U2", as1.algs[0])).toBe(true)
+    expect(algMatchesCase(kpuzzle, 'coll', as2.algs[0], as1.algs[0])).toBe(false)
+  })
+
+  it('cada caso casa com os próprios algoritmos e os 40 são diferentes', () => {
+    const cases = setCases(findAlgSet('coll'))
+    expect(new Set(cases.map((item) => caseSignature(kpuzzle, 'coll', item.algs[0]))).size).toBe(40)
+    for (const item of cases) {
+      for (const alg of item.algs) expect(algMatchesCase(kpuzzle, 'coll', alg, item.algs[0]), `${item.name}: ${alg}`).toBe(true)
+    }
+  })
+
+  it('recusa algoritmo que mexe na orientação dos meios (uma OLL)', () => {
+    expect(caseSignature(kpuzzle, 'coll', "F R U R' U' F'")).toBeNull()
+  })
+})

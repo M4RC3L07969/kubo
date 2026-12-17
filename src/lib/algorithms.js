@@ -14,8 +14,9 @@
 
 /**
  * `kind` diz como o caso é desenhado: `f2l` (canto do cubo), `oll` (só o
- * amarelo), `oll-edges` (só os meios amarelos), `pll` (cores e setas) ou
- * `pll-corners` (setas só dos cantos).
+ * amarelo), `oll-edges` (só os meios amarelos), `pll` (cores e setas),
+ * `pll-corners` (setas só dos cantos) ou `coll` (amarelo em cima e as cores
+ * dos cantos; a posição dos meios não importa).
  */
 export const ALG_SETS = [
   {
@@ -329,6 +330,87 @@ export const ALG_SETS = [
           { id: 'Y', name: 'Y', algs: ["F R U' R' U' R U R' F' R U R' U' R' F R F'", "F R' F R2 U' R' U' R U R' F' R U R' U' F'", "R2 U' R2 U' R2 U F U F' R2 F U' F'", "F R' F' R U R U' R2 U' R U R f' U' f"] },
           { id: 'Na', name: 'Na', algs: ["R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'", "F' R U R' U' R' F R2 F U' R' U' R U F' R'", "R F U' R' U R U F' R2 F' R U R U' R' F", "r' D r U2 r' D r U2 r' D r U2 r' D r U2 r' D r"] },
           { id: 'Nb', name: 'Nb', algs: ["R' U R U' R' F' U' F R U R' F R' F' R U' R", "r' D' F r U' r' F' D r2 U r' U' r' F r F'", "R' U L' U2 R U' L R' U L' U2 R U' L", "R' U R U' R' F' U' F R U R' U' R U' f R f'"] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'coll',
+    kind: 'coll',
+    groups: [
+      {
+        id: 'sune',
+        cases: [
+          { id: 'S1', name: 'S 1', algs: ["R U R' U R U2 R'", "y' R' U2 R U R' U R", "y L' U2 L U L' U L", "y2 L U L' U L U2 L'"] },
+          { id: 'S2', name: 'S 2', algs: ["y2 R U R' U R2 D R' U2 R D' R2", "r' F2 r U2 R U' r' F M'", "L' U2 L U2 R U' L' U L R'", "L' U2 L U2 l F' L' F M'"] },
+          { id: 'S3', name: 'S 3', algs: ["L' R U R' U' L U2 R U2 R'", "M F R' F' r U2 R U2 R'", "y2 R2 D' R U2 R' D R2 U R' U R", "f R' F' R U2 R U2 R' U2 S'"] },
+          { id: 'S4', name: 'S 4', algs: ["y' R U R' U R U' R D R' U' R D' R2", "R U R' U' R' F R F' r U R' U R U2 r'", "L F' U2 F L' F' L U2 L' F", "r U R' U' r' F R F' R U R' U R U2 R'"] },
+          { id: 'S5', name: 'S 5', algs: ["R U' L' U R' U' L", "R U' r' F R' F' r", "l F' L' F l' U' L", "r U' r' F R' F' r U M"] },
+          { id: 'S6', name: 'S 6', algs: ["y2 R U R' F' R U R' U R U2 R' F R U' R'", "y2 R U R' U r' F R F' r U2 R'", "y2 R U R' U L' U R U' L U2 R'", "F' R U2 R' U2 R' F2 R U R U' R' F'"] },
+        ],
+      },
+      {
+        id: 'antisune',
+        cases: [
+          { id: 'AS1', name: 'AS 1', algs: ["y R U2 R' U' R U' R'", "R' U' R U' R' U2 R", "y2 L' U' L U' L' U2 L", "y' L U2 L' U' L U' L'"] },
+          { id: 'AS2', name: 'AS 2', algs: ["y2 R2 D R' U R D' R' U R' U' R U' R'", "y R' U' R U' R' U R' D' R U R' D R2", "U2 R2 D R' U R D' R' U R' U' R U' R'", "R U R' f' U' R U2 R' U' R U' R' f R U' R'"] },
+          { id: 'AS3', name: 'AS 3', algs: ["y2 R2 D R' U2 R D' R2 U' R U' R'", "R' U' F' R U R' U' R' F R2 U' R' U R", "y2 M F' r U R' U2 r' F2 r", "U2 f' L F L' U2 L' U2 L U2 S"] },
+          { id: 'AS4', name: 'AS 4', algs: ["y2 R' U' R U' R2 D' R U2 R' D R2", "y2 R U2 R' U2 r' F R F' M'", "R' U' R U R' F R U R' U' R' F' R2", "y2 R U2 R' U2 L' U R U' R' L"] },
+          { id: 'AS5', name: 'AS 5', algs: ["y2 r' F R F' r U R'", "R' U L U' R U L'", "y2 L' U R U' L U R'", "U2 R' F R F' r U R' U' M"] },
+          { id: 'AS6', name: 'AS 6', algs: ["R U' R' U2 R U' R' U2 R' D' R U R' D R", "R U2 r' F R' F' r U' R U' R'", "R U R' F' R U2 R' U' R U' R' F R U' R'", "y2 L U2 R' U L' U' R U' L U' L'"] },
+        ],
+      },
+      {
+        id: 'h',
+        cases: [
+          { id: 'H1', name: 'H 1', algs: ["R U R' U R U' R' U R U2 R'", "y' R U2 R' U' R U R' U' R U' R'", "y R U2 R' U' R U R' U' R U' R'", "y' R' U2 R U R' U' R U R' U R"] },
+          { id: 'H2', name: 'H 2', algs: ["F R U' R' U R U2 R' U' R U R' U' F'", "f R2 S' U' R2 U' R2 U R2 F'", "y2 f R U R' U' R F' R U R' U' R' S'", "f R U R' U' f' R U R' U' R' F R F'"] },
+          { id: 'H3', name: 'H 3', algs: ["R U R' U R U L' U R' U' L", "R' F' R U2 R U2 R' F U' R U' R'", "R U R' U R U r' F R' F' r", "R U R2 D' R U2 R' D R U' R U2 R'"] },
+          { id: 'H4', name: 'H 4', algs: ["y F R U R' U' R U R' U' R U R' U' F'", "y F U R U' R' U R U' R' U R U' R' F'", "U F R U R' U' R U R' U' R U R' U' F'", "y' F R U R' U' R U R' U' R U R' U' F'"] },
+        ],
+      },
+      {
+        id: 'pi',
+        cases: [
+          { id: 'Pi1', name: 'Pi 1', algs: ["R U2 R2 U' R2 U' R2 U2 R", "R' U2 R2 U R2 U R2 U2 R'", "y2 L' U2 L2 U L2 U L2 U2 L'", "R U R' U R U2 R' U' R U R' U R U2 R'"] },
+          { id: 'Pi2', name: 'Pi 2', algs: ["y F U R U' R' U R U' R2 F' R U R U' R'", "R' F2 R U2 R U2 R' F2 U' R U' R'", "y2 L' U' L U L F' L2 U' L U L' U' L U F", "R U R' U R' F R2 U' R' U' R U R' F' U R U' R'"] },
+          { id: 'Pi3', name: 'Pi 3', algs: ["R' U' F' R U R' U' R' F R2 U2 R' U2 R", "y F U R U' R' U R U2 R' U' R U R' F'", "y F R2 U' R2 U R2 U S R2 f'", "y' R U R' U R U2 R2 F' r U R U' r' F"] },
+          { id: 'Pi4', name: 'Pi 4', algs: ["R U R' U' R' F R2 U R' U' R U R' U' F'", "R U2 R' U' R U R' U2 r' F R F' M'", "y F' R U R' U R U' R' U' R' F R U' R U' R' U R U R'", "y' R' U2 R U R' U R2 U' L' U R' U' L"] },
+          { id: 'Pi5', name: 'Pi 5', algs: ["R U' L' U R' U L U L' U L", "y' R U2 R' U R' D' R U2 R' D R2 U' R'", "y' R U R' U F' R U2 R' U2 R' F R", "y2 L' U R U' L U' R' U' R U' R'"] },
+          { id: 'Pi6', name: 'Pi 6', algs: ["R' F' U' F U' R U S' R' U R S", "y' r U R' U R' F R F' R U' R' U R U2 r'", "R U D' R U R' D R2 U' R' U' R2 U2 R", "R2 D' R U R' D R U R U' R' U R U R' U R"] },
+        ],
+      },
+      {
+        id: 'u',
+        cases: [
+          { id: 'U1', name: 'U 1', algs: ["R' U' R U' R' U2 R2 U R' U R U2 R'", "y2 R U R' U R U2 R2 U' R U' R' U2 R", "y R U2 R' U' R U' R' U' R U R' U R U2 R'", "y' R U R' U' R U' R' U2 R U' R' U2 R U R'"] },
+          { id: 'U2', name: 'U 2', algs: ["R' F R U' R' U' R U R' F' R U R' U' R' F R F' R", "y' r U R' U' r' F R2 U' R' U' R U2 R' U' F'", "y' R' U' R F R2 D' R U R' D R2 U' F'", "y F U R U2 R' U R U R2 F' r U R U' r'"] },
+          { id: 'U3', name: 'U 3', algs: ["y2 R2 D R' U2 R D' R' U2 R'", "L2 D L' U2 L D' L' U2 L'", "R U' R' U' R U2 R' U' R' D' R U2 R' D R", "R' U R U R' F' R U R' U' R' F R2 U' R' U' R"] },
+          { id: 'U4', name: 'U 4', algs: ["F R U' R' U R U R' U R U' R' F'", "y2 R' F2 R U2 R U2 R' F2 R U2 R'", "y' F U2 R' D' R U2 R' D R F'", "y2 R U2 R' U2 L' U2 R U2 R' U2 L"] },
+          { id: 'U5', name: 'U 5', algs: ["R2 D' R U2 R' D R U2 R", "y2 L2 D' L U2 L' D L U2 L", "L U' R U' L' U R' U2 L U' L'", "y2 x R' U R D' R' U2 R D R' U R x'"] },
+          { id: 'U6', name: 'U 6', algs: ["R2 D' R U R' D R U R U' R' U' R", "R' U2 R F U' R' U' R U F'", "R U' R' U' R U R D R' U R D' R2", "R' U2 R U2 R' F' R U R' U' R' F R2"] },
+        ],
+      },
+      {
+        id: 't',
+        cases: [
+          { id: 'T1', name: 'T 1', algs: ["R U2 R' U' R U' R2 U2 R U R' U R", "y' R U R2 U' R2 U' R2 U2 R U' R U' R'", "R U2 R' r' F2 r U' R U' R' U' r' F r", "y' R U R' U R U2 R' L' U' L U' L' U2 L"] },
+          { id: 'T2', name: 'T 2', algs: ["R' U R U2 R' L' U R U' L", "R' U R U2 r' R' F R F' r", "y2 R' F R U R' U' R' F' R2 U' R' U2 R", "y2 R U' R' U2 L R U' R' U L'"] },
+          { id: 'T3', name: 'T 3', algs: ["y R' F' r U R U' r' F", "y l' U' L U R U' r' F", "y2 R' U' R' D' R U R' D R2", "y l' U' L U l F' L' F"] },
+          { id: 'T4', name: 'T 4', algs: ["y2 F R U R' U' R U' R' U' R U R' F'", "y2 R F R' U R U2 R' U R U F' R'", "y R U2 R' F2 R U2 R' U2 R' F2 R", "x U R2 U L2 U' R2 U L2 U2 x'"] },
+          { id: 'T5', name: 'T 5', algs: ["y' r U R' U' r' F R F'", "R U R D R' U' R D' R2", "y2 x' D R U' R' D' R U R' x", "R U R' U R' D' R U' R' D R2 U' R'"] },
+          { id: 'T6', name: 'T 6', algs: ["R' U R2 D r' U2 r D' R2 U' R", "y2 R U' R2 D' r U2 r' D R2 U R'", "y R' U' R U R2 D' R U2 R' D R2 U' R' U R", "y R U R' U' R2 D R' U2 R D' R2 U R U' R'"] },
+        ],
+      },
+      {
+        id: 'l',
+        cases: [
+          { id: 'L1', name: 'L 1', algs: ["y' R U R' U R U' R' U R U' R' U R U2 R'", "y' R U2 R' U' R U R' U' R U R' U' R U' R'", "y2 R' U2 R U R' U' R U R' U' R U R' U R", "R' U' R U' R' U2 R U' R U R' U R U2 R'"] },
+          { id: 'L2', name: 'L 2', algs: ["R' U2 R' D' R U2 R' D R2", "R U R' U2 L U' R U L' U R'", "y2 L' U2 L' D' L U2 L' D L2", "y' R' U2 R U R2 D' R U R' D R2"] },
+          { id: 'L3', name: 'L 3', algs: ["y R U2 R D R' U2 R D' R2", "U2 R U2 R2 D' R U' R' D R2 U' R'", "R' F' R U R' U' R' F R2 U' R' U2 R", "y R' U' R U2 L' U R' U' L U' R"] },
+          { id: 'L4', name: 'L 4', algs: ["y F R' F' r U R U' r'", "y2 R2 D R' U R D' R' U' R'", "R U R' U' R' F R U R U' R' F'", "y F l' U' L U R U' r'"] },
+          { id: 'L5', name: 'L 5', algs: ["y2 F' r U R' U' r' F R", "y x R' U R D' R' U' R D x'", "r U R U' r' F R' F'", "y' R2 D' R U' R' D R U R"] },
+          { id: 'L6', name: 'L 6', algs: ["y r U2 R2 F R F' R U2 r'", "y' R' U' R U R' F' R U R' U' R' F R2", "U' R' U' R U R' F' R U R' U' R' F R2", "y F R U R2 F R F' R U' R' F'"] },
         ],
       },
     ],

@@ -161,7 +161,10 @@ function CaseDetails({ setId, selected, kpuzzle, entry, onProgress }) {
   const [choice, setChoice] = useState(() => Math.max(0, algs.indexOf(chosen ?? item.algs[0])))
   const alg = algs[Math.min(choice, algs.length - 1)]
 
-  const finalTurns = useMemo(() => (kpuzzle ? algs.map((text) => algCase(kpuzzle, text).auf) : []), [kpuzzle, algs])
+  const finalTurns = useMemo(
+    () => (kpuzzle && kind !== 'coll' ? algs.map((text) => algCase(kpuzzle, text).auf) : []),
+    [kpuzzle, algs, kind],
+  )
   const { setup, auf, pattern } = useMemo(
     () => (kpuzzle ? algCase(kpuzzle, alg) : { setup: '', auf: '', pattern: selected.pattern }),
     [kpuzzle, alg, selected.pattern],
