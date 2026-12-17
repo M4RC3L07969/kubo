@@ -1,6 +1,8 @@
 /**
  * Banco de algoritmos do CFOP: F2L, OLL e PLL (completos e em 2 etapas).
  *
+ * A VHLS vem da wiki do speedsolving.com (o SpeedCubeDB não tem esse conjunto).
+ *
  * Cada caso tem um nome curto (sem `name`, o nome vem do dicionário:
  * `learn.algs.<conjunto>.cases.<id>`) e uma lista de algoritmos; o primeiro é
  * o principal e os outros são alternativas, na ordem do SpeedCubeDB, de onde
@@ -15,8 +17,9 @@
 /**
  * `kind` diz como o caso é desenhado: `f2l` (canto do cubo), `oll` (só o
  * amarelo), `oll-edges` (só os meios amarelos), `pll` (cores e setas),
- * `pll-corners` (setas só dos cantos) ou `coll` (amarelo em cima e as cores
- * dos cantos; a posição dos meios não importa).
+ * `pll-corners` (setas só dos cantos), `coll` (amarelo em cima e as cores
+ * dos cantos; a posição dos meios não importa) ou `vhls` (canto do cubo, com
+ * o par e o amarelo dos meios de cima; os cantos de cima não importam).
  */
 export const ALG_SETS = [
   {
@@ -330,6 +333,54 @@ export const ALG_SETS = [
           { id: 'Y', name: 'Y', algs: ["F R U' R' U' R U R' F' R U R' U' R' F R F'", "F R' F R2 U' R' U' R U R' F' R U R' U' F'", "R2 U' R2 U' R2 U F U F' R2 F U' F'", "F R' F' R U R U' R2 U' R U R f' U' f"] },
           { id: 'Na', name: 'Na', algs: ["R U R' U R U R' F' R U R' U' R' F R2 U' R' U2 R U' R'", "F' R U R' U' R' F R2 F U' R' U' R U F' R'", "R F U' R' U R U F' R2 F' R U R U' R' F", "r' D r U2 r' D r U2 r' D r U2 r' D r U2 r' D r"] },
           { id: 'Nb', name: 'Nb', algs: ["R' U R U' R' F' U' F R U R' F R' F' R U' R", "r' D' F r U' r' F' D r2 U r' U' r' F r F'", "R' U L' U2 R U' L R' U L' U2 R U' L", "R' U R U' R' F' U' F R U R' U' R U' f R f'"] },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'vhls',
+    kind: 'vhls',
+    groups: [
+      {
+        id: 'connected',
+        cases: [
+          { id: '1', name: 'VHLS 1', algs: ["U R U' R'"] },
+          { id: '2', name: 'VHLS 2', algs: ["U F' U F R U' R'"] },
+          { id: '3', name: 'VHLS 3', algs: ["U F' U2 F R U' R'"] },
+          { id: '4', name: 'VHLS 4', algs: ["U2 F R' F' R2 U2 R'"] },
+          { id: '5', name: 'VHLS 5', algs: ["R' F R F'"] },
+          { id: '6', name: 'VHLS 6', algs: ["U2 R U' R' U' R' F R F'"] },
+          { id: '7', name: 'VHLS 7', algs: ["U R U R' U2 R' F R F'"] },
+          { id: '8', name: 'VHLS 8', algs: ["d R' U2 R d L U' L' U' L' B L B'"] },
+          { id: '9', name: 'VHLS 9', algs: ["d' L' U L"] },
+          { id: '10', name: 'VHLS 10', algs: ["U' R U' R' F' U F"] },
+          { id: '11', name: 'VHLS 11', algs: ["U' R U2 R' F' U F"] },
+          { id: '12', name: 'VHLS 12', algs: ["d' U' L' U L F U' F' L' U L"] },
+          { id: '13', name: 'VHLS 13', algs: ["F R' F' R"] },
+          { id: '14', name: 'VHLS 14', algs: ["d U R' U R U R B' R' B"] },
+          { id: '15', name: 'VHLS 15', algs: ["d' L' U' L U2 L F' L' F"] },
+          { id: '16', name: 'VHLS 16', algs: ["U R U R' F' U F d R B' R' B"] },
+        ],
+      },
+      {
+        id: 'separated',
+        cases: [
+          { id: '17', name: 'VHLS 17', algs: ["R U R'"] },
+          { id: '18', name: 'VHLS 18', algs: ["U' F' U2 F U R U' R'"] },
+          { id: '19', name: 'VHLS 19', algs: ["R U' R' U2 R' F R F'"] },
+          { id: '20', name: 'VHLS 20', algs: ["S' R U R' S"] },
+          { id: '21', name: 'VHLS 21', algs: ["R U' R2' F R F' R U2 R'"] },
+          { id: '22', name: 'VHLS 22', algs: ["R U2 B U' B' R'"] },
+          { id: '23', name: 'VHLS 23', algs: ["S R U R' U' S'"] },
+          { id: '24', name: 'VHLS 24', algs: ["R U' R2' F R F' U2 R' F R F'"] },
+          { id: '25', name: 'VHLS 25', algs: ["y' R' U' R"] },
+          { id: '26', name: 'VHLS 26', algs: ["U R U2 R' U' y' R' U R"] },
+          { id: '27', name: 'VHLS 27', algs: ["y' U2 r' U r U r' U' r"] },
+          { id: '28', name: 'VHLS 28', algs: ["U R U2 R' F R' F' R"] },
+          { id: '29', name: 'VHLS 29', algs: ["F' U' L' U' L U F"] },
+          { id: '30', name: 'VHLS 30', algs: ["F' U2 L' U L F"] },
+          { id: '31', name: 'VHLS 31', algs: ["U2 F' U' L' U L U F"] },
+          { id: '32', name: 'VHLS 32', algs: ["y' R D r' U' r D' R2 U' R"] },
         ],
       },
     ],

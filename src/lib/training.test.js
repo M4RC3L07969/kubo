@@ -230,3 +230,29 @@ describe('treino de COLL', () => {
     }
   }, 60_000)
 })
+
+describe('treino de VHLS', () => {
+  it('o estado sorteado tem só o último par fora e, depois do algoritmo, a cruz amarela fica pronta', () => {
+    const alg = "R U2 B U' B' R'"
+    const setup = "R B U B' U2 R'"
+    const random = seeded(9)
+    for (let n = 0; n < 20; n++) {
+      const pattern = casePattern(kpuzzle, 'vhls', [setup], random)
+      const done = TURNS.some((before) =>
+        (() => {
+          const end = pattern.applyAlg(`${before} ${alg}`)
+          const { EDGES, CORNERS } = end.patternData
+          const f2l = [4, 5, 6, 7, 8, 9, 10, 11].every((i) => EDGES.pieces[i] === i && EDGES.orientation[i] === 0) &&
+            [4, 5, 6, 7].every((i) => CORNERS.pieces[i] === i && CORNERS.orientation[i] === 0)
+          return f2l && [0, 1, 2, 3].every((i) => EDGES.orientation[i] === 0)
+        })(),
+      )
+      expect(done).toBe(true)
+    }
+  })
+
+  it('sem casos escolhidos, o embaralhamento sai dos 32 casos', async () => {
+    const scramble = await trainingScramble('vhls', { cross: 'yellow' })
+    expect(scramble.length).toBeGreaterThan(0)
+  }, 60_000)
+})

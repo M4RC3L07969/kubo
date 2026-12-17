@@ -17,6 +17,7 @@ export default {
     pll2: 'PLL em 2 etapas',
     oll: 'OLL completa',
     pll: 'PLL completa',
+    vhls: 'VHLS',
     coll: 'COLL',
   },
   groups: {
@@ -123,6 +124,20 @@ export default {
         l: 'L',
         awkward: 'Estranhos',
         cornersOriented: 'Cantos prontos',
+      },
+    },
+    vhls: {
+      intro:
+        'A VHLS encaixa o <b>último par</b> da F2L e, no mesmo algoritmo, vira os meios de cima: você sai com a <b>cruz amarela pronta</b> e pode fazer o COLL. Ela vale quando o par já está montado ou a um movimento disso, como nos desenhos (slot da frente à direita). São 32 casos: o par em uma de 4 posições, vezes 8 formatos do amarelo nos meios. Os cantos de cima não importam. Se o par estiver quase encaixado, às vezes compensa encaixar direto e fazer OLL.',
+      groups: {
+        connected: 'Par junto',
+        separated: 'Par separado',
+      },
+      tips: {
+        connected:
+          'O canto e o meio do par já estão grudados em cima. Olhe onde está o par e quais meios de cima têm amarelo para cima.',
+        separated:
+          'O par está separado, mas a um movimento de se juntar. Olhe onde estão o canto e o meio e quais meios de cima têm amarelo para cima.',
       },
     },
     coll: {

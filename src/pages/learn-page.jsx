@@ -37,6 +37,7 @@ const LESSONS = [
   algLesson('pll2'),
   algLesson('oll'),
   algLesson('pll'),
+  algLesson('vhls'),
   algLesson('coll'),
 ]
 

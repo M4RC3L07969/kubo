@@ -66,18 +66,21 @@ function cornersKey(solved, setup) {
   return keys.sort()[0]
 }
 
-function pairKey(pattern) {
+function pairKey(pattern, { withEdges = false } = {}) {
   return AUF.map((turn) => {
     const { EDGES, CORNERS } = pattern.applyAlg(turn).patternData
     const corner = CORNERS.pieces.indexOf(DRF_CORNER)
     const edge = EDGES.pieces.indexOf(FR_EDGE)
-    return `${corner}.${CORNERS.orientation[corner]}|${edge}.${EDGES.orientation[edge]}`
+    const pair = `${corner}.${CORNERS.orientation[corner]}|${edge}.${EDGES.orientation[edge]}`
+    if (!withEdges) return pair
+    const lastLayer = [0, 1, 2, 3].map((i) => (EDGES.pieces[i] === FR_EDGE ? 'p' : EDGES.orientation[i])).join('')
+    return `${pair}|${lastLayer}`
   }).sort()[0]
 }
 
 /**
  * "Assinatura" do caso que `alg` resolve, do jeito que importa para o tipo de
- * caso (`f2l`, `oll`, `oll-edges`, `pll`, `pll-corners`, `coll`). Dois algoritmos com
+ * caso (`f2l`, `vhls`, `oll`, `oll-edges`, `pll`, `pll-corners`, `coll`). Dois algoritmos com
  * a mesma assinatura resolvem o mesmo caso. `null` se o algoritmo não for
  * desse tipo (estraga o resto do cubo, por exemplo) ou não puder ser lido.
  *
@@ -92,9 +95,9 @@ export function caseSignature(kpuzzle, kind, alg) {
   }
   const solved = kpuzzle.defaultPattern()
   const { pattern, setup } = result
-  if (kind === 'f2l') {
+  if (kind === 'f2l' || kind === 'vhls') {
     if (!f2lIntact(pattern, solved, { exceptPair: true }) || f2lIntact(pattern, solved)) return null
-    return `f2l:${pairKey(pattern)}`
+    return kind === 'f2l' ? `f2l:${pairKey(pattern)}` : `vhls:${pairKey(pattern, { withEdges: true })}`
   }
   if (!f2lIntact(pattern, solved)) return null
   if (kind === 'oll') return `oll:${orientationKey(pattern)}`

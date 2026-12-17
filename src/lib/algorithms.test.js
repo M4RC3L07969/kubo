@@ -385,3 +385,47 @@ describe('COLL', () => {
   })
 })
 
+
+describe('VHLS', () => {
+  function vhlsKey(pattern) {
+    return AUF.map((turn) => {
+      const { EDGES, CORNERS } = pattern.applyAlg(turn).patternData
+      const corner = CORNERS.pieces.indexOf(DRF_CORNER)
+      const edge = EDGES.pieces.indexOf(FR_EDGE)
+      const lastLayer = [0, 1, 2, 3].map((i) => (EDGES.pieces[i] === FR_EDGE ? 'p' : EDGES.orientation[i])).join('')
+      return `${corner}.${CORNERS.orientation[corner]}|${edge}.${EDGES.orientation[edge]}|${lastLayer}`
+    }).sort()[0]
+  }
+
+  it('32 casos: o par em 4 posições, cada uma com os 8 formatos do amarelo nos meios', () => {
+    const keys = new Set()
+    const byPair = new Map()
+    for (const item of setCases(findAlgSet('vhls'))) {
+      const list = item.algs.map((alg) => {
+        const { pattern } = caseOf(alg)
+        expect(f2lSolved(pattern, { edges: [FR_EDGE], corners: [DRF_CORNER] }), alg).toBe(true)
+        expect(f2lSolved(pattern), alg).toBe(false)
+        return vhlsKey(pattern)
+      })
+      expect(new Set(list).size, item.name).toBe(1)
+      keys.add(list[0])
+      const pair = list[0].split('|').slice(0, 2).join('|')
+      byPair.set(pair, (byPair.get(pair) ?? 0) + 1)
+    }
+    expect(keys.size).toBe(32)
+    expect([...byPair.values()]).toEqual([8, 8, 8, 8])
+  })
+
+  it('com os cantos de cima bagunçados, o algoritmo ainda encaixa o par e vira os meios', () => {
+    const corners = "R U R' U R U2 R'"
+    for (const item of setCases(findAlgSet('vhls'))) {
+      const alg = item.algs[0]
+      const { setup } = caseOf(alg)
+      const end = solved.applyAlg(`${corners} ${setup} ${alg}`)
+      const rotation = ['', 'y', 'y2', "y'"].find((r) => f2lSolved(end.applyAlg(r)))
+      expect(rotation, item.name).toBeDefined()
+      const final = end.applyAlg(rotation)
+      expect([0, 1, 2, 3].every((i) => final.patternData.EDGES.orientation[i] === 0), item.name).toBe(true)
+    }
+  })
+})

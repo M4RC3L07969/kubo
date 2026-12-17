@@ -30,6 +30,7 @@ export const EVENTS = [
   { id: '555bf', name: '5BLD', group: 'blind', blind: true, puzzle: '5x5x5' },
   { id: 'treino-pll', name: 'PLL', group: 'training', training: 'pll', puzzle: '3x3x3' },
   { id: 'treino-oll', name: 'OLL', group: 'training', training: 'oll', puzzle: '3x3x3' },
+  { id: 'treino-vhls', name: 'VHLS', group: 'training', training: 'vhls', puzzle: '3x3x3' },
   { id: 'treino-coll', name: 'COLL', group: 'training', training: 'coll', puzzle: '3x3x3' },
   { id: 'treino-ll', name: 'Último layer', group: 'training', training: 'll', puzzle: '3x3x3' },
   { id: 'treino-f2l', name: 'Cross pronta', group: 'training', training: 'f2l', puzzle: '3x3x3' },

@@ -138,8 +138,20 @@ function sticker(origin, across, down, index) {
     .join(' ')
 }
 
+const EDGE_INDEXES = new Set([1, 3, 5, 7])
+
+/**
+ * Cor de um adesivo no desenho de canto. Na F2L, tudo que é da última camada
+ * fica cinza; na VHLS, os meios de cima mostram o amarelo (é o que o caso olha).
+ */
+function cornerFill(item, index, kind) {
+  if (!item.lastLayer) return COLORS[item.face]
+  if (kind === 'vhls' && EDGE_INDEXES.has(index) && item.face === 'U') return COLORS.U
+  return MUTED
+}
+
 /** Canto do cubo (cima, frente e direita); peças da última camada ficam cinza. */
-function CornerDiagram({ pattern, className, title }) {
+function CornerDiagram({ pattern, kind, className, title }) {
   const view = cornerView(pattern)
   return (
     <svg viewBox="0 0 100 100" className={cn('size-24', className)} role="img" aria-label={title}>
@@ -148,7 +160,7 @@ function CornerDiagram({ pattern, className, title }) {
           <polygon
             key={`${face}-${index}`}
             points={sticker(origin, across, down, index)}
-            fill={item.lastLayer ? MUTED : COLORS[item.face]}
+            fill={cornerFill(item, index, kind)}
             stroke={LINE}
             strokeWidth={0.8}
             strokeLinejoin="round"
@@ -162,10 +174,11 @@ function CornerDiagram({ pattern, className, title }) {
 /**
  * Desenho de um caso: `f2l` mostra o canto do cubo; `oll` e `oll-edges` só o
  * amarelo de cima; `pll` e `pll-corners` as cores e as setas; `coll` o
- * amarelo de cima e as cores dos cantos nas laterais.
+ * amarelo de cima e as cores dos cantos nas laterais; `vhls` o canto do cubo
+ * com o amarelo dos meios de cima.
  */
 export function CaseDiagram({ kind, pattern, className, title }) {
   if (!pattern) return <div className={cn('size-24 rounded-md bg-muted', className)} />
-  if (kind === 'f2l') return <CornerDiagram pattern={pattern} className={className} title={title} />
+  if (kind === 'f2l' || kind === 'vhls') return <CornerDiagram pattern={pattern} kind={kind} className={className} title={title} />
   return <LastLayerDiagram pattern={pattern} kind={kind} className={className} title={title} />
 }

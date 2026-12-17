@@ -78,3 +78,19 @@ describe('COLL', () => {
     expect(caseSignature(kpuzzle, 'coll', "F R U R' U' F'")).toBeNull()
   })
 })
+
+describe('VHLS', () => {
+  it('cada caso casa com os próprios algoritmos e os 32 são diferentes', () => {
+    const cases = setCases(findAlgSet('vhls'))
+    expect(new Set(cases.map((item) => caseSignature(kpuzzle, 'vhls', item.algs[0]))).size).toBe(32)
+    for (const item of cases) {
+      for (const alg of item.algs) expect(algMatchesCase(kpuzzle, 'vhls', alg, item.algs[0]), `${item.name}: ${alg}`).toBe(true)
+    }
+  })
+
+  it('aceita o algoritmo do caso e recusa um que encaixa o par com outro amarelo nos meios', () => {
+    const vhls17 = setCases(findAlgSet('vhls')).find((item) => item.id === '17')
+    expect(algMatchesCase(kpuzzle, 'vhls', "R U R'", vhls17.algs[0])).toBe(true)
+    expect(algMatchesCase(kpuzzle, 'vhls', "R U R' U R U' R' U' R' F R F'", vhls17.algs[0])).toBe(false)
+  })
+})
