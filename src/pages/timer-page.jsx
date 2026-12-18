@@ -1,5 +1,5 @@
 import { ListChecks, Pencil, Plus } from 'lucide-react'
-import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AppHeader } from '@/components/app-header'
@@ -7,6 +7,7 @@ import { AppNav } from '@/components/app-nav'
 import { AverageDialog } from '@/components/average-dialog'
 import { ChartDialog } from '@/components/chart-dialog'
 import { EventSelect } from '@/components/event-select'
+import { ExternalTimerPanel } from '@/components/external-timer-panel'
 import { LastSolveActions } from '@/components/last-solve-actions'
 import { ScrambleBar } from '@/components/scramble-bar'
 import { ScramblePreview } from '@/components/scramble-preview'
@@ -16,16 +17,20 @@ import { SolveDialog } from '@/components/solve-dialog'
 import { SolveList } from '@/components/solve-list'
 import { StatsPanel } from '@/components/stats-panel'
 import { TimerDisplay } from '@/components/timer-display'
+import { TypedTimeEntry } from '@/components/typed-time-entry'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Switch } from '@/components/ui/switch'
 import { useCoarsePointer } from '@/hooks/use-coarse-pointer'
+import { useGanTimer } from '@/hooks/use-gan-timer'
 import { useScrambles } from '@/hooks/use-scrambles'
+import { useStackmat } from '@/hooks/use-stackmat'
 import { useTimer } from '@/hooks/use-timer'
 import { playInspectionAlert } from '@/lib/alerts'
 import { defaultInspection, eventName, findEvent, PENALTY } from '@/lib/constants'
+import { EXTERNAL_PHASE } from '@/lib/external-timer'
 import { inspectionPenalty } from '@/lib/inspection'
 import { averageDetail, computeSessionStats } from '@/lib/stats'
 import { scrambleKey } from '@/lib/scramble'
@@ -40,7 +45,8 @@ const TrainingCasesDialog = lazy(() => import('@/components/training-cases-dialo
 /** Treinos que podem sortear só alguns casos: o conjunto de algoritmos de cada um. */
 const CASE_SETS = { pll: 'pll', oll: 'oll', coll: 'coll', vhls: 'vhls' }
 
-function hintKey(inspection, touchDevice) {
+function hintKey(timerInput, inspection, touchDevice) {
+  if (timerInput !== 'keyboard') return `hint.${timerInput}`
   if (touchDevice) return inspection ? 'hint.touchInspection' : 'hint.touch'
   return inspection ? 'hint.keyboardInspection' : 'hint.keyboard'
 }
@@ -91,14 +97,44 @@ export function TimerPage({ data, session, settings, actions, headerRight }) {
     [settings.inspectionAlert],
   )
 
+  const timerInput = settings.timerInput
+  const keyboardTimer = timerInput === 'keyboard'
+
   const timer = useTimer({
+    enabled: keyboardTimer,
     useInspection: session.inspection,
     onSolve: handleSolve,
     onInspectionWarning: handleWarning,
   })
 
-  const idle = timer.state.phase === PHASE.idle
-  const focusMode = timer.state.phase === PHASE.running
+  const addExternalSolve = useCallback(
+    ({ ms, penalty = PENALTY.none }) => {
+      actions.addSolve(session.id, {
+        ms: Math.round(ms),
+        penalty,
+        scramble: scrambles.scramble ?? '',
+        event: session.event,
+        inspectionMs: null,
+      })
+      scrambles.next()
+    },
+    [actions, session.id, session.event, scrambles],
+  )
+  const addTimerSolve = useCallback((ms) => addExternalSolve({ ms }), [addExternalSolve])
+  const stackmat = useStackmat({ onSolve: addTimerSolve })
+  const gan = useGanTimer({ onSolve: addTimerSolve })
+  const external = timerInput === 'stackmat' ? stackmat : timerInput === 'gan' ? gan : null
+  const { disconnect: disconnectStackmat } = stackmat
+  const { disconnect: disconnectGan } = gan
+
+  useEffect(() => {
+    if (timerInput !== 'stackmat') disconnectStackmat()
+    if (timerInput !== 'gan') disconnectGan()
+  }, [timerInput, disconnectStackmat, disconnectGan])
+
+  const running = keyboardTimer ? timer.state.phase === PHASE.running : external?.timer.phase === EXTERNAL_PHASE.running
+  const idle = keyboardTimer ? timer.state.phase === PHASE.idle : !running
+  const focusMode = running
   const lastSolve = session.solves.at(-1) ?? null
   const selectedIndex = session.solves.findIndex((solve) => solve.id === selectedSolveId)
   const selectedSolve = selectedIndex >= 0 ? session.solves[selectedIndex] : null
@@ -192,15 +228,17 @@ export function TimerPage({ data, session, settings, actions, headerRight }) {
               </Button>
             )}
 
-            <div className="flex items-center gap-2" title={t('app.inspectionHint')}>
-              <Switch
-                id="inspection"
-                checked={session.inspection}
-                disabled={!idle}
-                onCheckedChange={(inspection) => actions.updateSessionInfo(session.id, { inspection })}
-              />
-              <Label htmlFor="inspection">{t('app.inspection')}</Label>
-            </div>
+            {keyboardTimer && (
+              <div className="flex items-center gap-2" title={t('app.inspectionHint')}>
+                <Switch
+                  id="inspection"
+                  checked={session.inspection}
+                  disabled={!idle}
+                  onCheckedChange={(inspection) => actions.updateSessionInfo(session.id, { inspection })}
+                />
+                <Label htmlFor="inspection">{t('app.inspection')}</Label>
+              </div>
+            )}
           </>
         }
       />
@@ -223,7 +261,7 @@ export function TimerPage({ data, session, settings, actions, headerRight }) {
           <div
             className="relative flex flex-1 touch-none flex-col items-center justify-center gap-6 px-4 py-10 select-none [-webkit-touch-callout:none]"
             data-testid="timer-area"
-            {...timer.touchHandlers}
+            {...(keyboardTimer ? timer.touchHandlers : {})}
           >
             {settings.scrambleImage === 'show' && (
               <ScramblePreview
@@ -233,7 +271,14 @@ export function TimerPage({ data, session, settings, actions, headerRight }) {
                 className="absolute top-2 right-2 h-24 w-32 sm:top-auto sm:right-4 sm:bottom-4 sm:h-40 sm:w-56"
               />
             )}
-            <TimerDisplay state={timer.state} now={timer.now} settings={settings} lastSolve={lastSolve} />
+            {keyboardTimer && <TimerDisplay state={timer.state} now={timer.now} settings={settings} lastSolve={lastSolve} />}
+            {timerInput === 'typing' && (
+              <>
+                <TimerDisplay state={timer.state} now={timer.now} settings={settings} lastSolve={lastSolve} />
+                <TypedTimeEntry onSave={addExternalSolve} disabled={scrambles.loading} />
+              </>
+            )}
+            {external && <ExternalTimerPanel kind={timerInput} controller={external} settings={settings} lastSolve={lastSolve} />}
 
             <div className={cn('flex min-h-20 flex-col items-center gap-3', idle && lastSolve ? '' : 'invisible')}>
               {lastSolve && (
@@ -248,7 +293,7 @@ export function TimerPage({ data, session, settings, actions, headerRight }) {
             </div>
 
             <p className={cn('text-center text-xs text-muted-foreground', hideWhileSolving, !idle && 'invisible')}>
-              {t(hintKey(session.inspection, touchDevice))}
+              {t(hintKey(timerInput, session.inspection, touchDevice))}
             </p>
           </div>
         </main>

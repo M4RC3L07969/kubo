@@ -377,3 +377,54 @@ test('não deixa criar nem renomear sessão com nome repetido', async ({ page })
   await page.getByLabel('Nome').fill('Sessão 1')
   await expect(page.getByRole('button', { name: 'Salvar' })).toBeDisabled()
 })
+
+async function chooseTimerInput(page, option) {
+  await page.getByRole('button', { name: 'Opções' }).click()
+  await page.getByRole('combobox', { name: 'Entrada do tempo' }).click()
+  await page.getByRole('option', { name: option }).click()
+  await expect(page.getByRole('listbox')).toHaveCount(0)
+  await expect(page.getByRole('combobox', { name: 'Entrada do tempo' })).toContainText(option)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Opções' })).toBeVisible()
+}
+
+test('digitar o tempo salva a resolução e troca o embaralhamento', async ({ page }) => {
+  await openKubo(page)
+  await chooseTimerInput(page, 'Digitar o tempo')
+  await expect(page.getByRole('switch', { name: 'Inspeção' })).toHaveCount(0)
+
+  const scramble = page.getByTestId('scramble')
+  const before = await scramble.textContent()
+  const input = page.getByTestId('typed-time')
+
+  await input.fill('12,3x')
+  await input.press('Enter')
+  await expect(page.getByTestId('typed-time-help')).toContainText('Não entendi')
+
+  await input.fill('1234')
+  await input.press('Enter')
+  await expect(page.getByTestId('solve-row').first()).toContainText('12.34')
+  await expect(input).toHaveValue('')
+  await expect(scramble).not.toHaveText(before)
+
+  await page.keyboard.press('Space')
+  await page.clock.runFor(500)
+  await expect(page.getByTestId('timer-display')).not.toContainText('0.50')
+
+  await input.fill('1:02.5+')
+  await input.press('Enter')
+  await expect(page.getByTestId('solve-row').first()).toContainText('1:04.50+')
+})
+
+test('timer com fio e GAN mostram o painel de conexão', async ({ page }) => {
+  await openKubo(page)
+  await chooseTimerInput(page, 'Timer com fio')
+  await expect(page.getByTestId('external-status')).toContainText('entrada de microfone')
+  await expect(page.getByTestId('external-connect')).toBeVisible()
+
+  await chooseTimerInput(page, 'GAN (Bluetooth)')
+  await expect(page.getByTestId('external-connect')).toContainText('GAN')
+
+  await chooseTimerInput(page, 'Timer do kubo')
+  await expect(page.getByRole('switch', { name: 'Inspeção' })).toBeVisible()
+})

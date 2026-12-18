@@ -36,6 +36,11 @@ O FTO passa a ser oficial na WCA em 2 de janeiro de 2027, e o Clock deixa de ser
 - **Algoritmos (CFOP):** F2L (41 casos), OLL e PLL em 2 etapas (10 e 6) e OLL e PLL completas (57 e 21), VHLS (32) e COLL (40), cada caso com desenho, cubo 3D animado, alternativas e botão de copiar. Os testes conferem no cubo virtual que cada algoritmo resolve o caso com o nome dele, que nenhum caso se repete e que cada conjunto cobre todos os casos.
 - **Seu progresso:** marque cada caso como *não sei*, *aprendendo* ou *sei*, escolha a alternativa que você usa ou cole o seu algoritmo (o kubo confere no cubo virtual se ele resolve o caso) e filtre a lição pelo nível. Salvo no navegador e, com login, na sua conta.
 - **Treino por casos:** nos treinos de PLL, OLL, VHLS e COLL, sorteie todos os casos, só os que você está aprendendo ou os que escolher um por um.
+- **Timer físico:** em **Opções → Entrada do tempo** dá para trocar o timer do kubo por:
+  - **Digitar o tempo** feito no seu timer (`12.34`, `1:02.34`, `1234` vira 12.34, `12.34+` para +2, `DNF`);
+  - **Timer com fio** (Stackmat, QiYi, YJ e outros com saída de áudio), ligado com um cabo P2 na entrada de microfone; o kubo lê o sinal do timer pelo som, só no navegador;
+  - **GAN (Bluetooth)**, como o GAN Smart Timer e o GAN Halo, no Chrome ou no Edge (computador ou Android).
+  Nos dois últimos, a inspeção e o "segurar para começar" ficam com o timer físico; o kubo só recebe o tempo final.
 - **Português e inglês:** abre em português se o navegador estiver em qualquer variação de português, e em inglês nos outros casos. Dá para escolher em **Opções → Idioma**.
 
 ## Como rodar

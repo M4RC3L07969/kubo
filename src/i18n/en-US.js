@@ -20,6 +20,9 @@ export default {
     inspectionHint: 'Turn off to practice blindfolded (BLD)',
   },
   hint: {
+    typing: 'Solve on your timer, type the time and press Enter',
+    stackmat: 'The time comes in by itself when you stop the timer',
+    gan: 'The time comes in by itself when you stop the timer',
     touchInspection: 'Tap to start inspection · then tap and hold until it turns green, and release',
     touch: 'Tap and hold until it turns green, then release to start · tap to stop',
     keyboardInspection: 'Space starts inspection · hold 0.3 s and release to start · Esc cancels',
@@ -59,6 +62,39 @@ export default {
       'treino-ll': 'Last layer',
       'treino-f2l': 'Cross solved',
       'treino-lsll': 'Last slot',
+    },
+  },
+  timerInput: {
+    disconnect: 'Disconnect',
+    typing: {
+      label: 'Time',
+      save: 'Save',
+      help: 'E.g. 12.34, 1:02.34, 1234 (becomes 12.34), 12.34+ (with +2) or DNF',
+      invalid: 'Could not read that time. E.g. 12.34 or 1:02.34',
+    },
+    stackmat: {
+      connect: 'Connect wired timer',
+      device: 'Audio input',
+      unnamedDevice: 'Input {{n}}',
+      status: {
+        off: 'Plug the timer cable into the microphone input and click connect.',
+        connecting: 'Asking for permission to use the microphone…',
+        waiting: 'Microphone on, but no signal from the timer. Turn the timer on and check the cable and the input volume.',
+        connected: 'Timer connected.',
+        denied: 'No permission for the microphone. Allow it in the browser settings and try again.',
+        unsupported: 'This browser cannot read the timer. Use Chrome, Edge or Firefox.',
+        error: 'Could not open the audio input. Check that the cable is plugged in.',
+      },
+    },
+    gan: {
+      connect: 'Connect GAN Smart Timer',
+      status: {
+        off: 'Turn the timer on, enable Bluetooth and click connect.',
+        connecting: 'Pick the timer in the browser list…',
+        connected: 'Timer connected.',
+        unsupported: 'This browser has no Bluetooth. Use Chrome or Edge (on a computer or Android).',
+        error: 'Could not connect. Check that the timer is on and nearby and try again.',
+      },
     },
   },
   trainingCases: {
@@ -171,6 +207,7 @@ export default {
     title: 'Options',
     description: 'Hold the space bar for 0.3 s to start. Inspection on or off is set per session.',
     fields: {
+      timerInput: 'Time input',
       language: 'Language',
       inspectionDirection: 'Inspection count',
       inspectionAlert: 'Alert at 8 s and 12 s',
@@ -180,6 +217,12 @@ export default {
       theme: 'Theme',
     },
     options: {
+      timerInput: {
+        keyboard: 'kubo timer',
+        typing: 'Type the time',
+        stackmat: 'Wired timer',
+        gan: 'GAN (Bluetooth)',
+      },
       language: { auto: 'Automatic (browser)', 'pt-BR': 'Português (Brasil)', 'en-US': 'English (US)' },
       inspectionDirection: { up: 'Count up (0 → 15)', down: 'Count down (15 → 1)' },
       inspectionAlert: { voice: 'Voice', beep: 'Beep', none: 'On screen only' },

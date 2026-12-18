@@ -23,6 +23,7 @@ export const DEFAULT_SETTINGS = {
   theme: 'system',
   scrambleImage: 'show',
   trainingCross: 'white',
+  timerInput: 'keyboard',
 }
 
 const SETTING_OPTIONS = {
@@ -33,6 +34,7 @@ const SETTING_OPTIONS = {
   theme: ['system', 'light', 'dark'],
   scrambleImage: ['show', 'hide'],
   trainingCross: ['white', 'yellow'],
+  timerInput: ['keyboard', 'typing', 'stackmat', 'gan'],
 }
 
 /** Treinos do timer que podem sortear só alguns casos (ids dos casos da lição). */

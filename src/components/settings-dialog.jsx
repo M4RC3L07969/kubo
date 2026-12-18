@@ -19,6 +19,7 @@ import { downloadBackup, parseBackup } from '@/lib/storage'
 
 /** Opções mostradas, na ordem. Os textos vêm de `settings.fields` e `settings.options`. */
 const FIELDS = [
+  { key: 'timerInput', options: ['keyboard', 'typing', 'stackmat', 'gan'] },
   { key: 'language', options: ['auto', 'pt-BR', 'en-US'] },
   { key: 'inspectionDirection', options: ['up', 'down'] },
   { key: 'inspectionAlert', options: ['voice', 'beep', 'none'] },

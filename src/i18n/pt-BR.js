@@ -20,6 +20,9 @@ export default {
     inspectionHint: 'Desligue para treinar às cegas (BLD)',
   },
   hint: {
+    typing: 'Resolva no seu timer, digite o tempo e aperte Enter',
+    stackmat: 'O tempo entra sozinho quando você para o timer',
+    gan: 'O tempo entra sozinho quando você para o timer',
     touchInspection: 'Toque para começar a inspeção · depois toque e segure até ficar verde e solte',
     touch: 'Toque e segure até ficar verde e solte para começar · toque para parar',
     keyboardInspection: 'Espaço inicia a inspeção · segure 0,3 s e solte para começar · Esc cancela',
@@ -59,6 +62,39 @@ export default {
       'treino-ll': 'Último layer',
       'treino-f2l': 'Cross pronta',
       'treino-lsll': 'Último par',
+    },
+  },
+  timerInput: {
+    disconnect: 'Desconectar',
+    typing: {
+      label: 'Tempo',
+      save: 'Salvar',
+      help: 'Ex.: 12.34, 1:02.34, 1234 (vira 12.34), 12.34+ (com +2) ou DNF',
+      invalid: 'Não entendi esse tempo. Ex.: 12.34 ou 1:02.34',
+    },
+    stackmat: {
+      connect: 'Conectar timer com fio',
+      device: 'Entrada de áudio',
+      unnamedDevice: 'Entrada {{n}}',
+      status: {
+        off: 'Ligue o cabo do timer na entrada de microfone e clique em conectar.',
+        connecting: 'Pedindo permissão para usar o microfone…',
+        waiting: 'Microfone ligado, mas sem sinal do timer. Ligue o timer e confira o cabo e o volume da entrada.',
+        connected: 'Timer conectado.',
+        denied: 'Sem permissão para o microfone. Libere nas configurações do navegador e tente de novo.',
+        unsupported: 'Este navegador não consegue ler o timer. Use o Chrome, o Edge ou o Firefox.',
+        error: 'Não deu para abrir a entrada de áudio. Confira se o cabo está ligado.',
+      },
+    },
+    gan: {
+      connect: 'Conectar GAN Smart Timer',
+      status: {
+        off: 'Ligue o timer, ative o Bluetooth e clique em conectar.',
+        connecting: 'Escolha o timer na lista do navegador…',
+        connected: 'Timer conectado.',
+        unsupported: 'Este navegador não tem Bluetooth. Use o Chrome ou o Edge (no computador ou no Android).',
+        error: 'Não deu para conectar. Confira se o timer está ligado e por perto e tente de novo.',
+      },
     },
   },
   trainingCases: {
@@ -171,6 +207,7 @@ export default {
     title: 'Opções',
     description: 'Segurar a barra por 0,3 s para começar. Inspeção ligada ou desligada fica em cada sessão.',
     fields: {
+      timerInput: 'Entrada do tempo',
       language: 'Idioma',
       inspectionDirection: 'Contagem da inspeção',
       inspectionAlert: 'Aviso aos 8 s e 12 s',
@@ -180,6 +217,12 @@ export default {
       theme: 'Tema',
     },
     options: {
+      timerInput: {
+        keyboard: 'Timer do kubo',
+        typing: 'Digitar o tempo',
+        stackmat: 'Timer com fio',
+        gan: 'GAN (Bluetooth)',
+      },
       language: { auto: 'Automático (do navegador)', 'pt-BR': 'Português (Brasil)', 'en-US': 'English (US)' },
       inspectionDirection: { up: 'Crescente (0 → 15)', down: 'Decrescente (15 → 1)' },
       inspectionAlert: { voice: 'Voz', beep: 'Bipe', none: 'Só na tela' },

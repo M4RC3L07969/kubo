@@ -87,6 +87,12 @@ describe('storage', () => {
     expect(data.sessions[0].solves).toHaveLength(1)
     expect(data.sessions[0].solves[0].penalty).toBe('none')
     expect(data.settings.inspectionDirection).toBe('up')
+    expect(data.settings.timerInput).toBe('keyboard')
+  })
+
+  it('guarda a entrada do tempo escolhida e descarta valores desconhecidos', () => {
+    expect(normalizeData({ sessions: [], settings: { timerInput: 'stackmat' } }).settings.timerInput).toBe('stackmat')
+    expect(normalizeData({ sessions: [], settings: { timerInput: 'qiyi' } }).settings.timerInput).toBe('keyboard')
   })
 
   it('gera IDs no formato UUID e troca IDs antigos que não são UUID', () => {

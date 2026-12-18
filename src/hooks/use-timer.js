@@ -37,21 +37,25 @@ function overlayIsOpen() {
  *   lugar da tela para.
  * - Teclas são ignoradas enquanto uma janela ou lista de opções estiver aberta.
  *
+ * Com `enabled` falso (tempo digitado ou timer físico), o teclado e o toque
+ * não mexem no cronômetro.
+ *
  * @param {{
+ *   enabled?: boolean,
  *   useInspection: boolean,
  *   onSolve: (result: { ms: number, inspectionMs: number|null, forcedDnf: boolean }) => void,
  *   onInspectionWarning?: (warning: '8s'|'12s') => void,
  * }} options
  */
-export function useTimer({ useInspection, onSolve, onInspectionWarning }) {
+export function useTimer({ enabled = true, useInspection, onSolve, onInspectionWarning }) {
   const [state, setState] = useState(initialTimerState)
   const [now, setNow] = useState(() => performance.now())
   const stateRef = useRef(initialTimerState)
-  const optionsRef = useRef({ useInspection, onSolve, onInspectionWarning })
+  const optionsRef = useRef({ enabled, useInspection, onSolve, onInspectionWarning })
   const lastWarningRef = useRef(null)
 
   useEffect(() => {
-    optionsRef.current = { useInspection, onSolve, onInspectionWarning }
+    optionsRef.current = { enabled, useInspection, onSolve, onInspectionWarning }
   })
 
   const dispatch = useCallback((action) => {
@@ -107,7 +111,7 @@ export function useTimer({ useInspection, onSolve, onInspectionWarning }) {
 
   useEffect(() => {
     function onKeyDown(event) {
-      if (isTypingTarget(event.target) || overlayIsOpen()) return
+      if (!optionsRef.current.enabled || isTypingTarget(event.target) || overlayIsOpen()) return
       const phase = stateRef.current.phase
 
       if (event.code === 'Space') {
@@ -127,7 +131,7 @@ export function useTimer({ useInspection, onSolve, onInspectionWarning }) {
     }
 
     function onKeyUp(event) {
-      if (event.code !== 'Space' || isTypingTarget(event.target) || overlayIsOpen()) return
+      if (!optionsRef.current.enabled || event.code !== 'Space' || isTypingTarget(event.target) || overlayIsOpen()) return
       event.preventDefault()
       event.stopPropagation()
       release()
@@ -182,7 +186,7 @@ export function useTimer({ useInspection, onSolve, onInspectionWarning }) {
 
   const touchHandlers = {
     onPointerDown(event) {
-      if (event.pointerType !== 'touch' || startsOnControl(event) || overlayIsOpen()) return
+      if (!optionsRef.current.enabled || event.pointerType !== 'touch' || startsOnControl(event) || overlayIsOpen()) return
       if (stateRef.current.phase === PHASE.running) return
       event.preventDefault()
       touchActive.current = true
