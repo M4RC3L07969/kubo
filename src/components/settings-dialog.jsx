@@ -15,11 +15,13 @@ import {
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import { HOLD_OPTIONS, holdSeconds } from '@/lib/constants'
 import { downloadBackup, parseBackup } from '@/lib/storage'
 
 /** Opções mostradas, na ordem. Os textos vêm de `settings.fields` e `settings.options`. */
 const FIELDS = [
   { key: 'timerInput', options: ['keyboard', 'typing', 'stackmat', 'gan'] },
+  { key: 'holdTime', options: HOLD_OPTIONS },
   { key: 'language', options: ['auto', 'pt-BR', 'en-US'] },
   { key: 'inspectionDirection', options: ['up', 'down'] },
   { key: 'inspectionAlert', options: ['voice', 'beep', 'none'] },
@@ -37,7 +39,7 @@ function countSolves(data) {
  * Opções do app e backup dos dados (exportar/importar JSON).
  */
 export function SettingsDialog({ open, onOpenChange, data, onChange, onImport, onImportCsTimer }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const fileInput = useRef(null)
   const [pendingImport, setPendingImport] = useState(null)
   const [importError, setImportError] = useState(null)
@@ -67,7 +69,7 @@ export function SettingsDialog({ open, onOpenChange, data, onChange, onImport, o
         <DialogHeader>
           <DialogTitle>{t('settings.title')}</DialogTitle>
           <DialogDescription>
-            {t('settings.description')}
+            {t('settings.description', { seconds: holdSeconds(data.settings.holdTime, i18n.language) })}
           </DialogDescription>
         </DialogHeader>
 

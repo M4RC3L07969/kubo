@@ -118,6 +118,29 @@
     @apply h-full;
   }
 
+  :is(
+      button,
+      select,
+      summary,
+      a[href],
+      label[for],
+      input[type='checkbox'],
+      input[type='radio'],
+      input[type='file'],
+      [role='button'],
+      [role='switch'],
+      [role='combobox'],
+      [role='option'],
+      [role='tab'],
+      [role='radio'],
+      [role='checkbox'],
+      [role='menuitem'],
+      [role='menuitemradio'],
+      [role='menuitemcheckbox']
+    ):not(:disabled, [aria-disabled='true'], [data-disabled]) {
+    cursor: pointer;
+  }
+
   body {
     @apply bg-background text-foreground antialiased;
   }

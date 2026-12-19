@@ -23,10 +23,10 @@ export default {
     typing: 'Solve on your timer, type the time and press Enter',
     stackmat: 'The time comes in by itself when you stop the timer',
     gan: 'The time comes in by itself when you stop the timer',
-    touchInspection: 'Tap to start inspection · then tap and hold until it turns green, and release',
+    touchInspection: 'Tap and release to start inspection · then hold until it turns green and release to start the time',
     touch: 'Tap and hold until it turns green, then release to start · tap to stop',
-    keyboardInspection: 'Space starts inspection · hold 0.3 s and release to start · Esc cancels',
-    keyboard: 'Hold space for 0.3 s and release to start · Esc cancels',
+    keyboardInspection: 'Space starts inspection · hold {{seconds}} s and release to start the time · Esc cancels',
+    keyboard: 'Hold space for {{seconds}} s and release to start · Esc cancels',
   },
   session: {
     label: 'Session',
@@ -128,6 +128,7 @@ export default {
   },
   timer: {
     running: 'solving',
+    cancelInspection: 'Cancel inspection',
   },
   penalty: {
     label: 'Penalty',
@@ -205,9 +206,10 @@ export default {
   },
   settings: {
     title: 'Options',
-    description: 'Hold the space bar for 0.3 s to start. Inspection on or off is set per session.',
+    description: 'Hold the space bar for {{seconds}} s to start the time. Inspection on or off is set per session.',
     fields: {
       timerInput: 'Time input',
+      holdTime: 'Hold to start',
       language: 'Language',
       inspectionDirection: 'Inspection count',
       inspectionAlert: 'Alert at 8 s and 12 s',
@@ -217,6 +219,7 @@ export default {
       theme: 'Theme',
     },
     options: {
+      holdTime: { 300: '0.3 s (default)', 550: '0.55 s (like a Stackmat)', 1000: '1 s' },
       timerInput: {
         keyboard: 'kubo timer',
         typing: 'Type the time',

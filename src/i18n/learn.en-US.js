@@ -20,8 +20,27 @@ export default {
     vhls: 'VHLS',
     coll: 'COLL',
   },
-  groups: {
-    algorithms: 'Algorithms (CFOP)',
+  breadcrumb: 'Where you are',
+  startTrack: 'Start: {{track}}',
+  home: {
+    intro: "Pick where to start. If you can't solve the cube yet, go with the first steps; if you already can, CFOP is the way to get faster.",
+    start: 'Start',
+    casesKnown: 'You know {{known}} of {{total}} cases.',
+  },
+  tracks: {
+    basics: {
+      title: 'First steps',
+      description: 'How to hold the cube, read the moves, scramble, solve with the beginner method and use the timer.',
+    },
+    cfop: {
+      title: 'CFOP',
+      description: 'The method speedcubers use: the F2L pairs and the last layer algorithms, from the simplest to the full sets.',
+      blocks: {
+        start: 'Getting started',
+        full: 'Full last layer',
+        extras: 'Extras',
+      },
+    },
   },
   algs: {
     caseCount_one: '{{count}} case',
@@ -242,7 +261,7 @@ export default {
     intro: 'Everything you need to use kubo just like at a competition.',
     startTitle: 'Start and stop',
     start:
-      'Hold the <b>space bar</b> until the number turns green (0.3 s) and release to start. Any key stops the time. On a phone, touch and hold the screen and release to start; one tap anywhere stops.',
+      'Hold the <b>space bar</b> until the number turns green (0.3 s; you can make it longer in <b>Options → Hold to start</b>) and release to start. Any key stops the time. On a phone, touch and hold the screen and release to start; one tap anywhere stops.',
     colorsTitle: 'The colors',
     colors: {
       red: '<b>Red</b>: you are holding, but you cannot release yet.',
@@ -251,7 +270,7 @@ export default {
     },
     inspectionTitle: 'Inspection',
     inspection:
-      'With inspection on, the first press of the space bar starts 15 seconds for you to look at the cube before solving. There are alerts at 8 s and 12 s, like a judge gives at a competition.',
+      'With inspection on, pressing and releasing the space bar starts 15 seconds for you to look at the cube before solving. There are alerts at 8 s and 12 s, like a judge gives at a competition. To give up during inspection, use the <b>Cancel inspection</b> button or <b>Esc</b>.',
     inspectionRows: {
       under15: 'Started before 15 s',
       from15: 'From 15 s to just under 17 s',

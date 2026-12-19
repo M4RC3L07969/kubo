@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { HOLD_MS } from '@/lib/constants'
+import { HOLD_MS, INSPECTION_HOLD_MS } from '@/lib/constants'
 import { inspectionWarning } from '@/lib/inspection'
 import { initialTimerState, isInspectionPhase, PHASE, timerTransition } from '@/lib/timer-machine'
 
@@ -29,8 +29,8 @@ function overlayIsOpen() {
 /**
  * Liga a máquina de estados do cronômetro ao teclado, ao toque e ao relógio.
  *
- * - Barra de espaço: segurar 0,3 s e soltar para começar; apertar para parar.
- * - Com inspeção: o primeiro toque começa a inspeção; depois, segurar e soltar.
+ * - Barra de espaço: segurar `holdMs` (0,3 s por padrão) e soltar para começar; apertar para parar.
+ * - Com inspeção: segurar 0,1 s e soltar começa a inspeção; depois, segurar `holdMs` e soltar começa o tempo.
  * - Esc cancela antes de começar; durante a resolução, registra DNF.
  * - Na tela de toque, a área do cronômetro funciona como a barra de espaço
  *   (tocar em botões não conta); com o tempo correndo, tocar em qualquer
@@ -42,20 +42,21 @@ function overlayIsOpen() {
  *
  * @param {{
  *   enabled?: boolean,
+ *   holdMs?: number,
  *   useInspection: boolean,
  *   onSolve: (result: { ms: number, inspectionMs: number|null, forcedDnf: boolean }) => void,
  *   onInspectionWarning?: (warning: '8s'|'12s') => void,
  * }} options
  */
-export function useTimer({ enabled = true, useInspection, onSolve, onInspectionWarning }) {
+export function useTimer({ enabled = true, holdMs = HOLD_MS, useInspection, onSolve, onInspectionWarning }) {
   const [state, setState] = useState(initialTimerState)
   const [now, setNow] = useState(() => performance.now())
   const stateRef = useRef(initialTimerState)
-  const optionsRef = useRef({ enabled, useInspection, onSolve, onInspectionWarning })
+  const optionsRef = useRef({ enabled, holdMs, useInspection, onSolve, onInspectionWarning })
   const lastWarningRef = useRef(null)
 
   useEffect(() => {
-    optionsRef.current = { enabled, useInspection, onSolve, onInspectionWarning }
+    optionsRef.current = { enabled, holdMs, useInspection, onSolve, onInspectionWarning }
   })
 
   const dispatch = useCallback((action) => {
@@ -84,8 +85,9 @@ export function useTimer({ enabled = true, useInspection, onSolve, onInspectionW
   }, [dispatch])
 
   useEffect(() => {
-    if (state.phase !== PHASE.holding) return undefined
-    const id = setTimeout(() => dispatch({ type: 'holdComplete' }), HOLD_MS)
+    if (state.phase !== PHASE.holding && state.phase !== PHASE.arming) return undefined
+    const wait = state.phase === PHASE.arming ? INSPECTION_HOLD_MS : optionsRef.current.holdMs
+    const id = setTimeout(() => dispatch({ type: 'holdComplete' }), wait)
     return () => clearTimeout(id)
   }, [state.phase, dispatch])
 
@@ -184,6 +186,10 @@ export function useTimer({ enabled = true, useInspection, onSolve, onInspectionW
     }
   }, [dispatch, release])
 
+  const cancel = useCallback(() => {
+    dispatch({ type: 'cancel', now: performance.now() })
+  }, [dispatch])
+
   const touchHandlers = {
     onPointerDown(event) {
       if (!optionsRef.current.enabled || event.pointerType !== 'touch' || startsOnControl(event) || overlayIsOpen()) return
@@ -194,5 +200,5 @@ export function useTimer({ enabled = true, useInspection, onSolve, onInspectionW
     },
   }
 
-  return { state, now, touchHandlers }
+  return { state, now, touchHandlers, cancel }
 }

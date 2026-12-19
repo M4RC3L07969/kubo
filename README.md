@@ -20,7 +20,8 @@ O FTO passa a ser oficial na WCA em 2 de janeiro de 2027, e o Clock deixa de ser
 - **Treinos de 3x3 (não oficiais):** PLL, OLL, último layer, cross pronta (F2L + último layer) e último par + último layer. Cada um tem os próprios recordes e começa sem inspeção.
 - **Desenho do embaralhamento:** uma imagem pequena, com as faces abertas, de como o quebra-cabeça fica depois do embaralhamento, para conferir se você aplicou certo. Clique para ampliar; dá para esconder em Opções.
 - **Inspeção de 15 s** com as regras da WCA, que pode ser desligada para treinar às cegas (BLD).
-- **Segurar para começar:** a barra de espaço precisa ficar pressionada por 0,3 s.
+- **Segurar para começar:** a barra de espaço precisa ficar pressionada por 0,3 s antes de soltar, para começar o tempo. Para começar a inspeção basta segurar 0,1 s, só para evitar toque sem querer. Dá para aumentar para 0,55 s (como o Stackmat) ou 1 s em **Opções → Segurar para começar**.
+- **Cancelar a inspeção:** durante a inspeção aparece o botão **Cancelar inspeção** (ou use Esc); nada é registrado.
 - **Médias:** mo3, ao5, ao12 e, conforme a sessão cresce, ao50 (50+ tempos), ao100 (100+) e ao1000 (1000+).
 - **Ver a média por dentro:** clique em qualquer número do quadro "atual / melhor" para ver os tempos daquela média, com os descartados entre parênteses e o embaralhamento de cada um. O botão **Copiar** gera um texto pronto para mandar.
 - **Desvio padrão (σ):** o quanto seus tempos variam. Quanto menor, mais constante.
@@ -32,8 +33,8 @@ O FTO passa a ser oficial na WCA em 2 de janeiro de 2027, e o Clock deixa de ser
 - **Login com Google (opcional):** sincroniza seus tempos entre PC e celular. Sem login, tudo continua funcionando só no navegador.
 - **Importar do csTimer:** traz suas sessões de todas as modalidades acima com tempos, penalidades, embaralhamentos e datas.
 - **Aparência:** tema claro, escuro ou igual ao sistema. Funciona no celular: tocar no cronômetro faz o papel da barra de espaço.
-- **Aprender:** lições com cubo 3D animado: segurar o cubo (cores e posição padrão), notação (R, U, F, ', 2, Rw, M/E/S, x/y/z), como embaralhar passo a passo, o **método iniciante** em 7 passos (cada caso de exemplo e cada regra do texto são conferidos por testes num cubo virtual) e como usar o timer.
-- **Algoritmos (CFOP):** F2L (41 casos), OLL e PLL em 2 etapas (10 e 6) e OLL e PLL completas (57 e 21), VHLS (32) e COLL (40), cada caso com desenho, cubo 3D animado, alternativas e botão de copiar. Os testes conferem no cubo virtual que cada algoritmo resolve o caso com o nome dele, que nenhum caso se repete e que cada conjunto cobre todos os casos.
+- **Aprender:** duas trilhas, **Primeiros passos** e **CFOP**, com uma página inicial que mostra as lições de cada uma e quantos casos do CFOP você já sabe. Toda lição tem botão para abrir o timer. Lições com cubo 3D animado: segurar o cubo (cores e posição padrão), notação (R, U, F, ', 2, Rw, M/E/S, x/y/z), como embaralhar passo a passo, o **método iniciante** em 7 passos (cada caso de exemplo e cada regra do texto são conferidos por testes num cubo virtual) e como usar o timer.
+- **Algoritmos (trilha CFOP):** F2L (41 casos), OLL e PLL em 2 etapas (10 e 6) e OLL e PLL completas (57 e 21), VHLS (32) e COLL (40), cada caso com desenho, cubo 3D animado, alternativas e botão de copiar. Os testes conferem no cubo virtual que cada algoritmo resolve o caso com o nome dele, que nenhum caso se repete e que cada conjunto cobre todos os casos.
 - **Seu progresso:** marque cada caso como *não sei*, *aprendendo* ou *sei*, escolha a alternativa que você usa ou cole o seu algoritmo (o kubo confere no cubo virtual se ele resolve o caso) e filtre a lição pelo nível. Salvo no navegador e, com login, na sua conta.
 - **Treino por casos:** nos treinos de PLL, OLL, VHLS e COLL, sorteie todos os casos, só os que você está aprendendo ou os que escolher um por um.
 - **Timer físico:** em **Opções → Entrada do tempo** dá para trocar o timer do kubo por:
@@ -78,9 +79,9 @@ Na primeira vez que rodar os testes E2E, instale o navegador do Playwright:
 | Ação                          | Como                                                             |
 | ----------------------------- | ---------------------------------------------------------------- |
 | Começar (sem inspeção)        | segure espaço até o número ficar **verde** e solte               |
-| Começar (com inspeção)        | aperte espaço uma vez para iniciar a inspeção, depois segure até ficar verde e solte |
+| Começar (com inspeção)        | aperte e solte espaço para iniciar a inspeção (precisa segurar 0,1 s, para evitar toque sem querer); depois segure até ficar verde e solte |
 | Parar                         | qualquer tecla                                                   |
-| Cancelar antes de começar     | Esc                                                              |
+| Cancelar antes de começar     | Esc, ou o botão **Cancelar inspeção** durante a inspeção         |
 | Esc durante a resolução       | para e registra **DNF** (igual ao csTimer)                       |
 | Mudar penalidade ou apagar    | botões embaixo do tempo, ou clique no tempo na lista             |
 

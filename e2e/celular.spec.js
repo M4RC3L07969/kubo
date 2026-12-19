@@ -84,7 +84,7 @@ test('o topo cabe na tela, sem rolagem para os lados', async ({ page }) => {
   const settings = await page.getByRole('button', { name: 'Opções' }).boundingBox()
   const viewport = page.viewportSize()
   expect(settings.x + settings.width).toBeLessThanOrEqual(viewport.width)
-  await expect(page.getByText('Toque para começar a inspeção', { exact: false })).toBeVisible()
+  await expect(page.getByText('Toque e solte para começar a inspeção', { exact: false })).toBeVisible()
 })
 
 test('tocar no desenho do embaralhamento amplia e não inicia a inspeção', async ({ page }) => {
@@ -108,7 +108,7 @@ test('barra de baixo leva para Aprender e de volta para o timer', async ({ page 
     await page.clock.runFor(100)
     await page.waitForTimeout(25)
   }
-  await expect(heading).toHaveText('Segurando o cubo')
+  await expect(heading).toHaveText('Aprender')
   await page.getByRole('navigation', { name: 'Páginas' }).last().getByText('Timer').tap()
   await expect(page.getByTestId('timer-area')).toBeVisible()
 })

@@ -1,6 +1,6 @@
 import { i18n } from '@/i18n'
 
-import { DEFAULT_EVENT, EVENTS, PENALTY } from './constants'
+import { DEFAULT_EVENT, EVENTS, HOLD_OPTIONS, PENALTY } from './constants'
 import { STORAGE_KEY } from './storage-key'
 
 /**
@@ -24,6 +24,7 @@ export const DEFAULT_SETTINGS = {
   scrambleImage: 'show',
   trainingCross: 'white',
   timerInput: 'keyboard',
+  holdTime: '300',
 }
 
 const SETTING_OPTIONS = {
@@ -35,6 +36,7 @@ const SETTING_OPTIONS = {
   scrambleImage: ['show', 'hide'],
   trainingCross: ['white', 'yellow'],
   timerInput: ['keyboard', 'typing', 'stackmat', 'gan'],
+  holdTime: HOLD_OPTIONS,
 }
 
 /** Treinos do timer que podem sortear só alguns casos (ids dos casos da lição). */

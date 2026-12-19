@@ -20,8 +20,27 @@ export default {
     vhls: 'VHLS',
     coll: 'COLL',
   },
-  groups: {
-    algorithms: 'Algoritmos (CFOP)',
+  breadcrumb: 'Onde você está',
+  startTrack: 'Começar: {{track}}',
+  home: {
+    intro: 'Escolha por onde começar. Se você ainda não resolve o cubo, vá pelos primeiros passos; se já resolve, o CFOP é o caminho para ficar mais rápido.',
+    start: 'Começar',
+    casesKnown: 'Você sabe {{known}} de {{total}} casos.',
+  },
+  tracks: {
+    basics: {
+      title: 'Primeiros passos',
+      description: 'Como segurar o cubo, ler os movimentos, embaralhar, resolver pelo método iniciante e usar o timer.',
+    },
+    cfop: {
+      title: 'CFOP',
+      description: 'O método dos speedcubers: os pares do F2L e os algoritmos da última camada, do mais simples ao completo.',
+      blocks: {
+        start: 'Começando',
+        full: 'Última camada completa',
+        extras: 'Extras',
+      },
+    },
   },
   algs: {
     caseCount_one: '{{count}} caso',
@@ -246,7 +265,7 @@ export default {
     intro: 'Tudo o que você precisa saber para usar o kubo como num campeonato.',
     startTitle: 'Começar e parar',
     start:
-      'Segure a <b>barra de espaço</b> até o número ficar verde (0,3 s) e solte para começar. Qualquer tecla para o tempo. No celular, toque e segure a tela e solte para começar; um toque em qualquer lugar para.',
+      'Segure a <b>barra de espaço</b> até o número ficar verde (0,3 s; dá para aumentar em <b>Opções → Segurar para começar</b>) e solte para começar. Qualquer tecla para o tempo. No celular, toque e segure a tela e solte para começar; um toque em qualquer lugar para.',
     colorsTitle: 'As cores',
     colors: {
       red: '<b>Vermelho</b>: você está segurando, mas ainda não pode soltar.',
@@ -255,7 +274,7 @@ export default {
     },
     inspectionTitle: 'Inspeção',
     inspection:
-      'Com a inspeção ligada, o primeiro toque na barra começa 15 segundos para você olhar o cubo antes de resolver. Há avisos aos 8 s e aos 12 s, como o juiz faz em competição.',
+      'Com a inspeção ligada, apertar e soltar a barra começa 15 segundos para você olhar o cubo antes de resolver. Há avisos aos 8 s e aos 12 s, como o juiz faz em competição. Para desistir no meio da inspeção, use o botão <b>Cancelar inspeção</b> ou <b>Esc</b>.',
     inspectionRows: {
       under15: 'Começou antes de 15 s',
       from15: 'De 15 s até antes de 17 s',

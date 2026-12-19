@@ -74,6 +74,27 @@ test.describe('segurar para começar', () => {
     await expect(page.getByTestId('solve-row')).toHaveCount(1)
   })
 
+  test('tempo de segurar maior nas Opções', async ({ page }) => {
+    await openKubo(page, { inspection: false })
+    await page.getByRole('button', { name: 'Opções' }).click()
+    await page.getByRole('combobox', { name: 'Segurar para começar' }).click()
+    await page.getByRole('option', { name: '0,55 s (como o Stackmat)' }).click()
+    await expect(page.getByRole('listbox')).toHaveCount(0)
+    await expect(page.getByRole('dialog')).toContainText('Segurar a barra por 0,55 s')
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('button', { name: 'Opções' })).toBeVisible()
+    await expect(page.getByText('Segure espaço 0,55 s')).toBeVisible()
+
+    await hold(page, 400)
+    await expect(display(page)).toHaveClass(/text-timer-hold/)
+    await page.clock.runFor(200)
+    await expect(display(page)).toHaveClass(/text-timer-ready/)
+    await release(page)
+    await page.clock.runFor(5000)
+    await tap(page)
+    await expect(display(page)).toHaveText('5.00')
+  })
+
   test('Esc durante a resolução registra DNF', async ({ page }) => {
     await openKubo(page, { inspection: false })
     await hold(page, 300)
@@ -86,7 +107,8 @@ test.describe('segurar para começar', () => {
 
 test.describe('inspeção da WCA', () => {
   async function startInspection(page) {
-    await tap(page)
+    await hold(page, 100)
+    await release(page)
   }
 
   async function startSolveAfter(page, inspectionMs) {
@@ -115,6 +137,36 @@ test.describe('inspeção da WCA', () => {
     await expect(display(page)).toHaveClass(/text-timer-inspect-hold/)
     await page.clock.runFor(200)
     await expect(display(page)).toHaveClass(/text-timer-ready/)
+  })
+
+  test('soltar antes de 0,1 s não começa a inspeção', async ({ page }) => {
+    await openKubo(page)
+    await hold(page, 50)
+    await expect(display(page)).toHaveClass(/text-timer-hold/)
+    await release(page)
+    await page.clock.runFor(3000)
+    await expect(display(page)).toHaveText('0.00')
+    await hold(page, 100)
+    await expect(display(page)).toHaveClass(/text-timer-ready/)
+    await release(page)
+    await page.clock.runFor(3100)
+    await expect(display(page)).toHaveText('3')
+  })
+
+  test('botão Cancelar inspeção volta ao início sem registrar nada', async ({ page }) => {
+    await openKubo(page)
+    await expect(page.getByTestId('cancel-inspection')).toHaveCount(0)
+    await startInspection(page)
+    await page.clock.runFor(4000)
+    await page.getByTestId('cancel-inspection').click()
+    await expect(page.getByTestId('cancel-inspection')).toHaveCount(0)
+    await page.clock.runFor(20_000)
+    await expect(display(page)).toHaveText('0.00')
+    await expect(page.getByTestId('solve-row')).toHaveCount(0)
+
+    await startInspection(page)
+    await page.clock.runFor(2100)
+    await expect(display(page)).toHaveText('2')
   })
 
   test('começar antes de 15 s não tem penalidade', async ({ page }) => {

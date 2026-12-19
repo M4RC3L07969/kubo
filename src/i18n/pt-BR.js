@@ -23,10 +23,10 @@ export default {
     typing: 'Resolva no seu timer, digite o tempo e aperte Enter',
     stackmat: 'O tempo entra sozinho quando você para o timer',
     gan: 'O tempo entra sozinho quando você para o timer',
-    touchInspection: 'Toque para começar a inspeção · depois toque e segure até ficar verde e solte',
+    touchInspection: 'Toque e solte para começar a inspeção · depois segure até ficar verde e solte para começar o tempo',
     touch: 'Toque e segure até ficar verde e solte para começar · toque para parar',
-    keyboardInspection: 'Espaço inicia a inspeção · segure 0,3 s e solte para começar · Esc cancela',
-    keyboard: 'Segure espaço 0,3 s e solte para começar · Esc cancela',
+    keyboardInspection: 'Espaço começa a inspeção · segure {{seconds}} s e solte para começar o tempo · Esc cancela',
+    keyboard: 'Segure espaço {{seconds}} s e solte para começar · Esc cancela',
   },
   session: {
     label: 'Sessão',
@@ -128,6 +128,7 @@ export default {
   },
   timer: {
     running: 'resolvendo',
+    cancelInspection: 'Cancelar inspeção',
   },
   penalty: {
     label: 'Penalidade',
@@ -205,9 +206,10 @@ export default {
   },
   settings: {
     title: 'Opções',
-    description: 'Segurar a barra por 0,3 s para começar. Inspeção ligada ou desligada fica em cada sessão.',
+    description: 'Segurar a barra por {{seconds}} s para começar o tempo. Inspeção ligada ou desligada fica em cada sessão.',
     fields: {
       timerInput: 'Entrada do tempo',
+      holdTime: 'Segurar para começar',
       language: 'Idioma',
       inspectionDirection: 'Contagem da inspeção',
       inspectionAlert: 'Aviso aos 8 s e 12 s',
@@ -217,6 +219,7 @@ export default {
       theme: 'Tema',
     },
     options: {
+      holdTime: { 300: '0,3 s (padrão)', 550: '0,55 s (como o Stackmat)', 1000: '1 s' },
       timerInput: {
         keyboard: 'Timer do kubo',
         typing: 'Digitar o tempo',

@@ -10,8 +10,8 @@ const RUNNING_DECIMALS = { hundredths: 2, tenths: 1 }
 function displayFor(state, now, settings, lastSolve, t) {
   const { phase } = state
 
-  if (phase === PHASE.arming) {
-    return { text: inspectionLabel(0, settings.inspectionDirection), tone: 'ready' }
+  if (phase === PHASE.arming || phase === PHASE.armed) {
+    return { text: inspectionLabel(0, settings.inspectionDirection), tone: phase === PHASE.armed ? 'ready' : 'hold' }
   }
 
   if (isInspectionPhase(state)) {

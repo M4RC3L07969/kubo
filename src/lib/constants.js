@@ -53,8 +53,15 @@ export const EVENT_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,31}$/
 
 export const DEFAULT_EVENT = '333'
 
-/** Tempo (ms) que a barra de espaço precisa ficar pressionada para liberar o início. */
+export const HOLD_OPTIONS = ['300', '550', '1000']
 export const HOLD_MS = 300
+
+export const INSPECTION_HOLD_MS = 100
+
+export function holdSeconds(holdTime, language) {
+  const ms = Number(holdTime) || HOLD_MS
+  return (ms / 1000).toLocaleString(language, { maximumFractionDigits: 2 })
+}
 
 /** Regras de inspeção da WCA (Regulamento A3), em milissegundos. */
 export const INSPECTION = {

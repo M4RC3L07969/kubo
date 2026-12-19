@@ -1,4 +1,4 @@
-import { ListChecks, Pencil, Plus } from 'lucide-react'
+import { ListChecks, Pencil, Plus, X } from 'lucide-react'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -29,7 +29,7 @@ import { useScrambles } from '@/hooks/use-scrambles'
 import { useStackmat } from '@/hooks/use-stackmat'
 import { useTimer } from '@/hooks/use-timer'
 import { playInspectionAlert } from '@/lib/alerts'
-import { defaultInspection, eventName, findEvent, PENALTY } from '@/lib/constants'
+import { defaultInspection, eventName, findEvent, holdSeconds, PENALTY } from '@/lib/constants'
 import { EXTERNAL_PHASE } from '@/lib/external-timer'
 import { inspectionPenalty } from '@/lib/inspection'
 import { averageDetail, computeSessionStats } from '@/lib/stats'
@@ -37,7 +37,7 @@ import { scrambleKey } from '@/lib/scramble'
 import { nextSessionName } from '@/lib/storage'
 import { trainingCaseIds } from '@/lib/training-cases'
 import { formatMs } from '@/lib/time'
-import { PHASE } from '@/lib/timer-machine'
+import { isInspectionPhase, PHASE } from '@/lib/timer-machine'
 import { cn } from '@/lib/utils'
 
 const TrainingCasesDialog = lazy(() => import('@/components/training-cases-dialog'))
@@ -57,7 +57,7 @@ function hintKey(timerInput, inspection, touchDevice) {
  * está aberta.
  */
 export function TimerPage({ data, session, settings, actions, headerRight }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const caseSetId = CASE_SETS[findEvent(session.event)?.training] ?? null
   const caseIds = useMemo(
     () => (caseSetId ? trainingCaseIds(settings, data.algs, caseSetId) : []),
@@ -102,6 +102,7 @@ export function TimerPage({ data, session, settings, actions, headerRight }) {
 
   const timer = useTimer({
     enabled: keyboardTimer,
+    holdMs: Number(settings.holdTime),
     useInspection: session.inspection,
     onSolve: handleSolve,
     onInspectionWarning: handleWarning,
@@ -280,20 +281,29 @@ export function TimerPage({ data, session, settings, actions, headerRight }) {
             )}
             {external && <ExternalTimerPanel kind={timerInput} controller={external} settings={settings} lastSolve={lastSolve} />}
 
-            <div className={cn('flex min-h-20 flex-col items-center gap-3', idle && lastSolve ? '' : 'invisible')}>
-              {lastSolve && (
-                <div data-no-timer>
-                  <LastSolveActions solve={lastSolve} onPenalty={setPenalty} onDelete={deleteSolve} />
-                </div>
-              )}
-              <p className="flex gap-6 font-timer text-xl text-muted-foreground tabular-nums sm:text-2xl">
-                <span>ao5: {formatMs(stats.current.ao5)}</span>
-                <span>ao12: {formatMs(stats.current.ao12)}</span>
-              </p>
-            </div>
+            {keyboardTimer && isInspectionPhase(timer.state) ? (
+              <div className="flex min-h-20 items-start justify-center">
+                <Button variant="outline" onClick={timer.cancel} data-no-timer data-testid="cancel-inspection">
+                  <X />
+                  {t('timer.cancelInspection')}
+                </Button>
+              </div>
+            ) : (
+              <div className={cn('flex min-h-20 flex-col items-center gap-3', idle && lastSolve ? '' : 'invisible')}>
+                {lastSolve && (
+                  <div data-no-timer>
+                    <LastSolveActions solve={lastSolve} onPenalty={setPenalty} onDelete={deleteSolve} />
+                  </div>
+                )}
+                <p className="flex gap-6 font-timer text-xl text-muted-foreground tabular-nums sm:text-2xl">
+                  <span>ao5: {formatMs(stats.current.ao5)}</span>
+                  <span>ao12: {formatMs(stats.current.ao12)}</span>
+                </p>
+              </div>
+            )}
 
             <p className={cn('text-center text-xs text-muted-foreground', hideWhileSolving, !idle && 'invisible')}>
-              {t(hintKey(timerInput, session.inspection, touchDevice))}
+              {t(hintKey(timerInput, session.inspection, touchDevice), { seconds: holdSeconds(settings.holdTime, i18n.language) })}
             </p>
           </div>
         </main>

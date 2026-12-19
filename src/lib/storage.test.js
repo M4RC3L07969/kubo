@@ -93,6 +93,8 @@ describe('storage', () => {
   it('guarda a entrada do tempo escolhida e descarta valores desconhecidos', () => {
     expect(normalizeData({ sessions: [], settings: { timerInput: 'stackmat' } }).settings.timerInput).toBe('stackmat')
     expect(normalizeData({ sessions: [], settings: { timerInput: 'qiyi' } }).settings.timerInput).toBe('keyboard')
+    expect(normalizeData({ sessions: [], settings: { holdTime: '550' } }).settings.holdTime).toBe('550')
+    expect(normalizeData({ sessions: [], settings: { holdTime: 50 } }).settings.holdTime).toBe('300')
   })
 
   it('gera IDs no formato UUID e troca IDs antigos que não são UUID', () => {
