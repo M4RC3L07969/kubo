@@ -304,6 +304,7 @@ test('rodapé: café com Pix (QR Code e código para copiar)', async ({ page, co
   expect(code).toMatch(/^000201/)
   expect(code).toContain('970c7129-e32a-42ab-a906-ea62cdaa0ef7')
   expect(code).toMatch(/6304[0-9A-F]{4}$/)
+  await expect(dialog.getByRole('link', { name: 'Doar pelo Ko-fi' })).toHaveAttribute('href', 'https://ko-fi.com/marcelomaia')
   await page.keyboard.press('Escape')
   await expect(page.getByRole('link', { name: 'código no GitHub' })).toHaveAttribute('href', 'https://github.com/M4RC3L07969/kubo')
 })

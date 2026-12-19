@@ -29,6 +29,11 @@ test.describe('navegador em inglês', () => {
     await expect(page.getByRole('link', { name: 'source on GitHub' })).toBeVisible()
     await expect(page.getByTestId('nav-learn').first()).toContainText('Learn')
     await expect(page.getByRole('link', { name: 'privacy' })).toHaveAttribute('href', /privacidade\.html#en$/)
+
+    await page.getByTestId('open-donate').click()
+    const dialog = page.getByTestId('donate-dialog')
+    await expect(dialog.getByRole('link', { name: 'Donate on Ko-fi' })).toHaveAttribute('href', 'https://ko-fi.com/marcelomaia')
+    await expect(dialog.getByRole('img', { name: /Pix/ })).toHaveCount(0)
   })
 
   test('trocar para português nas opções', async ({ page }) => {
