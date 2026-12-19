@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/M4RC3L07969/kubo/actions/workflows/ci.yml/badge.svg)](https://github.com/M4RC3L07969/kubo/actions/workflows/ci.yml)
 
-**Use it online: https://m4rc3l07969.github.io/kubo/**
+**Use it online: https://kubotimer.com**
 
 A speedcubing timer in the style of [csTimer](https://cstimer.net/), built with React.
 It generates the same kind of scrambles used at official competitions, times
@@ -256,7 +256,7 @@ On every push to GitHub, the [`ci.yml`](.github/workflows/ci.yml) workflow runs:
 4. database penetration test (local Supabase);
 5. E2E tests (Playwright) on the final build. The page clock is controlled by the test, so it can check exactly: releasing the bar before 0.3 s does not start, 15.5 s of inspection becomes +2, 17.2 s becomes DNF, alerts at 8 s and 12 s, records in red, csTimer import, backup and the right language for each browser.
 
-If everything passes on `main`, the site is published to GitHub Pages automatically.
+Vercel publishes the site at [kubotimer.com](https://kubotimer.com) on every push to `main`, and only puts it live after the CI tests pass.
 
 ## Project structure
 

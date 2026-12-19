@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/M4RC3L07969/kubo/actions/workflows/ci.yml/badge.svg)](https://github.com/M4RC3L07969/kubo/actions/workflows/ci.yml)
 
-**Use online: https://m4rc3l07969.github.io/kubo/**
+**Use online: https://kubotimer.com**
 
 Timer de cubo mágico no estilo do [csTimer](https://cstimer.net/), feito em React.
 Gera embaralhamentos do mesmo tipo usado em competições oficiais, cronometra a
@@ -20,7 +20,7 @@ O FTO passa a ser oficial na WCA em 2 de janeiro de 2027, e o Clock deixa de ser
 - **Treinos de 3x3 (não oficiais):** PLL, OLL, último layer, cross pronta (F2L + último layer) e último par + último layer. Cada um tem os próprios recordes e começa sem inspeção.
 - **Desenho do embaralhamento:** uma imagem pequena, com as faces abertas, de como o quebra-cabeça fica depois do embaralhamento, para conferir se você aplicou certo. Clique para ampliar; dá para esconder em Opções.
 - **Inspeção de 15 s** com as regras da WCA, que pode ser desligada para treinar às cegas (BLD).
-- **Segurar para começar:** a barra de espaço precisa ficar pressionada por 0,3 s antes de soltar, para começar o tempo. Para começar a inspeção basta segurar 0,1 s, só para evitar toque sem querer. Dá para aumentar para 0,55 s (como o Stackmat) ou 1 s em **Opções → Segurar para começar**.
+- **Segurar para começar:** a barra de espaço precisa ficar pressionada por 0,3 s antes de soltar, para começar o tempo. Dá para aumentar para 0,55 s (como o Stackmat) ou 1 s em **Opções → Segurar para começar**.
 - **Cancelar a inspeção:** durante a inspeção aparece o botão **Cancelar inspeção** (ou use Esc); nada é registrado.
 - **Médias:** mo3, ao5, ao12 e, conforme a sessão cresce, ao50 (50+ tempos), ao100 (100+) e ao1000 (1000+).
 - **Ver a média por dentro:** clique em qualquer número do quadro "atual / melhor" para ver os tempos daquela média, com os descartados entre parênteses e o embaralhamento de cada um. O botão **Copiar** gera um texto pronto para mandar.
@@ -79,7 +79,7 @@ Na primeira vez que rodar os testes E2E, instale o navegador do Playwright:
 | Ação                          | Como                                                             |
 | ----------------------------- | ---------------------------------------------------------------- |
 | Começar (sem inspeção)        | segure espaço até o número ficar **verde** e solte               |
-| Começar (com inspeção)        | aperte e solte espaço para iniciar a inspeção (precisa segurar 0,1 s, para evitar toque sem querer); depois segure até ficar verde e solte |
+| Começar (com inspeção)        | aperte espaço uma vez para iniciar a inspeção, depois segure até ficar verde e solte |
 | Parar                         | qualquer tecla                                                   |
 | Cancelar antes de começar     | Esc, ou o botão **Cancelar inspeção** durante a inspeção         |
 | Esc durante a resolução       | para e registra **DNF** (igual ao csTimer)                       |
@@ -265,7 +265,7 @@ A cada envio para o GitHub, o workflow [`ci.yml`](.github/workflows/ci.yml) roda
 4. teste de invasão do banco (Supabase local);
 5. testes E2E (Playwright) na versão final. O relógio da página é controlado pelo teste, então dá para conferir exatamente: soltar a barra antes de 0,3 s não inicia, inspeção de 15,5 s vira +2, de 17,2 s vira DNF, avisos aos 8 s e 12 s, recordes em vermelho, importação do csTimer, backup e o idioma certo para cada navegador.
 
-Se tudo passar na branch `main`, o site é publicado sozinho no GitHub Pages.
+A Vercel publica o site em [kubotimer.com](https://kubotimer.com) a cada push na `main`, e só coloca no ar depois que os testes do CI passam.
 
 ## Estrutura do projeto
 

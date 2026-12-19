@@ -50,11 +50,9 @@ describe('sem inspeção', () => {
 })
 
 describe('com inspeção', () => {
-  it('segurar e soltar inicia a inspeção e guarda quanto tempo ela durou', () => {
+  it('primeiro toque inicia a inspeção ao soltar e guarda quanto tempo ela durou', () => {
     let state = run([{ type: 'press', now: 0, useInspection: true }])
     expect(state.phase).toBe(PHASE.arming)
-    state = run([{ type: 'holdComplete' }], state)
-    expect(state.phase).toBe(PHASE.armed)
     state = run([{ type: 'release', now: 100 }], state)
     expect(state.phase).toBe(PHASE.inspecting)
     expect(isInspectionPhase(state)).toBe(true)
@@ -72,18 +70,9 @@ describe('com inspeção', () => {
     expect(state.result).toEqual({ ms: 10000, inspectionMs: 15500, forcedDnf: false })
   })
 
-  it('soltar antes do tempo mínimo não inicia a inspeção', () => {
-    const state = run([
-      { type: 'press', now: 0, useInspection: true },
-      { type: 'release', now: 100 },
-    ])
-    expect(state).toEqual(initialTimerState)
-  })
-
   it('perder o foco segurando não inicia a resolução e mantém a inspeção', () => {
     const state = run([
       { type: 'press', now: 0, useInspection: true },
-      { type: 'holdComplete' },
       { type: 'release', now: 100 },
       { type: 'press', now: 5000 },
       { type: 'holdComplete' },
@@ -96,7 +85,6 @@ describe('com inspeção', () => {
   it('Esc cancela a inspeção', () => {
     const state = run([
       { type: 'press', now: 0, useInspection: true },
-      { type: 'holdComplete' },
       { type: 'release', now: 100 },
       { type: 'cancel', now: 3000 },
     ])

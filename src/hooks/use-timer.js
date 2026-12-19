@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { HOLD_MS, INSPECTION_HOLD_MS } from '@/lib/constants'
+import { HOLD_MS } from '@/lib/constants'
 import { inspectionWarning } from '@/lib/inspection'
 import { initialTimerState, isInspectionPhase, PHASE, timerTransition } from '@/lib/timer-machine'
 
@@ -30,7 +30,7 @@ function overlayIsOpen() {
  * Liga a máquina de estados do cronômetro ao teclado, ao toque e ao relógio.
  *
  * - Barra de espaço: segurar `holdMs` (0,3 s por padrão) e soltar para começar; apertar para parar.
- * - Com inspeção: segurar 0,1 s e soltar começa a inspeção; depois, segurar `holdMs` e soltar começa o tempo.
+ * - Com inspeção: o primeiro toque começa a inspeção; depois, segurar `holdMs` e soltar começa o tempo.
  * - Esc cancela antes de começar; durante a resolução, registra DNF.
  * - Na tela de toque, a área do cronômetro funciona como a barra de espaço
  *   (tocar em botões não conta); com o tempo correndo, tocar em qualquer
@@ -85,9 +85,8 @@ export function useTimer({ enabled = true, holdMs = HOLD_MS, useInspection, onSo
   }, [dispatch])
 
   useEffect(() => {
-    if (state.phase !== PHASE.holding && state.phase !== PHASE.arming) return undefined
-    const wait = state.phase === PHASE.arming ? INSPECTION_HOLD_MS : optionsRef.current.holdMs
-    const id = setTimeout(() => dispatch({ type: 'holdComplete' }), wait)
+    if (state.phase !== PHASE.holding) return undefined
+    const id = setTimeout(() => dispatch({ type: 'holdComplete' }), optionsRef.current.holdMs)
     return () => clearTimeout(id)
   }, [state.phase, dispatch])
 

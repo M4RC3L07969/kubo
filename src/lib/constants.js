@@ -56,7 +56,6 @@ export const DEFAULT_EVENT = '333'
 export const HOLD_OPTIONS = ['300', '550', '1000']
 export const HOLD_MS = 300
 
-export const INSPECTION_HOLD_MS = 100
 
 export function holdSeconds(holdTime, language) {
   const ms = Number(holdTime) || HOLD_MS

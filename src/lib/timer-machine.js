@@ -3,8 +3,7 @@
  *
  * Fases:
  * - `idle`        parado, mostrando o último tempo
- * - `arming`      espaço pressionado para começar a inspeção, esperando o tempo mínimo
- * - `armed`       pode soltar; soltar começa a inspeção
+ * - `arming`      espaço pressionado para começar a inspeção (começa ao soltar)
  * - `inspecting`  inspeção correndo
  * - `holding`     espaço pressionado, esperando o tempo mínimo (vermelho, ou amarelo na inspeção)
  * - `ready`       pode soltar (verde); soltar inicia a resolução
@@ -19,7 +18,6 @@
 export const PHASE = {
   idle: 'idle',
   arming: 'arming',
-  armed: 'armed',
   inspecting: 'inspecting',
   holding: 'holding',
   ready: 'ready',
@@ -76,8 +74,7 @@ export function timerTransition(state, action) {
       return state
 
     case 'release':
-      if (phase === PHASE.arming) return { ...initialTimerState }
-      if (phase === PHASE.armed) {
+      if (phase === PHASE.arming) {
         return { ...state, phase: PHASE.inspecting, inspectionStart: action.now }
       }
       if (phase === PHASE.holding) {
@@ -95,11 +92,10 @@ export function timerTransition(state, action) {
       return state
 
     case 'holdComplete':
-      if (phase === PHASE.arming) return { ...state, phase: PHASE.armed }
       return phase === PHASE.holding ? { ...state, phase: PHASE.ready } : state
 
     case 'abortHold':
-      if (phase === PHASE.arming || phase === PHASE.armed) return { ...initialTimerState }
+      if (phase === PHASE.arming) return { ...initialTimerState }
       if (phase === PHASE.holding || phase === PHASE.ready) {
         return { ...state, phase: state.inspectionStart === null ? PHASE.idle : PHASE.inspecting }
       }
@@ -109,7 +105,7 @@ export function timerTransition(state, action) {
       if (phase === PHASE.running) {
         return finish(state, action.now, { forcedDnf: true, next: PHASE.idle })
       }
-      if ([PHASE.arming, PHASE.armed, PHASE.inspecting, PHASE.holding, PHASE.ready].includes(phase)) {
+      if ([PHASE.arming, PHASE.inspecting, PHASE.holding, PHASE.ready].includes(phase)) {
         return { ...initialTimerState }
       }
       return state

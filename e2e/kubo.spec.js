@@ -107,8 +107,7 @@ test.describe('segurar para começar', () => {
 
 test.describe('inspeção da WCA', () => {
   async function startInspection(page) {
-    await hold(page, 100)
-    await release(page)
+    await tap(page)
   }
 
   async function startSolveAfter(page, inspectionMs) {
@@ -137,20 +136,6 @@ test.describe('inspeção da WCA', () => {
     await expect(display(page)).toHaveClass(/text-timer-inspect-hold/)
     await page.clock.runFor(200)
     await expect(display(page)).toHaveClass(/text-timer-ready/)
-  })
-
-  test('soltar antes de 0,1 s não começa a inspeção', async ({ page }) => {
-    await openKubo(page)
-    await hold(page, 50)
-    await expect(display(page)).toHaveClass(/text-timer-hold/)
-    await release(page)
-    await page.clock.runFor(3000)
-    await expect(display(page)).toHaveText('0.00')
-    await hold(page, 100)
-    await expect(display(page)).toHaveClass(/text-timer-ready/)
-    await release(page)
-    await page.clock.runFor(3100)
-    await expect(display(page)).toHaveText('3')
   })
 
   test('botão Cancelar inspeção volta ao início sem registrar nada', async ({ page }) => {
