@@ -39,7 +39,7 @@
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },
-  "description": "Timer de cubo mágico no estilo do csTimer, com embaralhamentos oficiais (estado aleatório) e inspeção da WCA.",
+  "description": "Timer de cubo mágico com embaralhamentos oficiais, inspeção da WCA, médias, aulas do método iniciante ao CFOP e sincronização entre aparelhos.",
   "license": "MIT",
   "engines": {
     "node": ">=20.19"

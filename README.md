@@ -6,9 +6,9 @@
 
 **Use online: https://kubotimer.com**
 
-Timer de cubo mágico no estilo do [csTimer](https://cstimer.net/), feito em React.
-Gera embaralhamentos do mesmo tipo usado em competições oficiais, cronometra a
-inspeção com as regras da WCA e calcula as médias que todo cubista acompanha.
+Timer de cubo mágico feito em React. Gera embaralhamentos do mesmo tipo usado em
+competições oficiais, cronometra a inspeção com as regras da WCA, calcula as
+médias que todo cubista acompanha e ensina do método iniciante ao CFOP.
 
 Modalidades: **2x2 a 7x7, Pyraminx, Skewb, FTO, Megaminx, Square-1, Clock, 3x3 OH, 3BLD, 4BLD e 5BLD**.
 O FTO passa a ser oficial na WCA em 2 de janeiro de 2027, e o Clock deixa de ser depois do Mundial de julho de 2027 (ele continua no kubo).
@@ -65,7 +65,7 @@ Outros comandos:
 
 | Comando            | Para quê                                                    |
 | ------------------ | ----------------------------------------------------------- |
-| `npm test`         | testes das regras (médias, inspeção, dados, csTimer)        |
+| `npm test`         | testes das regras (médias, inspeção, dados, importação)     |
 | `npm run test:e2e` | testes E2E: um navegador de verdade usa o kubo como você     |
 | `npm run build`    | gera a versão final em `dist/`                               |
 | `npm run preview`  | abre a versão final em http://localhost:4173/kubo/           |
@@ -82,10 +82,10 @@ Na primeira vez que rodar os testes E2E, instale o navegador do Playwright:
 | Começar (com inspeção)        | aperte espaço uma vez para iniciar a inspeção, depois segure até ficar verde e solte |
 | Parar                         | qualquer tecla                                                   |
 | Cancelar antes de começar     | Esc, ou o botão **Cancelar inspeção** durante a inspeção         |
-| Esc durante a resolução       | para e registra **DNF** (igual ao csTimer)                       |
+| Esc durante a resolução       | para e registra **DNF**                                          |
 | Mudar penalidade ou apagar    | botões embaixo do tempo, ou clique no tempo na lista             |
 
-Cores do cronômetro (as mesmas do csTimer):
+Cores do cronômetro:
 
 - **vermelho**: segurando, ainda não pode soltar;
 - **amarelo**: segurando durante a inspeção;
@@ -109,7 +109,7 @@ regulamento desde 2024. Há avisos aos **8 s** e aos **12 s**, por voz ou bipe
 
 - **mo3**: média simples dos últimos 3. Um DNF já faz a média virar DNF.
 - **ao5 / ao12**: tira o melhor e o pior tempo e faz a média do resto.
-- **ao50 / ao100 / ao1000**: tiram 5% de cada lado, arredondado para cima, como no csTimer (3, 5 e 50 tempos de cada lado).
+- **ao50 / ao100 / ao1000**: tiram 5% de cada lado, arredondado para cima (3, 5 e 50 tempos de cada lado).
 - **σ (desvio padrão)**: calculado sobre os tempos válidos da sessão (sem DNF). Na janela de uma média, só sobre os tempos que contam.
 - Um DNF conta como o pior tempo. Se houver mais DNFs do que tempos descartados, a média vira DNF.
 - O tempo simples é cortado nos centésimos (12,349 → 12,34). As médias são arredondadas nos centésimos, como faz a WCA.
@@ -146,7 +146,7 @@ do mesmo tipo.
 
 ### Treinos de 3x3
 
-Os treinos não valem para competição. Como no csTimer, o kubo sorteia um estado
+Os treinos não valem para competição. O kubo sorteia um estado
 do cubo em que só a parte do treino está fora do lugar (por exemplo, no PLL só
 as peças da última camada trocam de lugar, sem girar), com todos os casos com a
 mesma chance, e o cubing.js calcula uma sequência que leva até ele. Assim os

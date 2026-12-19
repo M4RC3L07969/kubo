@@ -6,9 +6,9 @@
 
 **Use it online: https://kubotimer.com**
 
-A speedcubing timer in the style of [csTimer](https://cstimer.net/), built with React.
-It generates the same kind of scrambles used at official competitions, times
-inspection with the WCA rules and computes the averages every cuber tracks.
+A speedcubing timer built with React. It generates the same kind of scrambles
+used at official competitions, times inspection with the WCA rules, computes the
+averages every cuber tracks and teaches from the beginner method to CFOP.
 
 Events: **2x2 to 7x7, Pyraminx, Skewb, FTO, Megaminx, Square-1, Clock, 3x3 OH, 3BLD, 4BLD and 5BLD**.
 FTO becomes an official WCA event on January 2, 2027, and Clock stops being official after the July 2027 World Championship (it stays in kubo).
@@ -59,7 +59,7 @@ Other commands:
 
 | Command            | What for                                                     |
 | ------------------ | ------------------------------------------------------------ |
-| `npm test`         | rule tests (averages, inspection, data, csTimer, training)   |
+| `npm test`         | rule tests (averages, inspection, data, import, training)    |
 | `npm run test:e2e` | E2E tests: a real browser uses kubo the way you would        |
 | `npm run build`    | builds the final version into `dist/`                        |
 | `npm run preview`  | opens the final version at http://localhost:4173/kubo/       |
@@ -76,10 +76,10 @@ The first time you run the E2E tests, install the Playwright browser:
 | Start (with inspection)       | press space once to start inspection, then hold until green and release |
 | Stop                          | any key                                                          |
 | Cancel before starting        | Esc                                                              |
-| Esc while solving             | stops and records a **DNF** (same as csTimer)                    |
+| Esc while solving             | stops and records a **DNF**                                      |
 | Change penalty or delete      | buttons under the time, or click the time in the list            |
 
-Timer colors (the same as csTimer):
+Timer colors:
 
 - **red**: holding, not ready yet;
 - **yellow**: holding during inspection;
@@ -103,7 +103,7 @@ voice or beep (you choose in Options).
 
 - **mo3**: plain mean of the last 3. One DNF makes it DNF.
 - **ao5 / ao12**: drops the best and the worst time and averages the rest.
-- **ao50 / ao100 / ao1000**: drop 5% on each side, rounded up, as csTimer does (3, 5 and 50 times on each side).
+- **ao50 / ao100 / ao1000**: drop 5% on each side, rounded up (3, 5 and 50 times on each side).
 - **σ (standard deviation)**: computed over the session's valid times (no DNFs). Inside an average, only over the times that count.
 - A DNF counts as the worst time. If there are more DNFs than dropped times, the average is DNF.
 - Singles are truncated to hundredths (12.349 → 12.34). Averages are rounded to hundredths, like the WCA does.
@@ -138,7 +138,7 @@ TNoodle counts at a competition, but kubo's scrambles are of the same kind.
 
 ### 3x3 training
 
-Training scrambles do not count for competitions. Like csTimer, kubo picks a
+Training scrambles do not count for competitions. kubo picks a
 random cube state where only the trained part is out of place (for example, in
 PLL only the last-layer pieces swap places, without twisting), with every case
 equally likely, and cubing.js computes a sequence that reaches it. So cases do
