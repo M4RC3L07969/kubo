@@ -162,9 +162,9 @@ select pg_temp.expect_rows(
   $q$insert into public.alg_progress (case_key, level) values ('coll:AS1', 'learning')$q$,
   1, 'caso de COLL é aceito');
 
-select pg_temp.expect_rows(
+select pg_temp.expect_error(
   $q$insert into public.alg_progress (case_key, level) values ('vhls:12', 'learning')$q$,
-  1, 'caso de VHLS é aceito');
+  '23514', 'caso de VHLS (que saiu do kubo) é recusado');
 
 select pg_temp.expect_error(
   $q$insert into public.alg_progress (case_key, level) values ('zbll:1', 'known')$q$,

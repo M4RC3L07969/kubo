@@ -31,14 +31,13 @@ const DRF_CORNER = 4
  * Treinos disponíveis. `edges`/`corners`: posições que podem sair do lugar.
  * `permute`/`orient`: se as peças trocam de lugar e/ou giram. `auf`: gira a
  * camada de cima ao acaso no fim (para o caso aparecer de qualquer ângulo).
- * `edgesOriented`: os meios trocam de lugar, mas não giram (COLL). O COLL e a
- * VHLS, na prática, saem da lista de casos (`casePattern`), não daqui.
+ * `edgesOriented`: os meios trocam de lugar, mas não giram (COLL). O COLL, na
+ * prática, sai da lista de casos (`casePattern`), não daqui.
  */
 export const TRAINING_MODES = {
   pll: { edges: U_EDGES, corners: U_CORNERS, permute: true, orient: false },
   oll: { edges: U_EDGES, corners: U_CORNERS, permute: false, orient: true, auf: true },
   coll: { edges: U_EDGES, corners: U_CORNERS, permute: true, orient: true, edgesOriented: true },
-  vhls: { edges: [...U_EDGES, FR_EDGE], corners: [...U_CORNERS, DRF_CORNER], permute: true, orient: true },
   ll: { edges: U_EDGES, corners: U_CORNERS, permute: true, orient: true },
   f2l: { edges: [...U_EDGES, ...MIDDLE_EDGES], corners: ALL_CORNERS, permute: true, orient: true },
   lsll: { edges: [...U_EDGES, FR_EDGE], corners: [...U_CORNERS, DRF_CORNER], permute: true, orient: true },
@@ -179,11 +178,10 @@ function shuffledEdges(kpuzzle, random) {
  * de cada caso, ver `algCase`), virado de um lado qualquer (giro do U antes e
  * depois). Na OLL, as peças de cima também trocam de lugar ao acaso, já que
  * a OLL só olha o amarelo; no COLL, só os meios trocam, já que ele só olha
- * os cantos; na VHLS, os cantos de cima e a posição dos meios ficam ao acaso,
- * já que ela só olha o par e o amarelo dos meios.
+ * os cantos.
  *
  * @param {import('cubing/kpuzzle').KPuzzle} kpuzzle
- * @param {'pll' | 'oll' | 'coll' | 'vhls'} mode
+ * @param {'pll' | 'oll' | 'coll'} mode
  * @param {string[]} setups
  * @param {() => number} [random]
  * @returns {KPattern}
@@ -194,14 +192,12 @@ export function casePattern(kpuzzle, mode, setups, random = Math.random) {
   const bases = {
     oll: () => trainingPattern(kpuzzle, 'pll', random),
     coll: () => shuffledEdges(kpuzzle, random),
-    vhls: () => trainingPattern(kpuzzle, 'coll', random),
   }
   const base = bases[mode]?.() ?? kpuzzle.defaultPattern()
   return base.applyAlg(`${turn()} ${setup} ${turn()}`)
 }
 
-/** Treinos que saem de uma lista de casos; COLL e VHLS sempre saem dos próprios casos (nunca de um estado qualquer). */
-const CASE_MODES = { pll: { always: false }, oll: { always: false }, coll: { always: true }, vhls: { always: true } }
+const CASE_MODES = { pll: { always: false }, oll: { always: false }, coll: { always: true } }
 
 async function caseSetups(kpuzzle, mode, ids) {
   const config = CASE_MODES[mode]
@@ -215,7 +211,7 @@ async function caseSetups(kpuzzle, mode, ids) {
 /**
  * Gera o embaralhamento de um treino: sorteia o estado (descartando os que já
  * estariam resolvidos) e inverte a solução calculada pelo cubing.js. Com
- * `cases` (PLL, OLL, COLL e VHLS), sorteia só entre esses casos.
+ * `cases` (PLL, OLL e COLL), sorteia só entre esses casos.
  *
  * @param {keyof typeof TRAINING_MODES} mode
  * @param {{ cross?: 'white' | 'yellow', cases?: string[] }} [options]

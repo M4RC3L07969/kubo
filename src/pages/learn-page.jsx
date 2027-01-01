@@ -29,7 +29,7 @@ const LESSON_LIST = [
   { id: 'scrambling', Component: ScramblingLesson },
   { id: 'beginner', Component: BeginnerLesson },
   { id: 'timer', Component: TimerLesson },
-  ...['f2l', 'oll2', 'pll2', 'oll', 'pll', 'vhls', 'coll'].map(algLesson),
+  ...['f2l', 'oll2', 'pll2', 'oll', 'pll', 'coll'].map(algLesson),
 ]
 const LESSONS = Object.fromEntries(LESSON_LIST.map((lesson) => [lesson.id, lesson]))
 
@@ -45,7 +45,7 @@ const TRACKS = [
     blocks: [
       { id: 'start', lessons: ['f2l', 'oll2', 'pll2'] },
       { id: 'full', lessons: ['oll', 'pll'] },
-      { id: 'extras', lessons: ['vhls', 'coll'] },
+      { id: 'extras', lessons: ['coll'] },
     ],
   },
 ]

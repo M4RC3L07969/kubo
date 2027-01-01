@@ -43,7 +43,7 @@ test('início do Aprender separa as trilhas e cada lição mostra só a sua tril
   await page.getByTestId('next-track').click()
   await expect(page).toHaveURL(/#\/learn\/f2l$/)
   await expect(page.getByTestId('breadcrumb')).toContainText('CFOP')
-  await expect(page.locator('[data-testid^="lesson-"]')).toHaveCount(7)
+  await expect(page.locator('[data-testid^="lesson-"]')).toHaveCount(6)
 
   await page.getByTestId('go-to-timer').click()
   await expect(page.getByTestId('timer-area')).toBeVisible()
@@ -80,7 +80,7 @@ test('método iniciante mostra os 7 passos com os exemplos', async ({ page }) =>
 
 test('algoritmos: cada conjunto tem todos os casos e abre a animação', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  const totals = { f2l: 41, oll2: 10, pll2: 6, oll: 57, coll: 40, vhls: 32, pll: 21 }
+  const totals = { f2l: 41, oll2: 10, pll2: 6, oll: 57, coll: 40, pll: 21 }
   for (const [id, total] of Object.entries(totals)) {
     await page.goto(`./#/learn/${id}`)
     await expect(page.getByTestId('alg-case')).toHaveCount(total)
@@ -91,9 +91,9 @@ test('algoritmos: cada conjunto tem todos os casos e abre a animação', async (
   const dialog = page.getByTestId('alg-dialog')
   await expect(dialog.getByRole('heading')).toHaveText('Ua')
   await expect(dialog.locator('twisty-player')).toHaveCount(1)
-  await expect(dialog.getByTestId('alg-list').locator('li')).toHaveCount(4)
+  await expect(dialog.getByTestId('alg-list').locator('li')).toHaveCount(5)
   await dialog.getByRole('button', { name: 'Copiar' }).first().click()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("y2 M2 U M U2 M' U M2")
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("M2 U M U2 M' U M2")
   await dialog.getByRole('button', { name: 'Ver' }).nth(1).click()
   await expect(dialog.locator('li').nth(1)).toHaveClass(/bg-muted/)
 })
@@ -121,7 +121,7 @@ test('progresso: marcar o caso, colar o seu algoritmo e treinar só os que está
   await expect(dialog.getByTestId('custom-alg-error')).toContainText('não resolve este caso')
   await input.fill("(R U' R U) R U R U' R' U' R2")
   await dialog.getByRole('button', { name: 'Salvar' }).click()
-  await expect(dialog.getByTestId('alg-list').locator('li')).toHaveCount(5)
+  await expect(dialog.getByTestId('alg-list').locator('li')).toHaveCount(6)
   await expect(dialog.getByTestId('alg-list').locator('li').first()).toContainText('Seu algoritmo')
   await expect(dialog.getByTestId('my-alg')).toHaveCount(1)
   await page.keyboard.press('Escape')
@@ -181,16 +181,3 @@ test('COLL: sem o aviso de giro final (os meios ainda vão para a PLL)', async (
   await expect(page.getByTestId('alg-list')).not.toContainText('No final, gire')
 })
 
-test('VHLS: lição e treino no timer', async ({ page }) => {
-  await page.goto('./#/learn/vhls')
-  await expect(page.getByTestId('alg-group')).toHaveCount(2)
-  await page.getByTestId('alg-case').filter({ hasText: 'VHLS 17' }).click()
-  await expect(page.getByTestId('alg-dialog').getByRole('heading')).toHaveText('VHLS 17')
-  await page.keyboard.press('Escape')
-
-  await page.getByTestId('nav-timer').first().click()
-  await page.getByRole('combobox', { name: 'Modalidade' }).click()
-  await page.getByRole('option', { name: 'VHLS', exact: true }).click()
-  await expect(page.getByTestId('training-cases')).toHaveText('Casos: todos')
-  await expect(page.getByTestId('scramble')).not.toHaveText('', { timeout: 20_000 })
-})

@@ -181,7 +181,6 @@ describe('storage', () => {
       pll: { scope: 'pick', picked: ['T', 'Aa'] },
       oll: { scope: 'all', picked: [] },
       coll: { scope: 'all', picked: [] },
-      vhls: { scope: 'all', picked: [] },
     })
   })
 })

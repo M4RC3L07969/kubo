@@ -57,7 +57,6 @@ export default {
       training: '3x3 training (unofficial)',
     },
     names: {
-      'treino-vhls': 'VHLS',
       'treino-coll': 'COLL',
       'treino-ll': 'Last layer',
       'treino-f2l': 'Cross solved',

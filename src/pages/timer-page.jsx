@@ -43,7 +43,7 @@ import { cn } from '@/lib/utils'
 const TrainingCasesDialog = lazy(() => import('@/components/training-cases-dialog'))
 
 /** Treinos que podem sortear só alguns casos: o conjunto de algoritmos de cada um. */
-const CASE_SETS = { pll: 'pll', oll: 'oll', coll: 'coll', vhls: 'vhls' }
+const CASE_SETS = { pll: 'pll', oll: 'oll', coll: 'coll' }
 
 function hintKey(timerInput, inspection, touchDevice) {
   if (timerInput !== 'keyboard') return `hint.${timerInput}`

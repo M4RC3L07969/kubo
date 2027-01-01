@@ -17,7 +17,6 @@ export default {
     pll2: '2-look PLL',
     oll: 'Full OLL',
     pll: 'Full PLL',
-    vhls: 'VHLS',
     coll: 'COLL',
   },
   breadcrumb: 'Where you are',
@@ -96,7 +95,7 @@ export default {
       },
       tips: {
         edges:
-          'Look only at the edges with yellow on top (the corners are gray in the drawing). Hold the <b>line</b> lying left to right; the <b>L</b> with yellow at the back and left. For the <b>dot</b>, the algorithm does both in a row.',
+          'Look only at the edges with yellow on top (the corners are gray in the drawing). Hold the <b>line</b> lying left to right; the <b>L</b> with yellow at the front and right. For the <b>dot</b>, the algorithm does both in a row.',
         corners:
           'With the cross done, count the corners with yellow on top: <b>one</b> is Sune or Anti-Sune; <b>none</b> is H or Pi; <b>two</b> is U, T or L. To tell similar ones apart, look at the yellow on the sides, as in the drawing.',
       },
@@ -143,18 +142,6 @@ export default {
         l: 'L',
         awkward: 'Awkward',
         cornersOriented: 'Corners done',
-      },
-    },
-    vhls: {
-      intro:
-        'VHLS inserts the <b>last F2L pair</b> and, in the same algorithm, orients the top edges: you finish with the <b>yellow cross done</b> and can do COLL. It applies when the pair is already built or one move away from it, as in the drawings (front right slot). There are 32 cases: the pair in one of 4 positions, times 8 yellow edge shapes. The top corners do not matter. If the pair is almost inserted, sometimes it is better to insert it directly and do OLL.',
-      groups: {
-        connected: 'Pair connected',
-        separated: 'Pair separated',
-      },
-      tips: {
-        connected: 'The pair corner and edge are already joined on top. Look at where the pair is and which top edges have yellow facing up.',
-        separated: 'The pair is split, but one move away from joining. Look at where the corner and edge are and which top edges have yellow facing up.',
       },
     },
     coll: {
